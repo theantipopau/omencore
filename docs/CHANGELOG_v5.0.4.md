@@ -26,3 +26,8 @@ tab always available, clearer OMEN Gaming Hub guidance.
 - **System Optimizer: reverting a network tweak could leave the registry value in place.** When the registry key
   existed but the value did not, no backup was recorded, so revert did not remove the value. Value names are also
   matched without regard to case now, as Windows does.
+- **Linux GUI: no keyboard lighting card on boards using the DKMS hp-wmi four-zone nodes** (Discord, OMEN 16 `8901`).
+  The DKMS `hp-wmi` driver exposes lighting as `/sys/devices/platform/hp-wmi/fourzone_color` and
+  `fourzone_brightness` without an LED class directory. The CLI already drove those files, but the GUI only looked for
+  a `kbd_backlight` LED directory, so it hid the card. The GUI now detects those nodes and writes them the same way
+  the CLI does. *Implemented, pending confirmation on 8901.*

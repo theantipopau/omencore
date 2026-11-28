@@ -236,9 +236,14 @@ public class LinuxHardwareService : IHardwareService, IDisposable
         // Check keyboard backlight and writable brightness endpoint. Resolves either the
         // "hp::kbd_backlight" or "hp_omen::kbd_backlight" LED class - see ResolveBacklightDirectory.
         var backlightDir = ResolveBacklightDirectory();
-        _capabilities.HasKeyboardBacklight = backlightDir != null;
+        // The DKMS hp-wmi driver exposes four-zone lighting as hp-wmi/fourzone_color and
+        // fourzone_brightness with no LED class directory (board 8901, Discord), which the CLI
+        // already drove; count those too so the GUI shows its lighting card.
+        _capabilities.HasKeyboardBacklight = backlightDir != null
+            || LinuxSysfsPathMap.HasFourZoneColor || LinuxSysfsPathMap.HasFourZoneBrightness;
         var keyboardBrightnessPath = Path.Combine(backlightDir ?? LinuxSysfsPathMap.KeyboardBacklightPath, "brightness");
-        _capabilities.SupportsKeyboardBrightness = _capabilities.HasKeyboardBacklight && File.Exists(keyboardBrightnessPath);
+        _capabilities.SupportsKeyboardBrightness = LinuxSysfsPathMap.HasFourZoneBrightness
+            || (backlightDir != null && File.Exists(keyboardBrightnessPath));
         _capabilities.KeyboardBrightnessReason = _capabilities.SupportsKeyboardBrightness
             ? string.Empty
             : "Keyboard brightness sysfs path was not detected on this kernel/board.";
@@ -275,7 +280,8 @@ public class LinuxHardwareService : IHardwareService, IDisposable
         // "hp_omen::kbd_backlight" LED class name doesn't contain "zone"/"multicolor", and
         // its zone_colors file isn't multi_intensity/multi_index). Source: openomen (GPLv3) -
         // documented sysfs paths, reimplemented independently; see CHANGELOG_v4.1.7.md.
-        if (LinuxSysfsPathMap.HasRgbZonesDir ||
+        if (LinuxSysfsPathMap.HasFourZoneColor ||
+            LinuxSysfsPathMap.HasRgbZonesDir ||
             LinuxSysfsPathMap.HasKeyboardLedsFile ||
             File.Exists(Path.Combine(LinuxSysfsPathMap.KeyboardBacklightPathAlt, "zone_colors")))
         {
@@ -833,6 +839,14 @@ public class LinuxHardwareService : IHardwareService, IDisposable
 
         await ExecuteWithIoLockAsync(async () =>
         {
+            // DKMS hp-wmi four-zone brightness node: same write as the CLI.
+            if (LinuxSysfsPathMap.HasFourZoneBrightness)
+            {
+                if (!new LinuxKeyboardController().SetBrightness(brightness))
+                    throw new InvalidOperationException("Failed to set keyboard brightness through hp-wmi/fourzone_brightness.");
+                return;
+            }
+
             var backlightDir = ResolveBacklightDirectory() ?? LinuxSysfsPathMap.KeyboardBacklightPath;
             var maxPath = Path.Combine(backlightDir, "max_brightness");
             var brightnessPath = Path.Combine(backlightDir, "brightness");
@@ -864,6 +878,15 @@ public class LinuxHardwareService : IHardwareService, IDisposable
 
         await ExecuteWithIoLockAsync(async () =>
         {
+            // DKMS hp-wmi four-zone colour node: same write as the CLI, including raising the
+            // brightness gate so a colour write doesn't leave the keyboard dark.
+            if (LinuxSysfsPathMap.HasFourZoneColor)
+            {
+                if (!new LinuxKeyboardController().SetAllZonesColor(r, g, b))
+                    throw new InvalidOperationException("Failed to set keyboard color through hp-wmi/fourzone_color.");
+                return;
+            }
+
             var backlightDir = ResolveBacklightDirectory();
             var multiIntensityPath = backlightDir != null ? Path.Combine(backlightDir, "multi_intensity") : null;
             var colorPath = backlightDir != null ? Path.Combine(backlightDir, "color") : null;
