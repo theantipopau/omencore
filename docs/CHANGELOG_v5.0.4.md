@@ -62,10 +62,3 @@ available, clearer OMEN Gaming Hub guidance, lighter window drawing.
   8.0.6, `System.Drawing.Common` 4.7.3, `System.Management` 10.0.15, `System.ServiceProcess.ServiceController` 9.0.23,
   `CommunityToolkit.Mvvm` 8.4.2, `RGB.NET` 3.2.0. Held back: NAudio 2.4.0 (breaks the build), and the larger Avalonia
   11.3, LiveCharts 2.2, Tomlyn 0.20 and Tmds.DBus 0.95 updates.
-
-## Ideas from the Ohman project
-
-Ohman (GPL-3) is another OMEN Gaming Hub alternative. These come from its commit notes, not its code: the frozen
-temperature floor and the keyboard lighting retry above, and the software-rendered Linux window. The 8D26 model
-entry now notes that GPU Power Boost is unconfirmed there, citing Ohman's report that OGH sends only the mode on
-that board.
