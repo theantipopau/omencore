@@ -79,6 +79,10 @@ and a stopped-fan guard, Custom tab always available, clearer OMEN Gaming Hub gu
   time a value inside changed; on the dark theme it was barely visible. Cards keep their border, and the accent
   border on hover. The temperature chart now keeps its lines and grid and only moves the points, and it stops
   drawing while hidden (another tab, or the window in the tray). Unused animation definitions were removed.
+- **The main window is a normal window again.** It was a see-through (layered) window so it could draw its own
+  rounded corners, which made Windows composite every redraw in software. Windows now draws the frame shadow and, on
+  Windows 11, the rounded corners; resizing works from every edge instead of the corner grip, and a maximized window
+  fills the screen without the old size cap.
 - **Issue templates.** New GitHub bug report and model support forms ask for the diagnostics export and, where
   OMEN Gaming Hub is installed, its own log, which shows exactly what HP sends to that laptop (a tip from the Ohman
   project).

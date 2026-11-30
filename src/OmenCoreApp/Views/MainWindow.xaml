@@ -12,15 +12,24 @@
         mc:Ignorable="d"
         Title="{x:Static loc:Strings.WindowTitle}" Height="900" Width="1500" MinHeight="500" MinWidth="800"
         Icon="pack://application:,,,/OmenCore;component/Assets/OmenCore.ico"
-        Background="Transparent"
+        Background="{StaticResource BackgroundDarkBrush}"
         WindowStyle="None"
-        AllowsTransparency="True"
-        ResizeMode="CanResizeWithGrip"
+        ResizeMode="CanResize"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display"
         AutomationProperties.Name="{x:Static loc:Strings.WindowTitle}">
     
+    <!--
+        A normal (not layered) window with its own title bar: WindowChrome keeps the resize borders, and Windows
+        draws the shadow and, on Windows 11, the rounded corners. CaptionHeight is 0 because the title bar handles
+        dragging and double-click itself (TitleBar_MouseLeftButtonDown), so every control in it stays clickable.
+    -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1"
+                      CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
     <!-- Keyboard Shortcuts for refresh -->
     <Window.InputBindings>
         <KeyBinding Key="F5" Command="{Binding Update.CheckForUpdatesCommand}" />
@@ -30,16 +39,12 @@
     
     <!--
         No Border.Effect here on purpose: this Border wraps the entire window content
-        (title bar, sidebar, every tab). AllowsTransparency="True" + WindowStyle="None"
-        already force this whole window into software-composited rendering (a Win32
-        layered window) - stacking a DropShadowEffect on top of that means every redraw
-        of anything inside the window (resize, drag, any content change) additionally
-        renders the full window subtree to an offscreen surface and runs a blur pixel
-        shader over it, on the root of the entire visual tree. That's a real, continuous
-        cost on the single most common interaction (resize/move), for a shadow subtle
-        enough most users won't consciously notice its absence.
+        (title bar, sidebar, every tab), and a DropShadowEffect on it would re-render and blur
+        the whole window on every redraw. Windows draws the window shadow instead. The window
+        used to be a layered window (AllowsTransparency="True") to draw its own rounded corners,
+        which made every redraw software-composited; it is a normal window now.
     -->
-    <Border x:Name="RootBorder" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12"
+    <Border x:Name="RootBorder" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
             Background="{StaticResource BackgroundDarkBrush}">
         <Grid>
                                     <Grid.RowDefinitions>
@@ -49,7 +54,7 @@
                                     </Grid.RowDefinitions>
             
             <!-- Custom Title Bar -->
-            <Border x:Name="TitleBarBorder" Grid.Row="0" Background="{StaticResource SurfaceDarkBrush}" CornerRadius="12,12,0,0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Border x:Name="TitleBarBorder" Grid.Row="0" Background="{StaticResource SurfaceDarkBrush}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <Grid Height="44">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0">
                         <!-- App Title -->
@@ -268,7 +273,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Sidebar -->
-                <Border x:Name="SidebarBorder" Grid.Column="0" CornerRadius="0,0,0,12">
+                <Border x:Name="SidebarBorder" Grid.Column="0">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                             <GradientStop Color="#0D1117" Offset="0"/>

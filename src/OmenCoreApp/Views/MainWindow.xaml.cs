@@ -160,7 +160,6 @@ namespace OmenCore.Views
         {
             _ = sender;
             _ = e;
-            UpdateMaximizedBounds();
 
             // Mode colour on the chrome (roadmap 4.B): follow the General page's selected profile. Subscribed
             // here rather than in the constructor so the General view model is created in its usual order.
@@ -654,11 +653,7 @@ namespace OmenCore.Views
 
         private void SystemParametersOnStaticPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(SystemParameters.WorkArea))
-            {
-                UpdateMaximizedBounds();
-            }
-            else if (e.PropertyName == nameof(SystemParameters.HighContrast))
+            if (e.PropertyName == nameof(SystemParameters.HighContrast))
             {
                 ApplyModeAccent();
             }
@@ -679,15 +674,10 @@ namespace OmenCore.Views
         private void MainWindow_StateChanged(object? sender, EventArgs e)
         {
             UpdateMaximizeButtonGlyph();
-            // Square corners when maximized, otherwise the rounded frame shows desktop at the screen corners (#232).
+            // A maximized frameless window hangs past the screen edge by the resize frame; keep the content inside it.
+            // The auto-hidden-taskbar hook already maximizes to the exact work area, so it needs no inset.
             var maximized = WindowState == WindowState.Maximized;
-            RootBorder.CornerRadius = new CornerRadius(maximized ? 0 : 12);
-            TitleBarBorder.CornerRadius = new CornerRadius(maximized ? 0 : 12, maximized ? 0 : 12, 0, 0);
-            SidebarBorder.CornerRadius = new CornerRadius(0, 0, 0, maximized ? 0 : 12);
-            if (maximized)
-            {
-                UpdateMaximizedBounds();
-            }
+            RootBorder.Margin = maximized && !_maximizedToExactFit ? SystemParameters.WindowResizeBorderThickness : new Thickness(0);
             // Note: We no longer hide to tray on minimize - that was causing Issue #20
             // Minimize now properly minimizes to taskbar
             (DataContext as MainViewModel)?.Lighting?.NotifyHostMinimized(WindowState == WindowState.Minimized);
@@ -704,14 +694,31 @@ namespace OmenCore.Views
         protected override void OnSourceInitialized(EventArgs e)
         {
             base.OnSourceInitialized(e);
-            (PresentationSource.FromVisual(this) as HwndSource)?.AddHook(MaximizeHook);
+            var source = PresentationSource.FromVisual(this) as HwndSource;
+            source?.AddHook(MaximizeHook);
+            if (source != null)
+            {
+                // Windows 11 rounds the corners of a frameless window only when asked; earlier versions ignore this.
+                int round = DwmCornerRound;
+                _ = DwmSetWindowAttribute(source.Handle, DwmWindowCornerPreference, ref round, sizeof(int));
+            }
         }
+
+        private const int DwmWindowCornerPreference = 33;
+        private const int DwmCornerRound = 2;
+        private bool _maximizedToExactFit;
+
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
         // Keeps a thin strip of an auto-hidden taskbar's edge uncovered when maximised, so the taskbar can still pop up.
         private IntPtr MaximizeHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             const int WmGetMinMaxInfo = 0x24;
-            if (msg != WmGetMinMaxInfo || !TaskbarAutoHide.TryGetState(out var autoHide, out var edge) || !autoHide)
+            if (msg != WmGetMinMaxInfo)
+                return IntPtr.Zero;
+            _maximizedToExactFit = false;
+            if (!TaskbarAutoHide.TryGetState(out var autoHide, out var edge) || !autoHide)
                 return IntPtr.Zero;
 
             var monitor = NativeMonitor.FromWindow(hwnd);
@@ -723,15 +730,9 @@ namespace OmenCore.Views
             info.ptMaxPosition = new NativeMonitor.Point { x = fit.Left, y = fit.Top };
             info.ptMaxSize = new NativeMonitor.Point { x = fit.Width, y = fit.Height };
             System.Runtime.InteropServices.Marshal.StructureToPtr(info, lParam, true);
+            _maximizedToExactFit = true;
             handled = true;
             return IntPtr.Zero;
-        }
-
-        private void UpdateMaximizedBounds()
-        {
-            var workArea = SystemParameters.WorkArea;
-            MaxHeight = workArea.Height + 12;
-            MaxWidth = workArea.Width + 12;
         }
 
         private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
