@@ -26,10 +26,27 @@ namespace OmenCore.Controls
         private const int RenderThrottleMs = 100; // Throttle to 10 FPS max
         private bool _renderPending;
 
+        // The two series are kept and only their points change; the grid is rebuilt only when the
+        // size or scale changes. Before, every sample cleared the canvas and recreated every line,
+        // label and a BitmapCache for each polyline.
+        private Polyline? _cpuLine;
+        private Polyline? _gpuLine;
+        private readonly List<UIElement> _gridElements = new();
+        private (double Width, double Height, double MaxTemp) _gridKey;
+        private bool _renderSkippedWhileHidden;
+
         public ThermalChart()
         {
             InitializeComponent();
             Loaded += (s, e) => UpdateDpiScale();
+            ChartCanvas.SizeChanged += ChartCanvas_SizeChanged;
+            IsVisibleChanged += (s, e) =>
+            {
+                if (IsVisible && _renderSkippedWhileHidden)
+                {
+                    RenderChart();
+                }
+            };
         }
 
         private void UpdateDpiScale()
@@ -84,10 +101,21 @@ namespace OmenCore.Controls
 
         private void RenderChart()
         {
-            ChartCanvas.Children.Clear();
+            // Hidden (another tab, or the window in the tray): draw once it is shown again.
+            if (!IsVisible)
+            {
+                _renderSkippedWhileHidden = true;
+                return;
+            }
+            _renderSkippedWhileHidden = false;
+
             var samplesList = GetSampleList(Samples);
             if (samplesList.Count < 2)
             {
+                ChartCanvas.Children.Clear();
+                _gridElements.Clear();
+                _gridKey = default;
+                _cpuLine = _gpuLine = null;
                 EmptyStateText.Visibility = Visibility.Visible;
                 return;
             }
@@ -98,8 +126,6 @@ namespace OmenCore.Controls
             var height = ChartCanvas.ActualHeight;
             if (width <= 0 || height <= 0)
             {
-                ChartCanvas.SizeChanged -= ChartCanvas_SizeChanged;
-                ChartCanvas.SizeChanged += ChartCanvas_SizeChanged;
                 return;
             }
 
@@ -109,38 +135,60 @@ namespace OmenCore.Controls
                 maxTemp = Math.Max(maxTemp, Math.Max(sample.CpuCelsius, sample.GpuCelsius));
             }
 
-            DrawGridlines(width, height, maxTemp);
+            var gridKey = (width, height, maxTemp);
+            if (gridKey != _gridKey)
+            {
+                foreach (var element in _gridElements)
+                {
+                    ChartCanvas.Children.Remove(element);
+                }
+                _gridElements.Clear();
+                DrawGridlines(width, height, maxTemp);
+                _gridKey = gridKey;
+            }
 
-            // Apply DPI-aware stroke thickness (minimum 2px, scales up on high-DPI displays)
-            var strokeThickness = Math.Max(2.0, 1.5 * _dpiScale);
-            
-            var cpuPolyline = new Polyline 
-            { 
-                Stroke = (Brush)FindResource("AccentBrush"), 
-                StrokeThickness = strokeThickness, 
-                StrokeLineJoin = PenLineJoin.Round,
-                CacheMode = new BitmapCache() // Enable visual caching for better performance
-            };
-            var gpuPolyline = new Polyline 
-            { 
-                Stroke = new SolidColorBrush(Color.FromRgb(31, 195, 255)), 
-                StrokeThickness = strokeThickness, 
-                StrokeDashArray = new DoubleCollection { 2, 2 },
-                CacheMode = new BitmapCache()
-            };
+            if (_cpuLine == null || _gpuLine == null)
+            {
+                // Apply DPI-aware stroke thickness (minimum 2px, scales up on high-DPI displays)
+                var strokeThickness = Math.Max(2.0, 1.5 * _dpiScale);
+                _cpuLine = new Polyline
+                {
+                    Stroke = (Brush)FindResource("AccentBrush"),
+                    StrokeThickness = strokeThickness,
+                    StrokeLineJoin = PenLineJoin.Round
+                };
+                _gpuLine = new Polyline
+                {
+                    Stroke = new SolidColorBrush(Color.FromRgb(31, 195, 255)),
+                    StrokeThickness = strokeThickness,
+                    StrokeDashArray = new DoubleCollection { 2, 2 }
+                };
+                Panel.SetZIndex(_cpuLine, 2);
+                Panel.SetZIndex(_gpuLine, 2);
+                ChartCanvas.Children.Add(_cpuLine);
+                ChartCanvas.Children.Add(_gpuLine);
+            }
 
+            var cpuPoints = new PointCollection(samplesList.Count);
+            var gpuPoints = new PointCollection(samplesList.Count);
             for (int i = 0; i < samplesList.Count; i++)
             {
                 var sample = samplesList[i];
                 var x = width * i / Math.Max(1, samplesList.Count - 1);
-                var cpuY = height - (sample.CpuCelsius / maxTemp) * height;
-                var gpuY = height - (sample.GpuCelsius / maxTemp) * height;
-                cpuPolyline.Points.Add(new Point(x, cpuY));
-                gpuPolyline.Points.Add(new Point(x, gpuY));
+                cpuPoints.Add(new Point(x, height - (sample.CpuCelsius / maxTemp) * height));
+                gpuPoints.Add(new Point(x, height - (sample.GpuCelsius / maxTemp) * height));
             }
 
-            ChartCanvas.Children.Add(cpuPolyline);
-            ChartCanvas.Children.Add(gpuPolyline);
+            cpuPoints.Freeze();
+            gpuPoints.Freeze();
+            _cpuLine.Points = cpuPoints;
+            _gpuLine.Points = gpuPoints;
+        }
+
+        private void AddGridElement(UIElement element)
+        {
+            _gridElements.Add(element);
+            ChartCanvas.Children.Add(element);
         }
 
         private static IList<ThermalSample> GetSampleList(IEnumerable<ThermalSample>? samples)
@@ -173,7 +221,7 @@ namespace OmenCore.Controls
                 var y = height * ratio;
                 var labelValue = Math.Round(maxTemp * (1 - ratio));
 
-                ChartCanvas.Children.Add(new Line
+                AddGridElement(new Line
                 {
                     X1 = 0,
                     X2 = width,
@@ -193,13 +241,13 @@ namespace OmenCore.Controls
                 Canvas.SetLeft(label, 4);
                 Canvas.SetTop(label, Math.Max(0, y - 10));
                 Panel.SetZIndex(label, 5);
-                ChartCanvas.Children.Add(label);
+                AddGridElement(label);
             }
 
             for (var i = 1; i < verticalSegments; i++)
             {
                 var x = width * i / verticalSegments;
-                ChartCanvas.Children.Add(new Line
+                AddGridElement(new Line
                 {
                     X1 = x,
                     X2 = x,
@@ -211,7 +259,7 @@ namespace OmenCore.Controls
                 });
             }
 
-            ChartCanvas.Children.Add(new Line
+            AddGridElement(new Line
             {
                 X1 = 0,
                 X2 = width,

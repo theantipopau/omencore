@@ -225,41 +225,6 @@
         <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.15"/>
     </Storyboard>
     
-    <!-- Pulsing glow animation (for warnings/alerts) -->
-    <Storyboard x:Key="PulseWarningStoryboard" RepeatBehavior="Forever">
-        <DoubleAnimation Storyboard.TargetProperty="Opacity" 
-                         From="1" To="0.6" Duration="0:0:0.8" AutoReverse="True">
-            <DoubleAnimation.EasingFunction>
-                <SineEase EasingMode="EaseInOut"/>
-            </DoubleAnimation.EasingFunction>
-        </DoubleAnimation>
-    </Storyboard>
-    
-    <!-- Subtle breathing animation for active indicators -->
-    <Storyboard x:Key="BreathingStoryboard" RepeatBehavior="Forever">
-        <DoubleAnimation Storyboard.TargetProperty="Opacity" 
-                         From="0.7" To="1" Duration="0:0:1.5" AutoReverse="True">
-            <DoubleAnimation.EasingFunction>
-                <SineEase EasingMode="EaseInOut"/>
-            </DoubleAnimation.EasingFunction>
-        </DoubleAnimation>
-    </Storyboard>
-    
-    <!-- Fan spinning animation (linear rotation) -->
-    <Storyboard x:Key="FanSpinStoryboard" RepeatBehavior="Forever">
-        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" 
-                         From="0" To="360" Duration="0:0:1"/>
-    </Storyboard>
-    
-    <!-- Loading spinner animation (smooth continuous rotation) -->
-    <Storyboard x:Key="SpinnerRotateStoryboard" RepeatBehavior="Forever">
-        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" 
-                         From="0" To="360" Duration="0:0:0.8">
-            <DoubleAnimation.EasingFunction>
-                <SineEase EasingMode="EaseInOut"/>
-            </DoubleAnimation.EasingFunction>
-        </DoubleAnimation>
-    </Storyboard>
     
     <!-- Success checkmark pop animation -->
     <Storyboard x:Key="SuccessPopStoryboard">
@@ -481,20 +446,12 @@
         <Setter Property="Padding" Value="20" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="UseLayoutRounding" Value="True" />
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect Color="#000000" Opacity="0.1" BlurRadius="12" ShadowDepth="2" Direction="270" />
-            </Setter.Value>
-        </Setter>
+        <!-- No DropShadowEffect: an effect on a card renders the whole card (live values included)
+             off-screen and blurs it on every change. Elevation comes from the border instead. -->
         <Style.Triggers>
             <!-- Use simple property setters instead of scale animations to prevent text blur -->
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-                <Setter Property="Effect">
-                    <Setter.Value>
-                        <DropShadowEffect Color="#000000" Opacity="0.2" BlurRadius="16" ShadowDepth="4" Direction="270" />
-                    </Setter.Value>
-                </Setter>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -521,11 +478,6 @@
         <Setter Property="BorderBrush" Value="#553C4F7A"/>
         <Setter Property="BorderThickness" Value="1.5"/>
         <Setter Property="CornerRadius" Value="14"/>
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect Color="#000000" Opacity="0.24" BlurRadius="20" ShadowDepth="6" Direction="270"/>
-            </Setter.Value>
-        </Setter>
     </Style>
 
     <!-- Premium informational banner style with subtle blue atmosphere -->
@@ -1190,11 +1142,6 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="UseLayoutRounding" Value="True" />
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect Color="#000000" Opacity="0.08" BlurRadius="10" ShadowDepth="2" Direction="270" />
-            </Setter.Value>
-        </Setter>
     </Style>
 
     <Style x:Key="Omen.Card.Utility" TargetType="Border" BasedOn="{StaticResource UtilityStatCard}" />
@@ -1223,9 +1170,6 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="8"
                             Padding="{TemplateBinding Padding}">
-                        <Border.Effect>
-                            <DropShadowEffect Color="#000000" Opacity="0.2" BlurRadius="12" ShadowDepth="4" Direction="270" />
-                        </Border.Effect>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Top" 
                                        Text="{TemplateBinding Header}" 
@@ -2244,11 +2188,7 @@
     
     <!-- Smooth hover effect for interactive elements -->
     <Style x:Key="HoverGlow" TargetType="Border">
-        <Setter Property="Effect">
-            <Setter.Value>
-                <DropShadowEffect Color="#FF005C" Opacity="0" BlurRadius="20" ShadowDepth="0"/>
-            </Setter.Value>
-        </Setter>
+        <!-- No idle effect: an Opacity=0 shadow costs as much as a visible one. -->
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Effect">

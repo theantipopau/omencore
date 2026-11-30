@@ -39,9 +39,8 @@
             MinWidth="220"
             MaxWidth="900"
             MaxHeight="900">
-        <Border.Effect>
-            <DropShadowEffect Color="Black" Opacity="0.65" BlurRadius="24" ShadowDepth="4" Direction="270"/>
-        </Border.Effect>
+        <!-- No DropShadowEffect: the OSD redraws on every update while a game runs, and an effect on
+             the root re-renders the whole overlay off-screen with a blur each time. -->
         
         <StackPanel x:Name="MainPanel" Grid.IsSharedSizeScope="True">
             <StackPanel.LayoutTransform>
