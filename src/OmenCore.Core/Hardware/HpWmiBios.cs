@@ -1786,7 +1786,8 @@ namespace OmenCore.Hardware
         ///
         /// Sends no payload deliberately. The transport rounds input size into buckets and a
         /// zero-length input is a genuinely different framing from a 4-byte zero-filled one, not a
-        /// cosmetic difference - see the note on <see cref="GetKeyboardType"/>.
+        /// cosmetic difference - see the note on <see cref="GetKeyboardType"/>. Only when the empty
+        /// call returns nothing is the query sent again with four zero bytes.
         /// </summary>
         public KeyboardLightingType? GetKeyboardLightingType()
         {
@@ -1797,7 +1798,16 @@ namespace OmenCore.Hardware
                 var result = SendBiosCommand(BiosCmd.Default, CMD_KBD_PLATFORM_INFO, null, 4);
                 if (result == null || result.Length == 0)
                 {
-                    return null;
+                    // Some firmware refuses the empty call and answers the same query sent with four
+                    // zero bytes (reported by the Ohman project on 8BD4, which then read as four zones).
+                    // Read-only, and only tried when the empty call gave nothing.
+                    result = SendBiosCommand(BiosCmd.Default, CMD_KBD_PLATFORM_INFO, new byte[4], 4);
+                    if (result == null || result.Length == 0)
+                    {
+                        return null;
+                    }
+
+                    _logging?.Info("Keyboard lighting topology: the empty call failed; read it with a four-byte zero input");
                 }
 
                 // Signed: None is -1, which arrives as 0xFF.
