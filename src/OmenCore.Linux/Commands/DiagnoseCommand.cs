@@ -217,7 +217,8 @@ public static class DiagnoseCommand
             info.EcIoPathExists || info.HpWmiPathExists,
             info.IsUnsafeEcModel,
             info.Model,
-            info.BoardId);
+            info.BoardId,
+            hasPwmDuty: info.HpWmiPwm1EnableExists && info.HpWmiPwm1Exists);
         info.CapabilityClass = capabilityAssessment.CapabilityKey;
         info.CapabilityReason = capabilityAssessment.Reason;
         info.SupportsManualFanControl = capabilityAssessment.SupportsManualFanControl;

@@ -223,7 +223,8 @@ public class LinuxHardwareService : IHardwareService, IDisposable
             Directory.Exists(HWMON_BASE) || Directory.Exists(HP_WMI_PATH),
             IsUnsafeEcModel(),
             await ReadDmiStringAsync("product_name"),
-            await ReadDmiStringAsync("board_name"));
+            await ReadDmiStringAsync("board_name"),
+            hasPwmDuty: LinuxSysfsPathMap.ResolveHpWmiPwmPath(1) != null && LinuxSysfsPathMap.ResolveHpWmiPwmEnablePath(1) != null);
         _capabilities.SupportsFanControl = capabilityAssessment.SupportsManualFanControl;
         _capabilities.SupportsFanSurface = capabilityAssessment.SupportsManualFanControl || capabilityAssessment.SupportsProfileControl || capabilityAssessment.SupportsTelemetry;
         _capabilities.SupportsPerformanceProfiles = capabilityAssessment.SupportsProfileControl || ResolvePowerProfilesCtlPath() != null;

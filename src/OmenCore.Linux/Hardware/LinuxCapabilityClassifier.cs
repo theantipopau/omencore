@@ -42,10 +42,13 @@ public static class LinuxCapabilityClassifier
         bool hasTelemetryPaths,
         bool isUnsafeEcModel,
         string? model,
-        string? boardId)
+        string? boardId,
+        bool hasPwmDuty = false)
     {
         var isWmaaAbortProneBoard = IsWmaaAbortProneBoard(boardId);
-        var hasManualFanControl = hasEcAccess || hasFan1Output || hasFan2Output || hasFan1Target || hasFan2Target;
+        // A writable pwm duty next to pwm_enable is manual control (pwm_enable=1 plus duty), the path the CLI and GUI
+        // already write; pwm_enable alone is not (see below).
+        var hasManualFanControl = hasEcAccess || hasFan1Output || hasFan2Output || hasFan1Target || hasFan2Target || hasPwmDuty;
         // hwmon pwm_enable gives coarse policy control (auto/full/manual mode), but not reliable
         // per-fan/manual target writes by itself.
         var hasProfileControl = hasThermalProfile || hasPlatformProfile || hasAcpiPlatformProfile || hasHwmonFanAccess;
@@ -84,7 +87,9 @@ public static class LinuxCapabilityClassifier
                 ? "Manual fan control is available through legacy EC access."
                 : hasFan1Target || hasFan2Target
                     ? "Manual fan control is available through hp-wmi hwmon fan target files."
-                    : "Manual fan control is available through hp-wmi fan output files.";
+                    : hasFan1Output || hasFan2Output
+                        ? "Manual fan control is available through hp-wmi fan output files."
+                        : "Manual fan control is available through hwmon pwm duty (pwm_enable=1 plus pwm1).";
 
             if (!isRoot)
             {

@@ -71,7 +71,8 @@ public static class StatusCommand
             ecIoPathExists || hpWmiPathExists,
             ec.IsUnsafeEcModel,
             ec.DetectedModel,
-            ec.DetectedBoardId);
+            ec.DetectedBoardId,
+            hasPwmDuty: LinuxSysfsPathMap.ResolveHpWmiPwmPath(1) != null && LinuxSysfsPathMap.ResolveHpWmiPwmEnablePath(1) != null);
         
         var perfMode = ec.IsAvailable ? ec.GetPerformanceMode() : PerformanceMode.Default;
         var perfModeStr = perfMode switch

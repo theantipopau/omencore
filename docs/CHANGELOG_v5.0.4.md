@@ -32,6 +32,11 @@ and a stopped-fan guard, Custom tab always available, clearer OMEN Gaming Hub gu
   `fourzone_brightness` without an LED class directory. The CLI already drove those files, but the GUI only looked for
   a `kbd_backlight` LED directory, so it hid the card. The GUI now detects those nodes and writes them the same way
   the CLI does. *Implemented, pending confirmation on 8901.*
+- **Linux: fan curves hidden on boards with a hwmon pwm duty but no fan target** (Discord, OMEN 16 `8901` on the
+  DKMS hp-wmi driver). The capability check counted `pwm1_enable` but not the writable `pwm1` duty beside it, so it
+  reported "profile-only" and the GUI hid curves and manual speeds, while the same diagnose report said OmenCore can
+  drive `pwm_enable=1` plus `pwm1`. A writable duty with its enable file now counts as manual control; `8BCD` stays
+  downgraded. *Implemented, pending confirmation on 8901.*
 - **A frozen CPU temperature could keep a fan curve low and hide overheating** (follows #274). When the CPU
   temperature stays exactly the same through a change in load and no live sensor has replaced it, OmenCore already
   logged it as frozen, but the fan curve and thermal protection kept using the stuck value. Fan curves now run at
@@ -66,6 +71,17 @@ and a stopped-fan guard, Custom tab always available, clearer OMEN Gaming Hub gu
 - **Issue templates.** New GitHub bug report and model support forms ask for the diagnostics export and, where
   OMEN Gaming Hub is installed, its own log, which shows exactly what HP sends to that laptop (a tip from the Ohman
   project).
+
+## Model database
+
+- **OMEN 16-b0xxx (`88F4`, 2021 Intel) and OMEN 16-c0xxx (`8912`, 2021 AMD)** have entries of their own. Before,
+  they got the conservative fallback with no fan curves and no keyboard colour. Owner reports on the Ohman project
+  (another OMEN Gaming Hub alternative) show both boards with V1 firmware that accepts software fan levels, two fans and
+  a four-zone keyboard, and their owners confirmed curves, manual levels and lighting there. Fan curves and four-zone
+  colour are on; MUX and GPU Power Boost stay off until an OmenCore report confirms them. *Implemented, pending
+  confirmation on OmenCore.*
+- The OMEN 16-am0xxx and 16-am1xxx entries now record their board ids from the same reports (`8D3F`, `8E71`),
+  and that GPU power had no visible effect on that `8E71`.
 
 ## Dependency updates
 

@@ -27,11 +27,12 @@ public class LinuxCapabilityClassifierTests
         bool hasTelemetryPaths = false,
         bool isUnsafeEcModel = false,
         string? model = null,
-        string? boardId = null) =>
+        string? boardId = null,
+        bool hasPwmDuty = false) =>
         LinuxCapabilityClassifier.Assess(
             isRoot, hasEcAccess, hasHpWmiPath, hasThermalProfile, hasPlatformProfile,
             hasAcpiPlatformProfile, hasFan1Output, hasFan2Output, hasFan1Target, hasFan2Target,
-            hasHwmonFanAccess, hasTelemetryPaths, isUnsafeEcModel, model, boardId);
+            hasHwmonFanAccess, hasTelemetryPaths, isUnsafeEcModel, model, boardId, hasPwmDuty);
 
     [Fact]
     public void Board8BCD_WithManualFanTargetAccess_IsDowngradedToProfileOnly_NotFullControl()
@@ -186,5 +187,24 @@ public class LinuxCapabilityClassifierTests
         var assessment = new LinuxCapabilityAssessment { CapabilityClass = capabilityClass };
 
         assessment.CapabilityKey.Should().Be(expectedKey);
+    }
+
+    [Fact]
+    public void HwmonPwmDuty_WithPwmEnable_IsFullControl()
+    {
+        // Discord, OMEN 16 board 8901 on the DKMS hp-wmi driver: pwm1_enable and a writable pwm1 duty, no
+        // fanN_target. Diagnose already said "OmenCore can use pwm_enable=1 plus pwm1 duty" while classifying
+        // profile-only, which hid fan curves in the GUI.
+        var assessment = Assess(hasHwmonFanAccess: true, hasAcpiPlatformProfile: true, hasPwmDuty: true, boardId: "8901");
+
+        assessment.CapabilityClass.Should().Be(LinuxCapabilityClass.FullControl);
+        assessment.SupportsManualFanControl.Should().BeTrue();
+        assessment.Reason.Should().Contain("pwm duty");
+    }
+
+    [Fact]
+    public void HwmonPwmDuty_On8BCD_IsStillDowngraded()
+    {
+        Assess(hasHwmonFanAccess: true, hasPwmDuty: true, boardId: "8BCD").SupportsManualFanControl.Should().BeFalse();
     }
 }
