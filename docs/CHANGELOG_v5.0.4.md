@@ -31,3 +31,25 @@ tab always available, clearer OMEN Gaming Hub guidance.
   `fourzone_brightness` without an LED class directory. The CLI already drove those files, but the GUI only looked for
   a `kbd_backlight` LED directory, so it hid the card. The GUI now detects those nodes and writes them the same way
   the CLI does. *Implemented, pending confirmation on 8901.*
+- **A frozen CPU temperature could keep a fan curve low and hide overheating** (follows #274). When the CPU
+  temperature stays exactly the same through a change in load and no live sensor has replaced it, OmenCore already
+  logged it as frozen, but the fan curve and thermal protection kept using the stuck value. Fan curves now run at
+  60 % or more until the reading moves again, and the log says when that starts and stops. Turning thermal
+  protection off in Settings turns this off too. When the hardware worker's sensor has taken over (as on 88D2), the
+  reading is live and nothing changes.
+- **Keyboard lighting type read on more boards.** When the firmware refuses the keyboard lighting type query sent
+  with no input, OmenCore asks again with four zero bytes, which the Ohman project found some boards (8BD4) answer.
+  Read-only. *Implemented, pending confirmation.*
+
+## Changed
+
+- **Linux GUI draws its window on the CPU by default**, which keeps the graphics driver out of a program that mostly
+  sits in the tray. The Ohman project measured 239 MB to 126 MB hidden with the same Avalonia change; we have not
+  measured ours yet. `OMENCORE_GUI_RENDER_MODE=gpu` uses the graphics card as before.
+
+## Ideas from the Ohman project
+
+Ohman (GPL-3) is another OMEN Gaming Hub alternative. These come from its commit notes, not its code: the frozen
+temperature floor and the keyboard lighting retry above, and the software-rendered Linux window. The 8D26 model
+entry now notes that GPU Power Boost is unconfirmed there, citing Ohman's report that OGH sends only the mode on
+that board.

@@ -1011,7 +1011,7 @@ namespace OmenCore.Hardware
                 HasFourZoneRgb = true,
                 SupportsUndervolt = false,
                 UserVerified = false,
-                Notes = "GitHub #188 - OMEN Gaming Laptop 16-ap0xxx / ProductId 8D26 / SKU 5CD5399MYY (Ryzen AI 7 350 + Radeon 860M iGPU + RTX 5070). Same WMI V1 fan profile as 8D24; reporter confirms hardware already works correctly under that fallback. EC direct remains disabled until validated."
+                Notes = "GitHub #188 - OMEN Gaming Laptop 16-ap0xxx / ProductId 8D26 / SKU 5CD5399MYY (Ryzen AI 7 350 + Radeon 860M iGPU + RTX 5070). Same WMI V1 fan profile as 8D24; reporter confirms hardware already works correctly under that fallback. EC direct remains disabled until validated. GPU Power Boost is not confirmed on this board: #188 did not test it, and the Ohman project reports that OGH's own log on 8D26 sends only the performance mode with no GPU power gain (third-party, not checked by us)."
             });
 
             // OMEN 16 (2024) - am0xxx series (AMD Ryzen 7/8xxx + discrete GPU)
