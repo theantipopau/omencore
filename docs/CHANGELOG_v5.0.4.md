@@ -2,8 +2,8 @@
 
 **Release Date:** not yet released
 **Type:** Fix release: keyboard lighting repainted red by performance modes, Linux fan speed capped on the 8D40, Linux
-GUI keyboard lighting on DKMS four-zone boards, a fan floor while the CPU temperature is frozen, Custom tab always
-available, clearer OMEN Gaming Hub guidance, lighter window drawing.
+GUI keyboard lighting on DKMS four-zone boards, a fan floor while the CPU temperature is frozen, a minimum fan level
+and a stopped-fan guard, Custom tab always available, clearer OMEN Gaming Hub guidance, lighter window drawing.
 
 ## Fixed
 
@@ -41,6 +41,17 @@ available, clearer OMEN Gaming Hub guidance, lighter window drawing.
 - **Keyboard lighting type read on more boards.** When the firmware refuses the keyboard lighting type query sent
   with no input, OmenCore asks again with four zero bytes, which the Ohman project found some boards (8BD4) answer.
   Read-only. *Implemented, pending confirmation.*
+
+- **Fan curves could ask for a fan speed the firmware does not hold.** On boards whose fan levels are in
+  hundreds of rpm (most OMEN and Victus models before the percentage-scale firmware), a low curve point became a
+  level under 18 (1800 rpm), which the firmware may answer by stopping the fan or leaving it where it was. Any
+  non-zero level below 18 is now raised to 18; 0 % still means 0, and percentage-scale boards are unchanged. The
+  Ohman project found and refuses the same range. *Implemented, pending confirmation.*
+- **A fan that stopped while the laptop was warm waited for the emergency temperature.** If a fan that has
+  reported a speed this session reads 0 rpm for 15 seconds while the hottest sensor is at 75 °C or more,
+  thermal protection now sets the fans to 100 % straight away and logs "FAN STOPPED". Fans that never reported a
+  speed are ignored, since some boards always read 0, and mode switches and diagnostic runs are excluded. Turning
+  thermal protection off in Settings turns this off too. *Implemented, pending confirmation.*
 
 ## Changed
 
