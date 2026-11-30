@@ -73,21 +73,19 @@ internal sealed class Program
 
     private static IReadOnlyList<X11RenderingMode> GetLinuxRenderingModes()
     {
-        var requestedMode = Environment.GetEnvironmentVariable(RenderModeEnvVar);
-        if (string.IsNullOrWhiteSpace(requestedMode))
-        {
-            return new[]
-            {
-                X11RenderingMode.Egl,
-                X11RenderingMode.Glx,
-                X11RenderingMode.Software
-            };
-        }
-
-        return requestedMode.Trim().ToLowerInvariant() switch
+        // Software is the default: the GUI mostly sits in the tray, and drawing on the CPU keeps the
+        // 3D driver out of the process (the Ohman project measured 239 MB -> 126 MB hidden with the
+        // same Avalonia change). "gpu" (or egl/glx/vulkan) brings hardware rendering back.
+        return GetEffectiveRenderMode() switch
         {
             "software" => new[]
             {
+                X11RenderingMode.Software
+            },
+            "gpu" or "auto" or "default" => new[]
+            {
+                X11RenderingMode.Egl,
+                X11RenderingMode.Glx,
                 X11RenderingMode.Software
             },
             "glx" => new[]
@@ -289,7 +287,7 @@ internal sealed class Program
         var requested = Environment.GetEnvironmentVariable(RenderModeEnvVar);
         if (string.IsNullOrWhiteSpace(requested))
         {
-            return "auto";
+            return "software";
         }
 
         return requested.Trim().ToLowerInvariant();

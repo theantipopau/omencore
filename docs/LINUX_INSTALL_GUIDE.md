@@ -282,10 +282,11 @@ The Avalonia-based GUI provides a graphical dashboard similar to the Windows ver
 # Standard launch
 ./omencore-gui
 
-# Prefer EGL first, then GLX, then software fallback (default in v3.3.0)
-./omencore-gui
+# Software rendering is the default from 5.0.4 (less memory while the GUI sits in the tray).
+# Use the graphics card instead: EGL first, then GLX, then software fallback
+OMENCORE_GUI_RENDER_MODE=gpu ./omencore-gui
 
-# Force software rendering on Fedora/X11 systems where GLX fails or llvmpipe is blacklisted
+# Force software rendering explicitly
 OMENCORE_GUI_RENDER_MODE=software ./omencore-gui
 
 # Prefer EGL explicitly if you want to avoid GLX first
