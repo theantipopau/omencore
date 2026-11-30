@@ -1,8 +1,9 @@
 # OmenCore v5.0.4
 
 **Release Date:** not yet released
-**Type:** Fix release: keyboard lighting repainted red by performance modes, Linux fan speed capped on the 8D40, Custom
-tab always available, clearer OMEN Gaming Hub guidance.
+**Type:** Fix release: keyboard lighting repainted red by performance modes, Linux fan speed capped on the 8D40, Linux
+GUI keyboard lighting on DKMS four-zone boards, a fan floor while the CPU temperature is frozen, Custom tab always
+available, clearer OMEN Gaming Hub guidance, lighter window drawing.
 
 ## Fixed
 
@@ -54,6 +55,13 @@ tab always available, clearer OMEN Gaming Hub guidance.
 - **Issue templates.** New GitHub bug report and model support forms ask for the diagnostics export and, where
   OMEN Gaming Hub is installed, its own log, which shows exactly what HP sends to that laptop (a tip from the Ohman
   project).
+
+## Dependency updates
+
+- Patch and minor updates from the Dependabot NuGet group (#275): `Microsoft.Extensions.*` 8.0.1, `System.Text.Json`
+  8.0.6, `System.Drawing.Common` 4.7.3, `System.Management` 10.0.15, `System.ServiceProcess.ServiceController` 9.0.23,
+  `CommunityToolkit.Mvvm` 8.4.2, `RGB.NET` 3.2.0. Held back: NAudio 2.4.0 (breaks the build), and the larger Avalonia
+  11.3, LiveCharts 2.2, Tomlyn 0.20 and Tmds.DBus 0.95 updates.
 
 ## Ideas from the Ohman project
 
