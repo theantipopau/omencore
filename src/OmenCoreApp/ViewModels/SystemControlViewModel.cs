@@ -850,6 +850,43 @@ namespace OmenCore.ViewModels
             }
         }
         
+        /// <summary>Power gain (OGH's "Smart Performance Gain"): shown only where the firmware declares a base budget.</summary>
+        public bool PowerGainAvailable => _wmiBios?.SupportsPowerGain == true;
+
+        public int[] PowerGainOptions { get; } = Enumerable.Range(0, HpWmiBios.MaxPowerGainWatts + 1).ToArray();
+
+        public string PowerGainBaseText => _wmiBios?.SystemDesign is HpWmiBios.SystemDesignData d
+            ? $"Adds up to {HpWmiBios.MaxPowerGainWatts} W to the shared CPU+GPU budget ({d.DefaultCpuPowerLimitWithGpuWatts} W by default), which NVIDIA Dynamic Boost draws from."
+            : string.Empty;
+
+        private int _powerGainWatts;
+        public int PowerGainWatts
+        {
+            get => _powerGainWatts;
+            set
+            {
+                if (_powerGainWatts != value)
+                {
+                    _powerGainWatts = Math.Clamp(value, 0, HpWmiBios.MaxPowerGainWatts);
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public ICommand ApplyPowerGainCommand { get; private set; } = null!;
+
+        private void ApplyPowerGain()
+        {
+            if (_wmiBios == null || !_wmiBios.SetPowerGain(PowerGainWatts))
+            {
+                _logging.Warn($"Power gain +{PowerGainWatts} W was not applied");
+                return;
+            }
+
+            _configService.Config.PowerGainWatts = PowerGainWatts;
+            _configService.Save(_configService.Config);
+        }
+
         private bool _gpuPowerBoostAvailable;
         public bool GpuPowerBoostAvailable
         {
@@ -2763,6 +2800,7 @@ namespace OmenCore.ViewModels
             ApplyUndervoltPresetCommand = new AsyncRelayCommand(ApplyUndervoltPresetAsync);
             ApplyAggressiveUndervoltCommand = new AsyncRelayCommand(_ => ApplyAggressiveUndervoltAsync());
             ApplyGpuPowerBoostCommand = new RelayCommand(_ => ApplyGpuPowerBoost(), _ => GpuPowerBoostAvailable);
+            ApplyPowerGainCommand = new RelayCommand(_ => ApplyPowerGain(), _ => PowerGainAvailable);
             ApplyGpuOcCommand = new RelayCommand(_ => ApplyGpuOc(), _ => GpuNvapiAvailable && (GpuOcAvailable || GpuPowerLimitAvailable) && !IsGpuOcTestPending);
             ResetGpuOcCommand = new RelayCommand(_ => ResetGpuOc(), _ => GpuNvapiAvailable && (GpuOcAvailable || GpuPowerLimitAvailable) && !IsGpuOcTestPending);
             TestGpuOcCommand = new AsyncRelayCommand(_ => StartGpuOcTestApplyAsync(), _ => GpuNvapiAvailable && (GpuOcAvailable || GpuPowerLimitAvailable) && !IsGpuOcTestPending);
@@ -2888,6 +2926,21 @@ namespace OmenCore.ViewModels
                 {
                     _logging.Warn("Startup performance restore is disabled - skipping automatic GPU Power Boost reapply");
                 }
+            }
+
+            // Power gain: there is no readback, so the saved value is re-sent at startup when it is above 0.
+            _powerGainWatts = Math.Clamp(_configService.Config.PowerGainWatts, 0, HpWmiBios.MaxPowerGainWatts);
+            if (_powerGainWatts > 0 && PowerGainAvailable && startupPerformanceRestoreEnabled)
+            {
+                var savedGain = _powerGainWatts;
+                RunStartupTask(
+                    () => ReapplySettingWithRetryAsync(
+                        "Power gain",
+                        () => { if (_wmiBios?.SetPowerGain(savedGain) != true) throw new InvalidOperationException("Power gain write refused"); },
+                        maxRetries: 3,
+                        initialDelayMs: 1500,
+                        maxDelayMs: 5000),
+                    "Power gain restore");
             }
 
             // Detect GPU Power Boost availability

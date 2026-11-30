@@ -213,6 +213,12 @@ namespace OmenCore.Models
         /// Note: GPU power settings may reset after sleep/reboot on some OMEN models due to BIOS behavior.
         /// </summary>
         public string? LastGpuPowerBoostLevel { get; set; }
+
+        /// <summary>
+        /// Power gain in watts (0-15) on top of the firmware's base CPU+GPU budget, re-sent at startup when above 0
+        /// because the command has no readback.
+        /// </summary>
+        public int PowerGainWatts { get; set; }
         
         /// <summary>
         /// GPU overclocking settings (NVAPI-based core/memory clock offsets and power limit).

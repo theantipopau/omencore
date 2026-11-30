@@ -431,6 +431,41 @@
                                 Padding="16,8"
                                 AutomationProperties.Name="Apply GPU power boost level"/>
                     </Grid>
+
+                    <!-- Power gain (OGH "Smart Performance Gain"), only where the firmware declares a base budget -->
+                    <StackPanel Margin="0,0,0,16"
+                                Visibility="{Binding SystemControl.PowerGainAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Power gain (W):"
+                                       FontSize="14"
+                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
+
+                            <ComboBox Grid.Column="1"
+                                      Style="{StaticResource ModernComboBox}"
+                                      ItemsSource="{Binding SystemControl.PowerGainOptions}"
+                                      SelectedItem="{Binding SystemControl.PowerGainWatts}"
+                                      Margin="0,0,12,0"
+                                      AutomationProperties.Name="Power gain in watts"/>
+
+                            <Button Grid.Column="2"
+                                    Content="Apply"
+                                    Style="{StaticResource ModernButton}"
+                                    Command="{Binding SystemControl.ApplyPowerGainCommand}"
+                                    Padding="16,8"
+                                    AutomationProperties.Name="Apply power gain"/>
+                        </Grid>
+                        <TextBlock Text="{Binding SystemControl.PowerGainBaseText}"
+                                   FontSize="12"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    </StackPanel>
                     </StackPanel>
                 </Grid>
             </Border>

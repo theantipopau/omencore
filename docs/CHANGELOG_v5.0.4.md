@@ -58,6 +58,17 @@ and a stopped-fan guard, Custom tab always available, clearer OMEN Gaming Hub gu
   speed are ignored, since some boards always read 0, and mode switches and diagnostic runs are excluded. Turning
   thermal protection off in Settings turns this off too. *Implemented, pending confirmation.*
 
+## Added
+
+- **Power gain** (OMEN Gaming Hub's "Smart Performance Gain"), under GPU Power Boost on the Advanced page. It adds 0
+  to 15 W to the shared CPU and GPU power budget that NVIDIA Dynamic Boost draws from. It only appears where the
+  firmware declares a base budget, and it is not offered where the firmware flags a different command layout
+  (two-byte PL4), since the bytes there are not known. The firmware cannot be asked for the current value, so
+  OmenCore re-sends the saved value at startup. Command layout from the Ohman project's documented OMEN Gaming Hub
+  log. *Implemented, pending confirmation.*
+- **Lower refresh rate on battery** already works through power automation: give the battery performance mode a
+  refresh rate with "Remember current settings", and the AC mode its own.
+
 ## Changed
 
 - **Linux GUI draws its window on the CPU by default**, which keeps the graphics driver out of a program that mostly
