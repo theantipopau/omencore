@@ -15,6 +15,13 @@ namespace OmenCore.Hardware
         private double _lastGoodCpuTemp;
         private double _lastGoodGpuTemp;
         private DateTime _lastGoodSampleUtc = DateTime.MinValue;
+
+        /// <summary>
+        /// True when the last CPU reading came from a sensor the monitor has found frozen (the same
+        /// value through a load change) and no live sensor replaced it. Only the WMI BIOS monitor
+        /// path can tell; the other paths leave it false.
+        /// </summary>
+        public bool CpuTemperatureStale { get; private set; }
         
         /// <summary>
         /// Create ThermalSensorProvider with LibreHardwareMonitorImpl for full monitoring
@@ -98,6 +105,7 @@ namespace OmenCore.Hardware
                                 .GetResult();
                             cpuTemp = sample.CpuTemperatureC;
                             gpuTemp = sample.GpuTemperatureC;
+                            CpuTemperatureStale = sample.CpuTemperatureState == TelemetryDataState.Stale;
                         }
                         catch (TimeoutException)
                         {
@@ -112,6 +120,7 @@ namespace OmenCore.Hardware
                         var sample = readTask.GetAwaiter().GetResult();
                         cpuTemp = sample.CpuTemperatureC;
                         gpuTemp = sample.GpuTemperatureC;
+                        CpuTemperatureStale = sample.CpuTemperatureState == TelemetryDataState.Stale;
                     }
                 }
                 catch (Exception ex)

@@ -1160,7 +1160,7 @@ namespace OmenCore.Hardware
         
         private MonitoringSample BuildSampleFromCache()
         {
-            var cpuTempState = GetTemperatureState(_cachedCpuTemp, _cpuTempFrozen, false);
+            var cpuTempState = GetTemperatureState(_cachedCpuTemp, IsServedCpuTempFrozen(_cpuTempFrozen, _cpuTemperatureAuthoritySource), false);
             var gpuTempState = _gpuInactive
                 ? TelemetryDataState.Inactive
                 : GetTemperatureState(_cachedGpuTemp, _gpuTempFrozen, false);
@@ -1928,6 +1928,14 @@ namespace OmenCore.Hardware
             }
 
         }
+
+        /// <summary>
+        /// Whether the CPU temperature handed out is the frozen one. The freeze is detected on the
+        /// WMI/ACPI value; once the worker sensor has taken over CPU authority the value served is
+        /// live, so it is not stale even though the WMI sensor still is.
+        /// </summary>
+        internal static bool IsServedCpuTempFrozen(bool wmiCpuTempFrozen, string authoritySource) =>
+            wmiCpuTempFrozen && !(authoritySource ?? string.Empty).StartsWith("LHM", StringComparison.Ordinal);
 
         private static TelemetryDataState GetTemperatureState(double value, bool isFrozen, bool isInactive)
         {

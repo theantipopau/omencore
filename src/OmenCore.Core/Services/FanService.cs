@@ -1509,8 +1509,24 @@ namespace OmenCore.Services
         /// run 75-90°C under load. Users reported fans ramping up on Silent.
         /// Only intervene at genuinely dangerous temperatures.
         /// </summary>
+        /// <summary>
+        /// Fan floor for a curve while the CPU temperature is stale (frozen sensor, no live
+        /// replacement). A stuck reading can neither raise the curve nor reach the thermal
+        /// protection thresholds, which is how 88D2 reached _HOT with protection enabled (#274).
+        /// ponytail: one fixed floor; make it a setting if owners report it too loud.
+        /// </summary>
+        internal const double StaleCpuTemperatureFanFloorPercent = 60.0;
+        private bool _cpuTemperatureStale;
+
+        internal static double ApplyStaleCpuTemperatureFloor(double fanPercent, bool cpuTemperatureStale, bool thermalProtectionEnabled) =>
+            cpuTemperatureStale && thermalProtectionEnabled
+                ? Math.Max(fanPercent, StaleCpuTemperatureFanFloorPercent)
+                : fanPercent;
+
         private double ApplySafetyBoundsClamping(double fanPercent, double temperatureC)
         {
+            fanPercent = ApplyStaleCpuTemperatureFloor(fanPercent, _cpuTemperatureStale, _thermalProtectionEnabled);
+
             // Respect the same opt-out CheckThermalProtection already honors — the toggle's own
             // doc comment promises "fans will NEVER be automatically overridden by thermal
             // protection" when disabled, but this method used to apply its emergency/critical
@@ -1965,6 +1981,16 @@ namespace OmenCore.Services
 
                     if (cpuTemp <= 0) cpuTemp = firstTemp;
                     if (gpuTemp <= 0) gpuTemp = secondTemp;
+
+                    var cpuStale = _thermalProvider.CpuTemperatureStale;
+                    if (cpuStale != _cpuTemperatureStale)
+                    {
+                        _cpuTemperatureStale = cpuStale;
+                        if (cpuStale)
+                            _logging.Warn($"CPU temperature is stale ({cpuTemp:F1}°C has not moved through a load change, no live sensor replaced it): fan curves hold at least {StaleCpuTemperatureFanFloorPercent:F0}% until it moves again");
+                        else
+                            _logging.Info("CPU temperature is live again: fan curve floor released");
+                    }
                     
                     var sample = new ThermalSample
                     {
