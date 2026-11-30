@@ -1,0 +1,45 @@
+name: Model support request
+description: Your laptop isn't recognised, or a feature is missing or wrong for your model.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Model entries are added from real data, so this request needs the diagnostics export. The Gaming Hub log below is the best evidence of what your firmware expects.
+  - type: input
+    id: model
+    attributes:
+      label: Laptop model and board ID
+      description: For example "Victus 15-fb2xxx, 8C2F". The board ID is on OmenCore's Diagnostics tab and in the export.
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: CPU, GPU and BIOS version
+      placeholder: "Ryzen 7 7840HS, RTX 4060, BIOS F.12"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What works and what doesn't
+      description: Fans, performance modes, keyboard lighting, GPU power, MUX switch, OMEN key. Say what you tried and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics export
+      description: |
+        Windows: Diagnostics tab, "Export diagnostics", then drag the zip here. A Guided Fan Verification run (Fan Diagnostics) helps for fan support.
+        Linux: run `sudo omencore-cli diagnose --report` and paste the output.
+    validations:
+      required: true
+  - type: textarea
+    id: ogh
+    attributes:
+      label: OMEN Gaming Hub log (optional, very useful)
+      description: |
+        If OMEN Gaming Hub is (or was) installed: click every mode in Gaming Hub once, then zip and attach this folder:
+        `%LOCALAPPDATA%\Packages\AD2F1837.OMENCommandCenter_v10z8vjag6ke6\LocalCache\Local\HPOMEN\`

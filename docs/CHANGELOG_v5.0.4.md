@@ -46,6 +46,14 @@ tab always available, clearer OMEN Gaming Hub guidance.
 - **Linux GUI draws its window on the CPU by default**, which keeps the graphics driver out of a program that mostly
   sits in the tray. The Ohman project measured 239 MB to 126 MB hidden with the same Avalonia change; we have not
   measured ours yet. `OMENCORE_GUI_RENDER_MODE=gpu` uses the graphics card as before.
+- **Lighter window drawing.** The cards (including the live monitoring cards), the grouped panels and the in-game
+  OSD no longer carry drop shadows. A shadow made Windows re-render the whole card off-screen and blur it every
+  time a value inside changed; on the dark theme it was barely visible. Cards keep their border, and the accent
+  border on hover. The temperature chart now keeps its lines and grid and only moves the points, and it stops
+  drawing while hidden (another tab, or the window in the tray). Unused animation definitions were removed.
+- **Issue templates.** New GitHub bug report and model support forms ask for the diagnostics export and, where
+  OMEN Gaming Hub is installed, its own log, which shows exactly what HP sends to that laptop (a tip from the Ohman
+  project).
 
 ## Ideas from the Ohman project
 
