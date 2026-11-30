@@ -201,19 +201,19 @@
                     <StackPanel Grid.Row="2" Margin="0,8,0,0">
                         <Button Command="{Binding CreateProfileCommand}" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="+" FontSize="14" FontWeight="Bold" Margin="0,0,6,0" Foreground="#4CAF50"/>
+                                <TextBlock Text="+" FontSize="14" FontWeight="Bold" Margin="0,0,6,0" Foreground="{DynamicResource SuccessBrush}"/>
                                 <TextBlock Text="New Profile"/>
                             </StackPanel>
                         </Button>
                         <Button Command="{Binding DuplicateProfileCommand}" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="⊕" FontSize="12" Margin="0,0,6,0" Foreground="#45C7FF"/>
+                                <TextBlock Text="⊕" FontSize="12" Margin="0,0,6,0" Foreground="{DynamicResource AccentBlueBrush}"/>
                                 <TextBlock Text="Duplicate"/>
                             </StackPanel>
                         </Button>
                         <Button Command="{Binding DeleteProfileCommand}" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="×" FontSize="14" FontWeight="Bold" Margin="0,0,6,0" Foreground="#F44336"/>
+                                <TextBlock Text="×" FontSize="14" FontWeight="Bold" Margin="0,0,6,0" Foreground="{DynamicResource ErrorBrush}"/>
                                 <TextBlock Text="Delete"/>
                             </StackPanel>
                         </Button>
@@ -251,16 +251,16 @@
                         
                         <!-- Validation Error Banner -->
                         <Border Background="#2D1F1F"
-                                BorderBrush="#F44336"
+                                BorderBrush="{DynamicResource ErrorBrush}"
                                 BorderThickness="1"
                                 CornerRadius="4"
                                 Padding="10,8"
                                 Margin="0,0,0,12"
                                 Visibility="{Binding HasValidationError, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="⚠" FontSize="14" Foreground="#F44336" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="⚠" FontSize="14" Foreground="{DynamicResource ErrorBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="{Binding ValidationError}" 
-                                           Foreground="#F44336" 
+                                           Foreground="{DynamicResource ErrorBrush}" 
                                            FontSize="12"
                                            VerticalAlignment="Center"
                                            TextWrapping="Wrap"/>

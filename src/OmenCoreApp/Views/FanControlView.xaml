@@ -377,15 +377,15 @@
                                         <GradientStop Color="#004CAF50" Offset="1"/>
                                     </RadialGradientBrush>
                                 </Border.Background>
-                                <Path Data="{StaticResource IconScale}" Fill="#4CAF50" Width="20" Height="20" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Path Data="{StaticResource IconScale}" Fill="{DynamicResource SuccessBrush}" Width="20" Height="20" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             
                             <TextBlock Grid.Row="1" Text="Auto" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Row="2" Text="BIOS" FontSize="9" FontWeight="SemiBold" Foreground="#4CAF50" HorizontalAlignment="Center" Margin="0,2,0,6"/>
+                            <TextBlock Grid.Row="2" Text="BIOS" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" Margin="0,2,0,6"/>
                             
                             <Border Grid.Row="3" Background="#204CAF50" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center"
                                     Visibility="{Binding IsAutoSelected, Converter={StaticResource BoolToVisibility}}">
-                                <Path Data="{StaticResource IconCheck}" Fill="#4CAF50" Width="11" Height="11" Stretch="Uniform"/>
+                                <Path Data="{StaticResource IconCheck}" Fill="{DynamicResource SuccessBrush}" Width="11" Height="11" Stretch="Uniform"/>
                             </Border>
                         </Grid>
                     </RadioButton>

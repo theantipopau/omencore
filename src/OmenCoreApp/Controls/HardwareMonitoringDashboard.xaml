@@ -90,7 +90,7 @@
                 <Thickness>1</Thickness>
             </Border.BorderThickness>
             <StackPanel Margin="20,18">
-                <TextBlock Text="Hardware Monitoring Dashboard" FontSize="22" FontWeight="Bold" Foreground="#F5F7FF" Margin="0,0,0,8"/>
+                <TextBlock Text="Hardware Monitoring Dashboard" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
                 <TextBlock Text="Real-time monitoring of power consumption, battery capacity, and system performance with historical trends and alerts." FontSize="13" Foreground="#8B92A8" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
@@ -100,14 +100,14 @@
             <StackPanel Margin="0,0,0,10">
 
                 <!-- Current Metrics Row -->
-                <TextBlock Text="Current Metrics" FontSize="16" FontWeight="Bold" Foreground="#F5F7FF" Margin="0,0,0,14"/>
+                <TextBlock Text="Current Metrics" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,14"/>
 
                 <UniformGrid Columns="4" Margin="0,0,0,20">
                     <!-- Power Consumption -->
                     <Border Style="{StaticResource MetricCardStyle}">
                         <StackPanel>
                             <TextBlock Text="POWER CONSUMPTION" Style="{StaticResource MetricTitleStyle}"/>
-                            <TextBlock x:Name="PowerConsumptionValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="#FF9800"/>
+                            <TextBlock x:Name="PowerConsumptionValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="{DynamicResource WarningBrush}"/>
                             <TextBlock Text="Watts" Style="{StaticResource MetricUnitStyle}"/>
                             <TextBlock x:Name="PowerConsumptionTrend" Text="→ Stable" FontSize="12" FontWeight="Medium" Foreground="#6B7394"/>
                         </StackPanel>
@@ -117,9 +117,9 @@
                     <Border Style="{StaticResource MetricCardStyle}">
                         <StackPanel>
                             <TextBlock Text="BATTERY CAPACITY" Style="{StaticResource MetricTitleStyle}"/>
-                            <TextBlock x:Name="BatteryHealthValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="#4CAF50"/>
+                            <TextBlock x:Name="BatteryHealthValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="{DynamicResource SuccessBrush}"/>
                             <TextBlock Text="%" Style="{StaticResource MetricUnitStyle}"/>
-                            <TextBlock x:Name="BatteryHealthStatus" Text="Unavailable" FontSize="12" FontWeight="Medium" Foreground="#66BB6A"/>
+                            <TextBlock x:Name="BatteryHealthStatus" Text="Unavailable" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource SuccessLightBrush}"/>
                         </StackPanel>
                     </Border>
 
@@ -129,7 +129,7 @@
                             <TextBlock Text="CPU TEMPERATURE" Style="{StaticResource MetricTitleStyle}"/>
                             <TextBlock x:Name="CpuTempValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="#FF6B6B"/>
                             <TextBlock Text="°C" Style="{StaticResource MetricUnitStyle}"/>
-                            <TextBlock x:Name="CpuTempStatus" Text="Normal" FontSize="12" FontWeight="Medium" Foreground="#66BB6A"/>
+                            <TextBlock x:Name="CpuTempStatus" Text="Normal" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource SuccessLightBrush}"/>
                         </StackPanel>
                     </Border>
 
@@ -137,15 +137,15 @@
                     <Border Style="{StaticResource MetricCardStyle}">
                         <StackPanel>
                             <TextBlock Text="GPU TEMPERATURE" Style="{StaticResource MetricTitleStyle}"/>
-                            <TextBlock x:Name="GpuTempValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="#45C7FF"/>
+                            <TextBlock x:Name="GpuTempValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="{DynamicResource AccentBlueBrush}"/>
                             <TextBlock Text="°C" Style="{StaticResource MetricUnitStyle}"/>
-                            <TextBlock x:Name="GpuTempStatus" Text="Normal" FontSize="12" FontWeight="Medium" Foreground="#66BB6A"/>
+                            <TextBlock x:Name="GpuTempStatus" Text="Normal" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource SuccessLightBrush}"/>
                         </StackPanel>
                     </Border>
                 </UniformGrid>
 
                 <!-- System Load & Clock Speeds Row -->
-                <TextBlock Text="System Activity" FontSize="16" FontWeight="Bold" Foreground="#F5F7FF" Margin="0,8,0,14"/>
+                <TextBlock Text="System Activity" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,8,0,14"/>
                 
                 <UniformGrid Columns="4" Margin="0,0,0,20">
                     <!-- CPU Load -->
@@ -176,9 +176,9 @@
                     <Border Style="{StaticResource MetricCardStyle}">
                         <StackPanel>
                             <TextBlock Text="GPU LOAD" Style="{StaticResource MetricTitleStyle}"/>
-                            <TextBlock x:Name="GpuLoadValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="#45C7FF"/>
+                            <TextBlock x:Name="GpuLoadValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="{DynamicResource AccentBlueBrush}"/>
                             <TextBlock Text="%" Style="{StaticResource MetricUnitStyle}"/>
-                            <ProgressBar x:Name="GpuLoadBar" Height="6" Background="#1A1D2E" Foreground="#45C7FF" Margin="0,8,0,0">
+                            <ProgressBar x:Name="GpuLoadBar" Height="6" Background="#1A1D2E" Foreground="{DynamicResource AccentBlueBrush}" Margin="0,8,0,0">
                                 <ProgressBar.Resources>
                                     <Style TargetType="ProgressBar">
                                         <Setter Property="Template">
@@ -223,7 +223,7 @@
                 </UniformGrid>
 
                 <!-- Charts Section -->
-                <TextBlock Text="Historical Trends" FontSize="16" FontWeight="Bold" Foreground="#F5F7FF" Margin="0,8,0,14"/>
+                <TextBlock Text="Historical Trends" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,8,0,14"/>
 
                 <!-- Auto-display Charts Grid -->
                 <UniformGrid x:Name="ChartsGrid" Columns="2" Rows="2" Margin="0,0,0,10">

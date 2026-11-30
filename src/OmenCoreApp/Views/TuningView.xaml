@@ -191,7 +191,7 @@
                        Foreground="{StaticResource AccentBrush}" Margin="0,0,0,16"/>
 
             <!-- When the undervolt card is hidden, say why instead of leaving a gap (WP-44, definition of done 7). -->
-            <Border Background="#1A2D2D1F" BorderBrush="#FF9800" BorderThickness="1" CornerRadius="6"
+            <Border Background="#1A2D2D1F" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="6"
                     Padding="12,9" Margin="0,0,0,16"
                     Visibility="{Binding SystemControl.IsUndervoltSupported, Converter={StaticResource InverseBoolToVisibility}, FallbackValue=Collapsed}"
                     AutomationProperties.Name="CPU undervolt is not available">
@@ -303,7 +303,7 @@
                                     <StackPanel HorizontalAlignment="Center">
                                         <Grid Width="50" Height="50">
                                             <Ellipse Stroke="#1A1A2E" StrokeThickness="4" Fill="Transparent"/>
-                                            <Ellipse Stroke="#FF9800" StrokeThickness="4" Fill="Transparent" Opacity="0.6"
+                                            <Ellipse Stroke="{DynamicResource WarningBrush}" StrokeThickness="4" Fill="Transparent" Opacity="0.6"
                                                      StrokeDashArray="2.5 10"/>
                                             <TextBlock Text="{Binding LatestMonitoringSample.CpuPowerWatts, Converter={StaticResource ZeroDoubleToPlaceholderConverter}, ConverterParameter=W}"
                                                        FontFamily="{StaticResource MonospaceFontFamily}"
@@ -331,7 +331,7 @@
                                    Foreground="{StaticResource TextMutedBrush}"
                                    Margin="0,0,0,10"/>
 
-                        <Border Background="#1F2D1F" BorderBrush="#4CAF50" BorderThickness="1"
+                        <Border Background="#1F2D1F" BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1"
                                 CornerRadius="6" Padding="10" Margin="0,0,0,12">
                             <TextBlock Text="{Binding SystemControl.UndervoltLastActionText}" 
                                        FontSize="11"
@@ -483,7 +483,7 @@
                         
                         <!-- Info Box -->
                         <Border Background="#0D1520"
-                                BorderBrush="#2196F3"
+                                BorderBrush="{DynamicResource InfoBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="12"
@@ -493,7 +493,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Path Data="{StaticResource IconAbout}" Fill="#2196F3" 
+                                <Path Data="{StaticResource IconAbout}" Fill="{DynamicResource InfoBrush}" 
                                       Width="16" Height="16" Stretch="Uniform" 
                                       Margin="0,0,10,0" VerticalAlignment="Top"/>
                                 <TextBlock Grid.Column="1" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
@@ -533,7 +533,7 @@
                                         <TextBlock Text="{Binding SystemControl.CpuPl1Text}"
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="14" FontWeight="Bold"
-                                                   Foreground="#FF9800"
+                                                   Foreground="{DynamicResource WarningBrush}"
                                                    HorizontalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="{Binding SystemControl.CurrentPl1Text}" 
@@ -598,7 +598,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="🔒" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                                    <Run Text="Power limits locked by BIOS" FontWeight="Bold" Foreground="#F44336"/>
+                                    <Run Text="Power limits locked by BIOS" FontWeight="Bold" Foreground="{DynamicResource ErrorBrush}"/>
                                     <Run Text=" — MSR registers are write-locked until reboot. May require BIOS settings or HP Unleashed Mode."/>
                                 </TextBlock>
                             </Grid>
@@ -660,7 +660,7 @@
 
                     <StackPanel Grid.Row="1" Margin="24">
                         <Border Background="#0D1520"
-                                BorderBrush="#FF9800"
+                                BorderBrush="{DynamicResource WarningBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="12"
@@ -862,7 +862,7 @@
                                     <TextBlock Text="{Binding SystemControl.RequestedTccOffset, StringFormat={}{0}°C}"
                                                FontFamily="{StaticResource MonospaceFontFamily}"
                                                FontSize="14" FontWeight="Bold"
-                                               Foreground="#4CAF50"
+                                               Foreground="{DynamicResource SuccessBrush}"
                                                HorizontalAlignment="Center"/>
                                 </Border>
                             </Grid>
@@ -1057,7 +1057,7 @@
                                     <StackPanel Margin="0,0,20,0" HorizontalAlignment="Center">
                                         <Grid Width="50" Height="50">
                                             <Ellipse Stroke="#1A1A2E" StrokeThickness="4" Fill="Transparent"/>
-                                            <Ellipse Stroke="#FF9800" StrokeThickness="4" Fill="Transparent" Opacity="0.6"
+                                            <Ellipse Stroke="{DynamicResource WarningBrush}" StrokeThickness="4" Fill="Transparent" Opacity="0.6"
                                                      StrokeDashArray="2.5 10"/>
                                             <TextBlock Text="{Binding LatestMonitoringSample.GpuPowerWatts, Converter={StaticResource ZeroDoubleToPlaceholderConverter}, ConverterParameter=W}"
                                                        FontFamily="{StaticResource MonospaceFontFamily}"
@@ -1096,7 +1096,7 @@
                         
                         <!-- GPU "Undervolt" Info Box -->
                         <Border Background="#0D1520"
-                                BorderBrush="#2196F3"
+                                BorderBrush="{DynamicResource InfoBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="14"
@@ -1108,7 +1108,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Path Data="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" 
-                                      Fill="#2196F3" Width="18" Height="18" Stretch="Uniform" 
+                                      Fill="{DynamicResource InfoBrush}" Width="18" Height="18" Stretch="Uniform" 
                                       Margin="0,0,12,0" VerticalAlignment="Top"/>
                                 <TextBlock Grid.Column="1" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
                                     <Run Text="GPU UNDERVOLTING:" FontWeight="Bold" Foreground="#64B5F6"/>
@@ -1204,7 +1204,7 @@
                                         <TextBlock Text="{Binding SystemControl.GpuPowerLimitPercent, StringFormat={}{0}%}" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="16" FontWeight="Bold"
-                                                   Foreground="#4CAF50"/>
+                                                   Foreground="{DynamicResource SuccessBrush}"/>
                                     </StackPanel>
                                 </StackPanel>
                                 
@@ -1219,13 +1219,13 @@
                             
                             <!-- AMD GPU Status -->
                             <Border Background="#1F2D1F"
-                                    BorderBrush="#4CAF50"
+                                    BorderBrush="{DynamicResource SuccessBrush}"
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     Padding="12"
                                     Margin="0,0,0,16">
                                 <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                                    <Run Text="✓ AMD GPU Overclocking (ADL2)" FontWeight="Bold" Foreground="#4CAF50"/>
+                                    <Run Text="✓ AMD GPU Overclocking (ADL2)" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
                                     <LineBreak/>
                                     <Run Text="AMD Radeon GPU overclocking is available via AMD Display Library. Adjust clock offsets and power limits below."/>
                                     <LineBreak/>
@@ -1312,14 +1312,14 @@
                             
                             <!-- Clock Offsets Not Available Info Box -->
                             <Border Background="#1F2D3D"
-                                    BorderBrush="#2196F3"
+                                    BorderBrush="{DynamicResource InfoBrush}"
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     Padding="12"
                                     Margin="0,0,0,16"
                                     Visibility="{Binding SystemControl.GpuOcNotAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                                    <Run Text="ℹ️ Clock Offsets Not Available" FontWeight="Bold" Foreground="#2196F3"/>
+                                    <Run Text="ℹ️ Clock Offsets Not Available" FontWeight="Bold" Foreground="{DynamicResource InfoBrush}"/>
                                     <LineBreak/>
                                     <Run Text="Your GPU doesn't support clock offset adjustments via NVAPI. Power Limit adjustments still work below."/>
                                     <LineBreak/>
@@ -1329,7 +1329,7 @@
 
                             <!-- Power Limit Locked Info Box -->
                             <Border Background="#2A2018"
-                                    BorderBrush="#FF9800"
+                                    BorderBrush="{DynamicResource WarningBrush}"
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     Padding="12"
@@ -1378,7 +1378,7 @@
                                         <TextBlock Text="{Binding SystemControl.GpuPowerLimitPercent, StringFormat={}{0}%}"
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="16" FontWeight="Bold"
-                                                   Foreground="#4CAF50"
+                                                   Foreground="{DynamicResource SuccessBrush}"
                                                    HorizontalAlignment="Center"/>
                                     </Border>
                                 </Grid>

@@ -614,7 +614,7 @@
                                                         <Run Text="{Binding DeviceType, Mode=OneWay}"/>
                                                     </TextBlock>
                                                     <Border Background="#1A4CAF50" CornerRadius="6" Padding="6,2" Margin="8,0,0,0">
-                                                        <TextBlock Text="{Binding Status, Mode=OneWay}" FontSize="10" Foreground="#4CAF50"/>
+                                                        <TextBlock Text="{Binding Status, Mode=OneWay}" FontSize="10" Foreground="{DynamicResource SuccessBrush}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </StackPanel>
@@ -880,7 +880,7 @@
                                                         <Run Text="{Binding DeviceType, Mode=OneWay}"/>
                                                     </TextBlock>
                                                     <Border Background="#1A45C7FF" CornerRadius="6" Padding="6,2" Margin="8,0,0,0">
-                                                        <TextBlock Text="{Binding Status, Mode=OneWay}" FontSize="10" Foreground="#45C7FF"/>
+                                                        <TextBlock Text="{Binding Status, Mode=OneWay}" FontSize="10" Foreground="{DynamicResource AccentBlueBrush}"/>
                                                     </Border>
                                                 </StackPanel>
                                             </StackPanel>

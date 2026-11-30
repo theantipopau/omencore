@@ -83,6 +83,9 @@ and a stopped-fan guard, Custom tab always available, clearer OMEN Gaming Hub gu
   rounded corners, which made Windows composite every redraw in software. Windows now draws the frame shadow and, on
   Windows 11, the rounded corners; resizing works from every edge instead of the corner grip, and a maximized window
   fills the screen without the old size cap.
+- **Colours from the palette.** 112 hard-coded status, accent and grey text colours across the pages now use the
+  app's colour tokens (green, orange, blue, the text greys), so they follow Windows high-contrast mode. Each one
+  matched its token exactly or within a few shades. Background colours are unchanged for now.
 - **Issue templates.** New GitHub bug report and model support forms ask for the diagnostics export and, where
   OMEN Gaming Hub is installed, its own log, which shows exactly what HP sends to that laptop (a tip from the Ohman
   project).

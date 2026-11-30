@@ -94,7 +94,7 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Path Data="{StaticResource IconMonitoring}" 
-                                  Fill="#4CAF50" 
+                                  Fill="{DynamicResource SuccessBrush}" 
                                   Width="24" Height="24" Stretch="Uniform" 
                                   VerticalAlignment="Center" Margin="0,0,12,0"/>
                             <TextBlock Text="System Status" FontSize="20" FontWeight="SemiBold" 
@@ -227,7 +227,7 @@
                                 <!-- Show detection detail when OGH is detected -->
                                 <TextBlock Text="{Binding OghDetectionDetail}" 
                                            FontSize="10" 
-                                           Foreground="#FF9800"
+                                           Foreground="{DynamicResource WarningBrush}"
                                            FontFamily="{StaticResource MonospaceFontFamily}"
                                            Margin="0,4,0,0"
                                            TextWrapping="Wrap"
@@ -1901,7 +1901,7 @@
                                     ToolTip="Check HP for available BIOS firmware updates"/>
                             <Button AutomationProperties.Name="Download Update" Content="⬇️ Download Update" 
                                     Style="{StaticResource ModernButton}"
-                                    Background="#66BB6A"
+                                    Background="{DynamicResource SuccessLightBrush}"
                                     Command="{Binding DownloadBiosUpdateCommand}"
                                     Visibility="{Binding BiosUpdateAvailable, Converter={StaticResource BooleanToVisibilityConverter}}"
                                     HorizontalAlignment="Left"
@@ -2076,7 +2076,7 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                             <Path Data="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"
-                                  Fill="#EF5350"
+                                  Fill="{DynamicResource ErrorLightBrush}"
                                   Width="24" Height="24" Stretch="Uniform"
                                   VerticalAlignment="Center" Margin="0,0,12,0"/>
                             <StackPanel>
@@ -2096,7 +2096,7 @@
 
                         <Button AutomationProperties.Name="Open Bloatware Manager →" Content="🗑️ Open Bloatware Manager →"
                                 Style="{StaticResource ModernButton}"
-                                Background="#EF5350"
+                                Background="{DynamicResource ErrorLightBrush}"
                                 Command="{Binding NavigateToBloatwareCommand}"
                                 HorizontalAlignment="Left"
                                 Padding="20,10"
@@ -2267,7 +2267,7 @@
                                     <TextBlock Text="⚠️" FontSize="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <TextBlock Text="EXPERIMENTAL: Direct EC Keyboard Control" 
                                                FontSize="13" FontWeight="SemiBold"
-                                               Foreground="#FF9800" VerticalAlignment="Center"/>
+                                               Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 
                                 <TextBlock Text="Enable only if WMI keyboard control doesn't work on your model." 
@@ -3068,7 +3068,7 @@
                         </TextBlock>
                         
                         <TextBlock FontSize="12" Margin="0,0,0,16" TextWrapping="Wrap">
-                            <Run Text="ℹ️ A System Restore point will be created automatically before cleanup begins." FontWeight="Bold" Foreground="#4CAF50"/>
+                            <Run Text="ℹ️ A System Restore point will be created automatically before cleanup begins." FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
                         </TextBlock>
 
                         <!-- Cleanup Options -->
@@ -3143,11 +3143,11 @@
                         <!-- System Restore Info -->
                         <Border Background="{StaticResource SurfaceDarkBrush}" 
                                 CornerRadius="8" Padding="16" Margin="0,0,0,16"
-                                BorderBrush="#4CAF50" BorderThickness="1">
+                                BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1">
                             <StackPanel>
                                 <TextBlock Text="✓ Automatic System Restore Point" 
                                            FontSize="14" FontWeight="SemiBold"
-                                           Foreground="#4CAF50" Margin="0,0,0,8"/>
+                                           Foreground="{DynamicResource SuccessBrush}" Margin="0,0,0,8"/>
                                 
                                 <TextBlock FontSize="12" 
                                            Foreground="{StaticResource TextSecondaryBrush}"
@@ -3186,7 +3186,7 @@
                                              Height="4" 
                                              Margin="0,8,24,0"
                                              Background="#1AFFFFFF"
-                                             Foreground="#FF9800"
+                                             Foreground="{DynamicResource WarningBrush}"
                                              Visibility="{Binding CleanupInProgress, Converter={StaticResource BoolToVisibility}}"/>
                             </StackPanel>
                             
@@ -3230,7 +3230,7 @@
                             <StackPanel>
                                 <TextBlock Text="💡 Restart recommended to complete cleanup" 
                                            FontSize="12" FontWeight="SemiBold"
-                                           Foreground="#2196F3"/>
+                                           Foreground="{DynamicResource InfoBrush}"/>
                                 <TextBlock Text="Some components may still be running until you restart Windows." 
                                            FontSize="11" 
                                            Foreground="{StaticResource TextSecondaryBrush}"

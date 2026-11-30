@@ -288,7 +288,7 @@
             <GroupBox Header="Custom Fan Curve" Style="{StaticResource ModernGroupBox}" Margin="0,0,0,20">
                 <StackPanel>
                     <!-- Why the curve editor is gated, in the same words as the diagnostics export (WP-44) -->
-                    <Border Background="#1A2D2D1F" BorderBrush="#FF9800" BorderThickness="1" CornerRadius="6"
+                    <Border Background="#1A2D2D1F" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="6"
                             Padding="10,8" Margin="0,0,0,12"
                             Visibility="{Binding SystemControl.HasFanCurveReason, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
                         <TextBlock Text="{Binding SystemControl.FanCurveReason}" FontSize="11"
@@ -324,7 +324,7 @@
                                    Margin="0,0,0,12" TextWrapping="Wrap"/>
 
                         <!-- Why boost levels are gated on this board (WP-44) -->
-                        <Border Background="#1A2D2D1F" BorderBrush="#FF9800" BorderThickness="1" CornerRadius="6"
+                        <Border Background="#1A2D2D1F" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="6"
                                 Padding="10,8" Margin="0,0,0,12"
                                 Visibility="{Binding SystemControl.HasGpuPowerBoostReason, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
                             <TextBlock Text="{Binding SystemControl.GpuPowerBoostReason}" FontSize="11"
@@ -333,13 +333,13 @@
 
                         <!-- Firmware Ceiling Caveat -->
                         <Border Background="#2D2D1F"
-                                BorderBrush="#FF9800"
+                                BorderBrush="{DynamicResource WarningBrush}"
                                 BorderThickness="1"
                                 CornerRadius="6"
                                 Padding="10,8"
                                 Margin="0,0,0,16">
                             <TextBlock FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                                <Run Text="⚠ Firmware-Determined Ceiling: " FontWeight="SemiBold" Foreground="#FF9800"/>
+                                <Run Text="⚠ Firmware-Determined Ceiling: " FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}"/>
                                 <Run Text="these levels are relative boost requests sent to the same GPU firmware handler OMEN Gaming Hub uses, not an absolute wattage guarantee. The actual ceiling can be affected by GPU firmware/EC state left over from other power-control software - if the wattage you see doesn't match a level's description, try fully closing OMEN Gaming Hub first."/>
                             </TextBlock>
                         </Border>
@@ -483,13 +483,13 @@
                     
                     <!-- Hardware Limitation Warning -->
                     <Border Background="#2D2D1F"
-                            BorderBrush="#FF9800"
+                            BorderBrush="{DynamicResource WarningBrush}"
                             BorderThickness="1"
                             CornerRadius="6"
                             Padding="10,8"
                             Margin="0,0,0,16">
                         <TextBlock FontSize="10" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                            <Run Text="⚠ Hardware Limitation: " FontWeight="SemiBold" Foreground="#FF9800"/>
+                            <Run Text="⚠ Hardware Limitation: " FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}"/>
                             <Run Text="GPU mode switching requires a system reboot. Some OMEN models only support this via BIOS settings."/>
                         </TextBlock>
                     </Border>
@@ -544,7 +544,7 @@
                     <!-- Why Apply is disabled, instead of a button that does nothing when clicked. -->
                     <TextBlock Text="{Binding SystemControl.Maintenance.GpuModeSwitchingStatusText}"
                                Visibility="{Binding SystemControl.Maintenance.GpuModeSwitchingUnsupported, Converter={StaticResource BoolToVisibility}}"
-                               FontSize="11" Foreground="#FF9800" TextWrapping="Wrap" Margin="0,10,0,0"
+                               FontSize="11" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,10,0,0"
                                AutomationProperties.Name="Why GPU mode switching is unavailable"/>
                 </StackPanel>
             </Border>

@@ -172,10 +172,10 @@
                 
                 <!-- Fan Mode -->
                 <StackPanel Grid.Column="4" Orientation="Horizontal">
-                    <Path Data="{StaticResource IconTune}" Width="18" Height="18" Fill="#45C7FF" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Path Data="{StaticResource IconTune}" Width="18" Height="18" Fill="{DynamicResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <StackPanel>
                         <TextBlock Text="FAN MODE" Style="{StaticResource Label}" FontSize="10" Opacity="0.7"/>
-                        <TextBlock Text="{Binding CurrentFanMode}" FontSize="12" Foreground="#45C7FF" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding CurrentFanMode}" FontSize="12" Foreground="{DynamicResource AccentBlueBrush}" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding ModeLinkStatus}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
                     </StackPanel>
                 </StackPanel>
@@ -264,7 +264,7 @@
                     <Grid Grid.Row="0" Margin="0,0,0,8">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconGpu}" Width="16" Height="16" 
-                                  Fill="#45C7FF" Stretch="Uniform" Margin="0,0,8,0"/>
+                                  Fill="{DynamicResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,8,0"/>
                             <TextBlock Text="GRAPHICS" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <Border HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -278,7 +278,7 @@
                     <!-- GPU Sparkline -->
                     <controls:Sparkline Grid.Row="2" Height="20" Margin="0,4,0,4"
                                         Values="{Binding RecentGpuTemps}"
-                                        Stroke="#45C7FF"
+                                        Stroke="{DynamicResource AccentBlueBrush}"
                                         StrokeThickness="1.5"
                                         MinValue="25" MaxValue="90"
                                         ShowEndDot="True"
@@ -499,12 +499,12 @@
                     <Grid Margin="0,0,0,16">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Data="{StaticResource IconThermometer}" Width="16" Height="16" 
-                                  Fill="#45C7FF" Stretch="Uniform" Margin="0,0,8,0"/>
+                                  Fill="{DynamicResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,8,0"/>
                             <TextBlock Text="GPU TEMPERATURE" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <TextBlock Text="{Binding LatestMonitoringSample.GpuTemperatureC, Converter={StaticResource ZeroDoubleToPlaceholderConverter}}" 
                                    Style="{StaticResource MonospaceValueLarge}"
-                                   Foreground="#45C7FF" 
+                                   Foreground="{DynamicResource AccentBlueBrush}" 
                                    HorizontalAlignment="Right"/>
                     </Grid>
                     <controls:ThermalChart Samples="{Binding FilteredThermalSamples}" 
@@ -541,7 +541,7 @@
                                 <TextBlock Text="{Binding LatestMonitoringSample.GpuLoadPercent, StringFormat={}{0:F0}%}" 
                                            Style="{StaticResource MonospaceValue}"
                                            FontSize="18"
-                                           Foreground="#45C7FF"
+                                           Foreground="{DynamicResource AccentBlueBrush}"
                                            HorizontalAlignment="Center"/>
                             </StackPanel>
                         </StackPanel>
@@ -597,7 +597,7 @@
                                 <TextBlock Text="{Binding LatestMonitoringSample.GpuCurrentA, StringFormat={}{0:F1}A, FallbackValue=--A}" 
                                            Style="{StaticResource MonospaceValue}"
                                            FontSize="18"
-                                           Foreground="#4CAF50"
+                                           Foreground="{DynamicResource SuccessBrush}"
                                            HorizontalAlignment="Center"/>
                             </StackPanel>
                         </StackPanel>
@@ -636,7 +636,7 @@
                                 <TextBlock Text="{Binding GpuFanDisplay}"
                                            Style="{StaticResource MonospaceValue}"
                                            FontSize="16"
-                                           Foreground="#45C7FF"
+                                           Foreground="{DynamicResource AccentBlueBrush}"
                                            HorizontalAlignment="Center"/>
                             </StackPanel>
                         </StackPanel>
