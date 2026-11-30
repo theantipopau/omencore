@@ -1092,7 +1092,7 @@ namespace OmenCore.Hardware
                 SupportsUndervolt = false,
                 AllowDecoupledWmiThermalPolicyFallback = true,
                 UserVerified = false,
-                Notes = "GitHub #124 - OMEN Gaming Laptop 16-am0168ng / 16-am0xxx (Intel Core Ultra 7-255H + RTX 5070). ProductId pending; direct EC writes disabled until real hardware confirms register layout. WMI thermal-policy fallback is enabled for performance modes when direct EC/MSR power-limit writes are unavailable."
+                Notes = "GitHub #124 - OMEN Gaming Laptop 16-am0168ng / 16-am0xxx (Intel Core Ultra 7-255H + RTX 5070). ProductId pending; direct EC writes disabled until real hardware confirms register layout. WMI thermal-policy fallback is enabled for performance modes when direct EC/MSR power-limit writes are unavailable. 2026-11-30: owner reports on the Ohman project (P4R1H/Ohman #25, #136) show board 8D3F for a 16-am0xxx with an i9-14900HX (not only Core Ultra), BIOS F.14: thermal policy V1, software fan control yes, 2 fans, four-zone lighting, graphics modes iGPU only, Discrete and Advanced Optimus. Consistent with this profile; 8D3F resolves here by model name."
             });
 
             // OMEN 16 (2025) - am1xxx series (Intel i9-14900HX + RTX 5070 Ti and similar)
@@ -1126,7 +1126,11 @@ namespace OmenCore.Hardware
                 UserVerified = false,
                 Notes = "Roadmap #26 — OMEN Gaming Laptop 16-am1xxx (2025 Intel, i9-14900HX + RTX 5070 Ti). " +
                         "ProductId pending community confirmation. Performance mode TDP = 90W PL1 / 130W PL2 " +
-                        "per OGH reference behaviour. Set UserVerified=true once Product ID confirmed."
+                        "per OGH reference behaviour. Set UserVerified=true once Product ID confirmed. " +
+                    "2026-11-30: owner reports on the Ohman project (P4R1H/Ohman #52, #130) show board 8E71 for a " +
+                    "16-am1xxx (i9-14900HX, BIOS F.05/F.07): thermal policy V1, software fan control yes, 2 fans, fan table " +
+                    "top level 52, keyboard type 1 (four zones), graphics modes iGPU only, Discrete and Advanced Optimus. " +
+                    "That owner found GPU power (Base/Boost/Max) had no effect there, so GPU Power Boost is unconfirmed on 8E71."
             });
 
             // OMEN Slim 16 (2025) - an0xxx series
@@ -2690,6 +2694,48 @@ namespace OmenCore.Hardware
 
             AddModel(new ModelCapabilities
             {
+                ProductId = "88F4",
+                ModelName = "OMEN by HP Laptop 16-b0xxx (2021) Intel",
+                ModelYear = 2021,
+                Family = OmenModelFamily.OMEN16,
+                SupportsFanControlWmi = true,
+                SupportsFanControlEc = false,
+                SupportsFanCurves = true,
+                SupportsIndependentFanCurves = false,
+                FanZoneCount = 2,
+                SupportsPerformanceModes = true,
+                HasMuxSwitch = false,
+                SupportsGpuPowerBoost = false,
+                SupportsUndervolt = false,
+                HasFourZoneRgb = true,
+                HasKeyboardBacklight = true,
+                UserVerified = false,
+                Notes = "Owner verification on the Ohman project (P4R1H/Ohman #123 and #147, 2026-11), i7-11800H, BIOS F.51. Firmware: thermal policy V1, software fan control yes, 2 fans, fan table top level 57, keyboard type 2 (four zones), graphics modes Hybrid and Discrete. The owner confirmed modes, Max, manual levels, a dragged curve, GPU power, lighting zones and effects, and fans back to normal after exit; power gain did not work. No OmenCore report yet. MUX and GPU Power Boost stay off until one confirms them."
+            });
+
+            AddModel(new ModelCapabilities
+            {
+                ProductId = "8912",
+                ModelName = "OMEN by HP Laptop 16-c0xxx (2021) AMD",
+                ModelYear = 2021,
+                Family = OmenModelFamily.OMEN16,
+                SupportsFanControlWmi = true,
+                SupportsFanControlEc = false,
+                SupportsFanCurves = true,
+                SupportsIndependentFanCurves = false,
+                FanZoneCount = 2,
+                SupportsPerformanceModes = true,
+                HasMuxSwitch = false,
+                SupportsGpuPowerBoost = false,
+                SupportsUndervolt = false,
+                HasFourZoneRgb = true,
+                HasKeyboardBacklight = true,
+                UserVerified = false,
+                Notes = "Owner verification on the Ohman project (P4R1H/Ohman #65, 2026-09), Ryzen 9 5900HX + RTX 3070 Laptop, BIOS F.27. Firmware: thermal policy V1, software fan control yes, 2 fans, fan table top level 57, keyboard type 2 (four zones), no graphics switching offered (0x52 refused). The owner confirmed modes, Max, manual levels, a dragged curve, power gain, lighting effects and fans back to normal after exit; the four zone colours work but did not line up with the physical zones in that app. No OmenCore report yet. GPU Power Boost stays off until one confirms it."
+            });
+
+            AddModel(new ModelCapabilities
+            {
                 ProductId = "88DB",
                 ModelName = "HP Victus 16 (2022)",
                 ModelYear = 2022,
@@ -3055,7 +3101,6 @@ namespace OmenCore.Hardware
             ("886B", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("886C", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("88CB", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
-            ("88F4", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("88F5", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("88F6", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("88FD", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
@@ -3064,7 +3109,6 @@ namespace OmenCore.Hardware
             ("8900", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8901", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8902", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
-            ("8912", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8917", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8918", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8949", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),

@@ -1078,9 +1078,27 @@ namespace OmenCoreApp.Tests.Hardware
         public void GetListedBoard_NoListedBoardIsAlsoAnExactEntry()
         {
             // A listed board that gained a real entry later must be removed from the list, not left shadowed.
-            var listedIds = new[] { "84DA", "8572", "8607", "8746", "8788", "88F4", "8A17", "8A42", "8A4C", "8BAA", "8C78", "8D3F", "8F1C", "8A3D", "8B2F", "8DE1", "8E5C" };
+            var listedIds = new[] { "84DA", "8572", "8607", "8746", "8788", "8A17", "8A42", "8A4C", "8BAA", "8C78", "8D3F", "8F1C", "8A3D", "8B2F", "8DE1", "8E5C" };
             foreach (var id in listedIds)
                 ModelCapabilityDatabase.IsKnownModel(id).Should().BeFalse($"{id} has an exact entry, so it should leave the listed-boards table");
+        }
+
+        [Theory]
+        [InlineData("88F4")]
+        [InlineData("8912")]
+        public void OmenSixteen2021_FromOhmanOwnerReports_HaveCurvesAndFourZoneOnly(string id)
+        {
+            ModelCapabilityDatabase.GetListedBoard(id).Should().BeNull("an exact entry replaced the listed-board fallback");
+            var caps = ModelCapabilityDatabase.GetCapabilities(id);
+            caps.ProductId.Should().Be(id);
+            caps.Family.Should().Be(OmenModelFamily.OMEN16);
+            caps.SupportsFanCurves.Should().BeTrue();
+            caps.HasFourZoneRgb.Should().BeTrue();
+            caps.FanZoneCount.Should().Be(2);
+            caps.HasMuxSwitch.Should().BeFalse();
+            caps.SupportsGpuPowerBoost.Should().BeFalse();
+            caps.SupportsUndervolt.Should().BeFalse();
+            caps.UserVerified.Should().BeFalse();
         }
     }
 }
