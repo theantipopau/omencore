@@ -26,6 +26,7 @@ field evidence that became a board entry. If you contributed and are missing, op
 | **pkq66882** ([@pkq66882](https://github.com/pkq66882)) | The Simplified Chinese (`zh`) UI translation. |
 | **Kenyi001** ([@Kenyi001](https://github.com/Kenyi001)) | #263: the OMEN 16-k0xxx (`8A4D`) board entry with a Guided Fan Verification run, merged for 5.0.3. |
 | **beamchik** ([@beamchik](https://github.com/beamchik)) | #271: the Victus 15-fb0xxx AMD (`8A3C`) model submission with two verification runs, used for the 5.0.3 entry. |
+| **ASSE03** ([@ASSE03](https://github.com/ASSE03)) | The display-off GPU polling fix ported for 5.0.4: traced repeated `0x9F` DXG power IRP timeouts on an RTX 3070 Laptop in discrete-only mode to telemetry polling the card while Windows powered it down, and wrote `DisplayStateMonitor` and the polling stand-downs. |
 
 ## Research this project learns from
 

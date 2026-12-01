@@ -32,6 +32,13 @@ and a stopped-fan guard, Custom tab always available, clearer OMEN Gaming Hub gu
   `fourzone_brightness` without an LED class directory. The CLI already drove those files, but the GUI only looked for
   a `kbd_backlight` LED directory, so it hid the card. The GUI now detects those nodes and writes them the same way
   the CLI does. *Implemented, pending confirmation on 8901.*
+- **Blue screen (`0x9F`, DRIVER_POWER_STATE_FAILURE) when the display turned off** (fork by ASSE03). On an RTX 3070
+  Laptop in discrete-only mode, Windows powering the GPU down for display-off collided with OmenCore's
+  once-a-second GPU telemetry, and the power request never completed; seven crashes on drivers 621.14 and 621.24,
+  none with OmenCore closed. While Windows reports the display off, OmenCore now leaves the NVIDIA GPU alone:
+  the NVAPI and engine-counter reads, the hardware monitor's NVIDIA sensors in both processes and the GPU clamp
+  watch all pause. The BIOS GPU temperature keeps feeding the fans, and if the display signal is unavailable
+  polling continues as before. Ported from ASSE03's fork with credit. *Implemented, pending confirmation.*
 - **Linux: fan curves hidden on boards with a hwmon pwm duty but no fan target** (Discord, OMEN 16 `8901` on the
   DKMS hp-wmi driver). The capability check counted `pwm1_enable` but not the writable `pwm1` duty beside it, so it
   reported "profile-only" and the GUI hid curves and manual speeds, while the same diagnose report said OmenCore can
