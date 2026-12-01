@@ -1,6 +1,6 @@
 # OmenCore v5.0.4
 
-**Release Date:** not yet released
+**Release Date:** 2026-12-01
 **Type:** Fix release: keyboard lighting repainted red by performance modes, Linux fan speed capped on the 8D40, Linux
 GUI keyboard lighting on DKMS four-zone boards, a fan floor while the CPU temperature is frozen, a minimum fan level
 and a stopped-fan guard, Custom tab always available, clearer OMEN Gaming Hub guidance, lighter window drawing.
