@@ -153,6 +153,18 @@ namespace OmenCoreApp.Tests.Hardware
                 .Should().BeTrue("a reading within the normal delta of the cached temperature is unremarkable");
         }
 
+        [Theory]
+        [InlineData(27.9, 44.0, false)] // #279 8BBE at idle: skin zone TZ00 16 C under WMI, inside the old 18 C window
+        [InlineData(27.9, 53.0, false)]
+        [InlineData(36.0, 44.0, true)]  // a cooler but plausible zone still refines the reading
+        [InlineData(60.0, 44.0, true)]  // warmer keeps the wider window
+        [InlineData(63.0, 44.0, false)]
+        public void NotFrozen_CoolerZoneHasTheTighterWindow(double acpiTemp, double cachedCpuTemp, bool expected)
+        {
+            ShouldAccept(acpiTemp, cachedCpuTemp, isFrozen: false, lastAcpiReading: acpiTemp)
+                .Should().Be(expected);
+        }
+
         [Fact]
         public void NoCachedTemperatureYet_AnyReadingIsAccepted()
         {
