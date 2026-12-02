@@ -986,7 +986,7 @@ namespace OmenCore.Services
             // Load configurable thermal protection threshold, clamp to safe range
             // v2.8.0: Widened range — previous max of 90°C was too restrictive for
             // high-power laptops where 85°C is normal gaming temp
-            _thermalProtectionThreshold = Math.Clamp(settings?.ThermalProtectionThreshold ?? 90.0, 75.0, 95.0);
+            _thermalProtectionThreshold = Math.Clamp(settings?.ThermalProtectionThreshold ?? 90.0, 70.0, 95.0); // same range as the Settings box
 
             // Load configurable emergency (hard 100%) threshold, clamp to a safe range, and keep
             // it meaningfully above the ramp-start threshold so the two never invert (e.g. a user
