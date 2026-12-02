@@ -1,0 +1,21 @@
+# OmenCore v5.0.5
+
+**Release Date:** not yet released
+**Type:** Fix release: CPU temperature on the Victus 16-r0xxx Intel, fan curves on 8BBE, the thermal protection
+threshold range.
+
+## Fixed
+
+- **Victus 16-r0xxx Intel: CPU temperature could read a fixed 27.9 °C** (#279, also seen in #198 and #227). The
+  firmware's ACPI zone `TZ00_0` on these boards is a skin sensor that sits at 27.9 °C, and its name marks it as the
+  CPU zone. At idle it was within 18 °C of the real CPU reading, so it took over as the CPU temperature, which kept
+  fan curves low and hid heat from thermal protection. An ACPI zone may now replace the CPU reading only when it is
+  at most 10 °C cooler than it (warmer readings keep the 18 °C window). *Implemented, pending confirmation on 8BBE.*
+- **Thermal protection threshold below 75 °C was ignored.** Settings accepts 70 to 95 °C, but the fan service raised
+  anything under 75 to 75. It now uses the value as set.
+
+## Model database
+
+- **Victus 16-r0xxx Intel (`8BBE`): fan curves on**, after a 6/6 Guided Fan Verification pass on 5.0.4 (88/100,
+  fan-level evidence, #279). GPU Power Boost and the MUX switch stay off: the firmware answering those commands is not
+  evidence that they work.
