@@ -40,7 +40,7 @@ No account, no ads, no cloud telemetry ([details](docs/TELEMETRY.md)), and OMEN 
 
 - Performance modes no longer repaint the keyboard "Omen Red".
 - Fan safety: fan curves no longer ask for a speed under 1800 rpm that the firmware does not hold, and a fan that stops while the laptop is warm sets the fans to full speed.
-- No more NVIDIA GPU polling while the display is off, which caused `0x9F` blue screens on an RTX 3070 Laptop (ported from ASSE03's fork).
+- No NVIDIA GPU polling while the display is off, as a precaution (ported from ASSE03's fork). A `0x9F` blue screen on display-off in discrete-only graphics mode also happens without OmenCore; switching the BIOS graphics mode to Hybrid fixed it on the reporter's laptop (#280).
 - Power gain (OMEN Gaming Hub's "Smart Performance Gain") on the Advanced page; board entries for the 2021 OMEN 16 `88F4` and `8912`.
 - The main window is a normal window again (Windows draws the frame, shadow and rounded corners), with lighter drawing throughout.
 - Linux: fan curves reach full speed on the `8D40`, and keyboard lighting and fan curves on DKMS `hp-wmi` boards such as the `8901`.
@@ -215,7 +215,7 @@ The most useful contributions are diagnostic exports from real boards, confirmat
 
 | Version | Date | Notes |
 |---|---|---|
-| **5.0.4** | 2026-12-01 | [Changelog](docs/CHANGELOG_v5.0.4.md): keyboard repainted red by modes, fan floor and stopped-fan guard, display-off `0x9F` fix, power gain, 88F4 and 8912 entries, Linux 8D40 and DKMS fixes |
+| **5.0.4** | 2026-12-01 | [Changelog](docs/CHANGELOG_v5.0.4.md): keyboard repainted red by modes, fan floor and stopped-fan guard, no GPU polling with the display off, power gain, 88F4 and 8912 entries, Linux 8D40 and DKMS fixes |
 | 5.0.3 | 2026-11-26 | [Changelog](docs/CHANGELOG_v5.0.3.md): 88D2 thermal protection on a stuck CPU temperature, 8DD5 per-key keyboard, 8A4D, 8A3C and 88EB entries |
 | 5.0.2 | 2026-11-23 | [Changelog](docs/CHANGELOG_v5.0.2.md): fan hand-back after verification, GPU temperature on battery, NVIDIA power unlock on newer drivers, Simplified Chinese |
 | 5.0.1 | 2026-11-15 | [Changelog](docs/CHANGELOG_v5.0.1.md): 4.x upgrade hang, fans held by false temperature spikes, Linux fan readings and Max, 8C2F tachometers |

@@ -14,6 +14,12 @@ threshold range.
 - **Thermal protection threshold below 75 °C was ignored.** Settings accepts 70 to 95 °C, but the fan service raised
   anything under 75 to 75. It now uses the value as set.
 
+## Corrections
+
+- **The 5.0.4 notes credited the display-off GPU pause with fixing a `0x9F` blue screen.** Further testing by ASSE03
+  (#280) showed the crash also happens without OmenCore in discrete-only graphics mode, and switching the BIOS graphics
+  mode to Hybrid fixed it. The pause stays as a precaution; the 5.0.4 notes now say so, with a known-issue entry.
+
 ## Model database
 
 - **Victus 16-r0xxx Intel (`8BBE`): fan curves on**, after a 6/6 Guided Fan Verification pass on 5.0.4 (88/100,
