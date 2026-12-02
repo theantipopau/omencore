@@ -2391,7 +2391,7 @@ namespace OmenCore.Hardware
                 Family = OmenModelFamily.Victus,
                 SupportsFanControlWmi = true,
                 SupportsFanControlEc = false,
-                SupportsFanCurves = false,
+                SupportsFanCurves = true, // #279: Guided Fan Verification 6/6 on 5.0.4 (fan-level evidence)
                 FanZoneCount = 2,
                 SupportsRpmReadback = false, // #211 export: RPM is the V1 fan level x100 (estimated), no tachometer read
                 HasMuxSwitch = false,
@@ -2400,7 +2400,7 @@ namespace OmenCore.Hardware
                 HasFourZoneRgb = false,
                 HasKeyboardBacklight = true,
                 UserVerified = false,
-                Notes = "GitHub #211 (2026-09-24) — Victus 16-r0xxx Intel, ProductId 8BBE (RTX 4060, BIOS F.31). Previously resolved only via Family fallback (see #172, #198). WMI fan control and V1 thermal policy confirmed live in this export; fan curves, GPU boost, RGB and undervolt are unconfirmed and left conservative. RequiredCpuVendor=Intel mirrors the guard 8C2F already carries for this board, from the other direction."
+                Notes = "GitHub #211 (2026-09-24) — Victus 16-r0xxx Intel, ProductId 8BBE (RTX 4060, BIOS F.31). Previously resolved only via Family fallback (see #172, #198). WMI fan control and V1 thermal policy confirmed live in this export; fan curves, GPU boost, RGB and undervolt are unconfirmed and left conservative. RequiredCpuVendor=Intel mirrors the guard 8C2F already carries for this board, from the other direction. GitHub #279 (2026-12-01): i5-13500H, RTX 4060, BIOS F.26, 5.0.4: Guided Fan Verification 6/6, 88/100 (fan-level evidence), so curves are on; GPU boost and MUX stay off (WMI answering is not evidence they work). ACPI zone TZ00_0 reads a static 27.9 C here and is kept from CPU authority by the cooler-zone window."
             });
 
             // GitHub #227 (ZycoJiun, 2026-10-12): Victus 16-r0xxx Intel with its own board ID. Until now it resolved by model name to

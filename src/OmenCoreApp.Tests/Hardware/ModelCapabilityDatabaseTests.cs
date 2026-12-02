@@ -883,7 +883,9 @@ namespace OmenCoreApp.Tests.Hardware
             caps.RequiredCpuVendor.Should().Be(CpuUndervoltProviderFactory.CpuVendor.Intel,
                 "8C2F already guards against this exact board's WMI name pattern matching its AMD-only profile");
             caps.SupportsFanControlWmi.Should().BeTrue();
-            caps.SupportsFanCurves.Should().BeFalse("not exercised in the #211 export");
+            caps.SupportsFanCurves.Should().BeTrue("#279: Guided Fan Verification 6/6 on 5.0.4");
+            caps.SupportsGpuPowerBoost.Should().BeFalse("no evidence that it works on this board");
+            caps.HasMuxSwitch.Should().BeFalse("no evidence that it works on this board");
             caps.UserVerified.Should().BeFalse();
         }
 
