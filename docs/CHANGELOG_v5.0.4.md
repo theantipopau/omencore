@@ -46,7 +46,9 @@ and a stopped-fan guard, Custom tab always available, clearer OMEN Gaming Hub gu
 
 - **`0x9F` blue screen ("DXG power IRP timeout") when the display turns off, in discrete-only graphics mode**
   (#280). Seen on an RTX 3070 Laptop with and without OmenCore running; an NVIDIA driver or firmware power
-  transition problem. Switching the BIOS graphics mode to Hybrid fixed it on the reporter's laptop.
+  transition problem. Switching the BIOS graphics mode to Hybrid fixed it on the reporter's laptop. The crash
+  buckets were `0x9F_3_DXG_POWER_IRP_TIMEOUT_IMAGE_pci.sys` and `0x9F_3_IMAGE_pci.sys`, with `dxgkrnl` waiting on
+  the NVIDIA driver (`nvlddmkm`) in the kernel dump.
 - **Linux: fan curves hidden on boards with a hwmon pwm duty but no fan target** (Discord, OMEN 16 `8901` on the
   DKMS hp-wmi driver). The capability check counted `pwm1_enable` but not the writable `pwm1` duty beside it, so it
   reported "profile-only" and the GUI hid curves and manual speeds, while the same diagnose report said OmenCore can
