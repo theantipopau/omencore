@@ -117,7 +117,10 @@ namespace OmenCore.Hardware
         private const int CpuAuthorityMismatchConfirmReadings = 2;
         private const int CpuFallbackHoldSeconds = 120;
         private const double MaxAcpiDeltaFromWmiC = 18.0;
-        private const int CpuFallbackReadTimeoutMs = 500;
+        // #282: the worker client waits up to WorkerSampleWaitMs for a fresh sample and then returns its cached one.
+        // An outer budget equal to that wait always expired first, so a slow worker tripped the 30 s cooldown and the
+        // frozen ACPI value stayed on screen. The margin lets the inner wait finish and hand back the cached sample.
+        internal const int CpuFallbackReadTimeoutMs = LibreHardwareMonitorImpl.WorkerSampleWaitMs + 150;
         private const int CpuFallbackReadBaseCooldownSeconds = 30;
         private const int CpuFallbackReadCooldownSeconds = CpuFallbackReadBaseCooldownSeconds;
         private const int CpuFallbackReadMaxCooldownSeconds = 300;

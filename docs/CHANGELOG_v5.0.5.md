@@ -11,6 +11,12 @@ threshold range.
   CPU zone. At idle it was within 18 °C of the real CPU reading, so it took over as the CPU temperature, which kept
   fan curves low and hid heat from thermal protection. An ACPI zone may now replace the CPU reading only when it is
   at most 10 °C cooler than it (warmer readings keep the 18 °C window). *Implemented, pending confirmation on 8BBE.*
+- **CPU temperature could stay frozen when the backup sensor was slow** (#282, Victus 15-fb3xxx `8E5F`). When the
+  firmware CPU zone froze, OmenCore asked the LibreHardwareMonitor worker for a reading but gave up at the same
+  500 ms the worker itself waits before answering with its last sample. Any slow answer therefore counted as a
+  timeout and switched the backup off for 30 s or more, leaving the frozen value on the tray and in the fan logic.
+  OmenCore now waits 150 ms longer, so a slow worker hands back its last sample instead. *Implemented, pending
+  confirmation on 8E5F.*
 - **Thermal protection threshold below 75 °C was ignored.** Settings accepts 70 to 95 °C, but the fan service raised
   anything under 75 to 75. It now uses the value as set.
 

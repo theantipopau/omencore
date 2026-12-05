@@ -7,6 +7,13 @@ namespace OmenCoreApp.Tests.Hardware
 {
     public class WmiBiosMonitorFallbackTests
     {
+        [Fact]
+        public void CpuFallbackReadBudget_OutlastsTheWorkerSampleWait()
+        {
+            // #282: equal budgets meant the outer wait always expired first and tripped the 30 s cooldown.
+            WmiBiosMonitor.CpuFallbackReadTimeoutMs.Should().BeGreaterThan(LibreHardwareMonitorImpl.WorkerSampleWaitMs);
+        }
+
         [Theory]
         [InlineData(0, 30)]
         [InlineData(1, 30)]

@@ -1857,6 +1857,8 @@ namespace OmenCore.Hardware
         /// to a genuinely async path — a blocked threadpool thread on every tick is exactly the
         /// class of "feels laggy" bug Pillar 2 of docs/ROADMAP_v4.2.0.md exists to prevent.
         /// </remarks>
+        internal const int WorkerSampleWaitMs = 500;
+
         private void EnsureCacheFresh()
         {
             bool needsUpdate;
@@ -1874,7 +1876,7 @@ namespace OmenCore.Hardware
                     {
                         var sample = _workerClient
                             .GetSampleAsync()
-                            .WaitAsync(TimeSpan.FromMilliseconds(500))
+                            .WaitAsync(TimeSpan.FromMilliseconds(WorkerSampleWaitMs))
                             .GetAwaiter()
                             .GetResult();
 
