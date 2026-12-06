@@ -212,6 +212,15 @@ namespace OmenCoreApp.Services
 
             try
             {
+                // Some boards (Victus 16-s0xxx 8BD4) read the battery care state but refuse the write,
+                // so a mode that remembered the state the laptop is already in logged a failure on
+                // every switch. Skip the write when nothing needs to change.
+                if (_wmiBios.GetBatteryCareMode() == enabled)
+                {
+                    result.Applied.Add(enabled ? "charge limit already on" : "full charge (already set)");
+                    return;
+                }
+
                 if (!_wmiBios.SetBatteryCareMode(enabled))
                 {
                     result.Failed.Add("charge limit (WMI command refused)");

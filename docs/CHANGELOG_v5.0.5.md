@@ -22,6 +22,10 @@ threshold range.
   keyboard set red by Sync All RGB or temperature / performance-mode lighting came back white. It now restores the
   last colours OmenCore sent to the keyboard, and the saved ones only if nothing was sent this session.
   *Implemented, pending confirmation.*
+- **"Charge limit (WMI command refused)" on every switch to a performance mode** (Discord, Victus 16-s0xxx `8BD4`).
+  That board reports the battery care state but refuses to change it, and a mode that had remembered "full charge"
+  sent the write anyway. The write is now skipped when the laptop is already in the remembered state. Boards that
+  refuse the write still cannot change the charge limit from a mode.
 - **Thermal protection threshold below 75 °C was ignored.** Settings accepts 70 to 95 °C, but the fan service raised
   anything under 75 to 75. It now uses the value as set.
 
