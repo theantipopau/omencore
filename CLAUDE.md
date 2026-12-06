@@ -102,6 +102,9 @@ dotnet test src/OmenCoreApp.Tests/OmenCoreApp.Tests.csproj --filter "FullyQualif
   `HpWmiBios.ReleaseMaxAndHandBackToBios()` — a bare `SetFanMax(false)` has left V1 boards pinned.
   Anything that sets Max outside `WmiFanController` must run inside `FanService.EnterDiagnosticMode()`
   and restore the preset afterwards (see fan cleaning, guided verification).
+- **Desktop fan writes are blocked in `HpWmiBios.SendBiosCommand`** through `DesktopFanWriteGuard`, so paths that never
+  build capabilities (`--restore-fans`) are covered. The installer repeats the check (`IsDesktopPC`) because an upgrade
+  runs the old exe. EC and OGH fan writers need their own check (see `FanCleaningService`).
 - **Fan count**: a firmware count that was actually read (`HpWmiBios.FanCountFromFirmware`) beats an
   *unverified* database entry with fewer fans. Never trust the bare default of 2.
 - **Backlight-only keyboards**: colour is suppressed only when the database AND firmware topology agree,

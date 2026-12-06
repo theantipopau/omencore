@@ -393,7 +393,7 @@ namespace OmenCore.Hardware
             }
             
             // Check for desktop models
-            if (model.Contains("25L") || model.Contains("30L") || model.Contains("40L") || model.Contains("45L"))
+            if (DesktopFanWriteGuard.IsDesktopModelName(model))
             {
                 Capabilities.ModelFamily = OmenModelFamily.Desktop;
                 _logging?.Info($"  Model Family: OMEN Desktop");

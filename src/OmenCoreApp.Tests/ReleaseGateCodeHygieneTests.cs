@@ -472,6 +472,9 @@ namespace OmenCoreApp.Tests
             body.IndexOf("$00050000", StringComparison.Ordinal).Should().BeLessThan(
                 body.IndexOf("'--restore-fans'", StringComparison.Ordinal),
                 "the version gate has to come before the Exec that waits on the exe");
+            body.IndexOf("if IsDesktopPC then", StringComparison.Ordinal).Should().BeInRange(0,
+                body.IndexOf("'--restore-fans'", StringComparison.Ordinal),
+                "an upgrade runs the old exe, and 5.0.0 to 5.0.4 wrote fan levels on desktops from --restore-fans");
         }
 
         [Fact]

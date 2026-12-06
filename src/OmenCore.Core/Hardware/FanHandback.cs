@@ -28,6 +28,13 @@ namespace OmenCore.Hardware
         /// </summary>
         public static bool RestoreToBiosAuto(LoggingService? logging = null)
         {
+            // Fan writes are blocked on desktops, so there is nothing of ours to undo there.
+            if (DesktopFanWriteGuard.IsBlocked)
+            {
+                logging?.Info("Fan hand-back skipped: this is a desktop, where OmenCore does not write to the fans.");
+                return false;
+            }
+
             try
             {
                 using var wmi = new HpWmiBios(logging);

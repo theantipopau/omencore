@@ -116,6 +116,28 @@ begin
   Result := True;
 end;
 
+// Fan writes are blocked on desktops, but 5.0.0 to 5.0.4 ignored that in --restore-fans and wrote a laptop
+// fan level (OMEN 45L, 8A96). An upgrade runs that OLD exe, so the check has to be here as well as in the
+// app. Same registry values and rule as DesktopFanWriteGuard.cs.
+function IsDesktopPC: Boolean;
+var
+  Model: String;
+  Enclosure: Cardinal;
+begin
+  Result := False;
+  if RegQueryDWordValue(HKLM, 'HARDWARE\DESCRIPTION\System\BIOS', 'EnclosureType', Enclosure) then
+  begin
+    Enclosure := Enclosure and $7F;
+    Result := (Enclosure = 3) or (Enclosure = 6) or (Enclosure = 7) or (Enclosure = 13);
+  end;
+  if not Result and RegQueryStringValue(HKLM, 'HARDWARE\DESCRIPTION\System\BIOS', 'SystemProductName', Model) then
+  begin
+    Model := ' ' + Uppercase(Model) + ' ';
+    Result := (Pos(' DESKTOP ', Model) > 0) or (Pos(' OBELISK ', Model) > 0) or (Pos(' 25L ', Model) > 0) or
+      (Pos(' 30L ', Model) > 0) or (Pos(' 35L ', Model) > 0) or (Pos(' 40L ', Model) > 0) or (Pos(' 45L ', Model) > 0);
+  end;
+end;
+
 // Hands fan control back to the BIOS without starting the UI. OmenCore.exe --restore-fans logs in,
 // clears the firmware Max flag and restores the Default thermal mode, then exits with 0 (restored)
 // or 1 (nothing to restore). Used after a force-kill, which is the only way past a running GUI.
@@ -129,6 +151,12 @@ var
   ExePath: String;
   VersionMS, VersionLS: Cardinal;
 begin
+  if IsDesktopPC then
+  begin
+    Log('Fan hand-back skipped: desktop PC');
+    Exit;
+  end;
+
   ExePath := ExpandConstant('{app}\{#MyAppExeName}');
   if not FileExists(ExePath) then
   begin

@@ -79,14 +79,18 @@ namespace OmenCore.Services
             // Add more as they're confirmed - HP only advertises this for Max line currently
         };
 
+        private readonly Func<bool> _fanWritesBlocked;
+
         public FanCleaningService(
             LoggingService logging, 
             IEcAccess? ecAccess, 
             SystemInfoService systemInfoService,
             HpWmiBios? wmiBios = null,
             OghServiceProxy? oghProxy = null,
-            RuntimeEcOperationCoordinator? ecOperationCoordinator = null)
+            RuntimeEcOperationCoordinator? ecOperationCoordinator = null,
+            Func<bool>? fanWritesBlocked = null)
         {
+            _fanWritesBlocked = fanWritesBlocked ?? (() => false);
             _logging = logging;
             _ecAccess = ecAccess;
             _systemInfoService = systemInfoService;
@@ -171,7 +175,7 @@ namespace OmenCore.Services
             get
             {
                 var sysInfo = _systemInfoService.GetSystemInfo();
-                if (!sysInfo.IsHpGaming)
+                if (!sysInfo.IsHpGaming || _fanWritesBlocked())
                     return false;
                     
                 // Check if any backend is available
@@ -218,6 +222,9 @@ namespace OmenCore.Services
                 var sysInfo = _systemInfoService.GetSystemInfo();
                 if (!sysInfo.IsHpGaming)
                     return "Fan boost is only supported on HP OMEN/Victus gaming laptops";
+
+                if (_fanWritesBlocked())
+                    return "Fan control is disabled on OMEN desktops";
                     
                 if (_activeBackend != FanControlBackend.None)
                     return "";

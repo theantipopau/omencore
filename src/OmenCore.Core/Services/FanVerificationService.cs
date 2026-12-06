@@ -172,8 +172,11 @@ namespace OmenCore.Services
         private const bool AutoRevertOnFailure = true;     // Enable auto-revert to previous state
         private const int RevertDelayMs = 1000;            // Delay before reverting
         
-        public FanVerificationService(HpWmiBios? wmiBios, FanService? fanService, LoggingService logging)
+        private readonly Func<bool> _fanWritesBlocked;
+
+        public FanVerificationService(HpWmiBios? wmiBios, FanService? fanService, LoggingService logging, Func<bool>? fanWritesBlocked = null)
         {
+            _fanWritesBlocked = fanWritesBlocked ?? (() => false);
             _wmiBios = wmiBios;
             _fanService = fanService;
             _logging = logging;
@@ -239,6 +242,13 @@ namespace OmenCore.Services
                 ExpectedRpm = PercentToExpectedRpm(targetPercent),
                 ExpectedLevel = PercentToLevel(targetPercent)
             };
+
+            if (_fanWritesBlocked())
+            {
+                result.ErrorMessage = "Fan control is disabled on OMEN desktops";
+                result.Duration = DateTime.Now - startTime;
+                return result;
+            }
             
             if (_wmiBios == null || !_wmiBios.IsAvailable)
             {

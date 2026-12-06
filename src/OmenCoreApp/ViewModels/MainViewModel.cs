@@ -1438,7 +1438,7 @@ namespace OmenCore.ViewModels
             _watchdogService = new HardwareWatchdogService(_logging, _fanService, _resumeRecoveryDiagnostics);
 
             // Fan verification service (closed-loop verification)
-            _fanVerificationService = new FanVerificationService(_wmiBios, _fanService, _logging);
+            _fanVerificationService = new FanVerificationService(_wmiBios, _fanService, _logging, () => DesktopFanWriteGuard.IsBlocked || capabilities.FanWritesBlockedForSafety);
             FanDiagnostics = new FanDiagnosticsViewModel(_fanVerificationService, _fanService, _logging, _configService);
             TemperatureSourceDiagnostics = new TemperatureSourceDiagnosticsViewModel(_wmiBiosMonitor, _logging);
             
@@ -1553,7 +1553,7 @@ namespace OmenCore.ViewModels
             _telemetryService = telemetryService ?? new TelemetryService(_logging, _configService);
             _gameProfileService = gameProfileService ?? new GameProfileService(_logging, _processMonitoringService, _configService);
             StartupTimeline.Mark("main_vm_game_profiles");
-            _fanCleaningService = new FanCleaningService(_logging, ec, _systemInfoService, _wmiBios, _oghProxy, _ecOperationCoordinator);
+            _fanCleaningService = new FanCleaningService(_logging, ec, _systemInfoService, _wmiBios, _oghProxy, _ecOperationCoordinator, () => DesktopFanWriteGuard.IsBlocked || capabilities.FanWritesBlockedForSafety);
             _biosUpdateService = biosUpdateService ?? new BiosUpdateService(_logging);
             _hotkeyService = hotkeyService ?? new HotkeyService(_logging);
             // _notificationService created earlier (before FanService)

@@ -1095,6 +1095,10 @@ namespace OmenCore.Hardware
                 _ => mode
             };
 
+        /// <summary>The commands that change fan behaviour. Every caller goes through SendBiosCommand, which refuses these on desktops.</summary>
+        internal static bool IsFanWrite(BiosCmd command, uint commandType) =>
+            command == BiosCmd.Default && commandType is CMD_FAN_SET_LEVEL or CMD_FAN_MODE_SET or CMD_FAN_MAX_SET;
+
         public bool SetFanMode(FanMode mode)
         {
             mode = ForThermalPolicy(mode, ThermalPolicy);
@@ -2807,6 +2811,12 @@ namespace OmenCore.Hardware
         /// <returns>Output data bytes or empty array on success, null on failure</returns>
         private byte[]? SendBiosCommand(BiosCmd command, uint commandType, byte[]? inData, byte outDataSize)
         {
+            if (IsFanWrite(command, commandType) && DesktopFanWriteGuard.IsBlocked)
+            {
+                _logging?.Warn($"Fan write 0x{commandType:X2} not sent: fan writes are disabled on desktops.");
+                return null;
+            }
+
             // Use legacy WMI if it was already determined to work
             if (_useLegacyWmi)
             {
