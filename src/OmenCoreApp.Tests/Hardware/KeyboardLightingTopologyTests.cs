@@ -130,9 +130,10 @@ namespace OmenCoreApp.Tests.Hardware
         }
 
         [Fact]
-        public void KeyboardModelDatabase_OnlyThe8BD4RowUsesTheOneZoneLayout()
+        public void KeyboardModelDatabase_OnlyProbedBoardsUseTheOneZoneLayout()
         {
             KeyboardModelDatabase.GetConfig("8BD4")!.OneZoneColourAfterCount.Should().BeTrue();
+            KeyboardModelDatabase.GetConfig("8C9C")!.OneZoneColourAfterCount.Should().BeTrue("#283: probe step 2 lit the keyboard, step 1 did not");
             KeyboardModelDatabase.GetConfig("8E10")?.OneZoneColourAfterCount.Should().NotBe(true);
         }
 

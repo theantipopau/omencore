@@ -483,6 +483,12 @@ namespace OmenCore.Services.KeyboardLighting
                         break;
                         
                     case KeyboardMethod.EcDirect:
+                        if (_modelConfig?.EcKeyboardWritesBlocked == true)
+                        {
+                            _logging.Info("[KeyboardLightingV2] Skipping EC backend (EC keyboard writes are known to misbehave on this board)");
+                            return null;
+                        }
+
                         // Allow EC if:
                         // 1. User explicitly enabled experimental EC keyboard, OR
                         // 2. Model config requires EC as preferred method, OR

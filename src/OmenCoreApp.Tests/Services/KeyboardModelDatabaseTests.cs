@@ -313,6 +313,8 @@ namespace OmenCoreApp.Tests.Services
             cfg.KeyboardType.Should().Be(KeyboardType.FourZone);
             cfg.UserVerified.Should().BeFalse();
             cfg.Notes.Should().Contain("#191");
+            cfg.EcKeyboardWritesBlocked.Should().BeTrue("#283: EC keyboard writes turned the backlight off until an EC reset");
+            KeyboardModelDatabase.GetConfig("8BD5")!.EcKeyboardWritesBlocked.Should().BeFalse("only boards with a report are blocked");
         }
 
         [Fact]

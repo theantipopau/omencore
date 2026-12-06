@@ -61,6 +61,25 @@ namespace OmenCoreApp.Tests.Services
         }
 
         [Fact]
+        public void BackendType_BoardBlocksEcKeyboardWrites_UsesWmiEvenWithTheExperimentalSettingOn()
+        {
+            // #283 (8C9C): Auto picked EC because the setting was on, and the writes turned the backlight off.
+            var service = CreateUninitialized();
+            SetField(service, "_ecAvailable", true);
+            SetField(service, "_wmiBiosAvailable", true);
+            SetField(service, "_ecKeyboardWritesBlocked", true);
+
+            var configService = new ConfigurationService();
+            configService.Config.ExperimentalEcKeyboardEnabled = true;
+            SetField(service, "_configService", configService);
+
+            configService.Config.PreferredKeyboardBackend = "Auto";
+            service.BackendType.Should().Be("WMI BIOS");
+            configService.Config.PreferredKeyboardBackend = "Ec";
+            service.BackendType.Should().Be("WMI BIOS");
+        }
+
+        [Fact]
         public void IsAvailable_NoBackendAtAll_IsFalse()
         {
             var service = CreateUninitialized();

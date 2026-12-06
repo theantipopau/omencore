@@ -36,6 +36,9 @@ namespace OmenCore.Services.KeyboardLighting
         /// <summary>Four-zone boards whose probe showed the colours belong directly after the count byte, offsets 1 to 12 (8BCD, #244). Default keeps the padded payload.</summary>
         public bool FourZoneColourAfterCount { get; set; }
 
+        /// <summary>Boards where the EC keyboard registers are known to be wrong: EC writes are refused even with the experimental setting on (8C9C, #283).</summary>
+        public bool EcKeyboardWritesBlocked { get; set; }
+
         /// <summary>Whether backlight toggle is required before color changes.</summary>
         public bool RequiresBacklightToggle { get; set; }
         
@@ -837,12 +840,14 @@ namespace OmenCore.Services.KeyboardLighting
             {
                 ProductId = "8C9C",
                 ModelName = "HP Victus 16 (2023/2024) AMD",
+                OneZoneColourAfterCount = true,
+                EcKeyboardWritesBlocked = true,
                 KeyboardType = KeyboardType.FourZone,
                 PreferredMethod = KeyboardMethod.ColorTable2020,
                 FallbackMethods = new[] { KeyboardMethod.NewWmi2023 },
                 ModelYear = 2023,
                 UserVerified = false,
-                Notes = "GitHub #191 - Victus 16 S/R (8C9C), Ryzen 7 8845HS. Same firmware generation as sibling 8BD4/8BD5 Victus 16 S/R boards; keyboard type/method inherited from those, not independently verified on this board yet."
+                Notes = "GitHub #191 - Victus 16 S/R (8C9C), Ryzen 7 8845HS. Same firmware generation as sibling 8BD4/8BD5 Victus 16 S/R boards; keyboard type/method inherited from those. GitHub #283 (BIOS F.18, Ryzen 5 8645HS): firmware topology OneZoneWithNumpad; RGB payload probe steps 2, 3, 4, 6 and 7 lit the keyboard, 1 and 5 (colour at offset 25) did not, so it uses the one-zone layout confirmed on 8BD4 (#212). Pending a retest. Experimental EC keyboard writes turned the backlight off until an EC reset, so they are blocked here."
             });
 
             AddModel(new KeyboardModelConfig
