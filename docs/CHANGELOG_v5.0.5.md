@@ -17,6 +17,11 @@ threshold range.
   timeout and switched the backup off for 30 s or more, leaving the frozen value on the tray and in the fan logic.
   OmenCore now waits 150 ms longer, so a slow worker hands back its last sample instead. *Implemented, pending
   confirmation on 8E5F.*
+- **Guided Fan Verification's RGB check could leave the keyboard a different colour** (#225, OMEN 16 `8A13`). After
+  the test pattern it restored the colours saved on the Lighting page, not the ones the keyboard was showing, so a
+  keyboard set red by Sync All RGB or temperature / performance-mode lighting came back white. It now restores the
+  last colours OmenCore sent to the keyboard, and the saved ones only if nothing was sent this session.
+  *Implemented, pending confirmation.*
 - **Thermal protection threshold below 75 °C was ignored.** Settings accepts 70 to 95 °C, but the fan service raised
   anything under 75 to 75. It now uses the value as set.
 

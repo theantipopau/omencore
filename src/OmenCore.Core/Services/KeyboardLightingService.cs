@@ -447,6 +447,13 @@ namespace OmenCore.Services
         /// Respects PreferredKeyboardBackend setting.
         /// NOTE: forceEcAccess requires ExperimentalEcKeyboardEnabled=true in settings (dangerous).
         /// </summary>
+        /// <summary>
+        /// The last four colours handed to <see cref="SetAllZoneColors"/>, in the caller's order, or null before the
+        /// first call. Sync All RGB, reactive lighting and profiles paint the keyboard without touching the saved
+        /// Lighting-page colours, so a temporary pattern restores this rather than the config (#225).
+        /// </summary>
+        public Color[]? LastRequestedZoneColors { get; private set; }
+
         public async Task SetAllZoneColors(Color[] zoneColors, bool forceEcAccess = false)
         {
             if (zoneColors.Length < 4)
@@ -454,6 +461,8 @@ namespace OmenCore.Services
                 _logging.Warn("SetAllZoneColors requires 4 colors");
                 return;
             }
+
+            LastRequestedZoneColors = zoneColors[..4];
 
             try
             {

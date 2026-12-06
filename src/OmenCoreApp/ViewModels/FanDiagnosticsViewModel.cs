@@ -536,7 +536,9 @@ namespace OmenCore.ViewModels
             // and would wipe a custom keyboard. Same firmware order LightingViewModel uses
             // when it reapplies KeyboardLighting: zone 4, 3, 2, 1. SetAllZoneColors still
             // applies InvertRgbZoneOrder on top of this when that option is on.
-            var savedColors = ReadSavedZoneColorsForBackend();
+            // #225: the keyboard can be showing colours that never reached the saved settings (Sync All RGB,
+            // reactive lighting), and restoring the saved ones turned a red keyboard white. Prefer what was last sent.
+            var savedColors = _keyboardLightingService.LastRequestedZoneColors ?? ReadSavedZoneColorsForBackend();
             try
             {
                 RgbCheckStatus = "Look at your keyboard now";
