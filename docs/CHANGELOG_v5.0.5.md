@@ -46,6 +46,17 @@ threshold range.
   reads 27.9 °C while the CPU sensor reads 55 to 79 °C, and each time the CPU sensor was slow to answer the zone took
   over again and the reading froze. After the CPU sensor has shown it to be 20 °C or more too cold three times
   running, the zone is left out for the rest of the session. Implemented, pending confirmation.
+- **Monitoring: the power figure and its history chart disagreed** (#177). The figure added a 15 W baseline and
+  guessed from load, while the chart used measured CPU and GPU power; both use the measured value now. The range under
+  each history chart also showed the chart's padded axis (for example -7.8 W or -640 rpm) instead of the lowest and
+  highest values recorded.
+- **Thermal protection settings were hard to find** (#181). They sat in Settings → Appearance; the Fan Hysteresis and
+  Thermal Protection card is now at the top of Settings → Advanced.
+- **WMI objects from each firmware call and sensor poll were not released** (from Prototype-v42alpha's fork). The
+  results of every HP BIOS command and of the per-poll WMI sensor queries are now disposed, so the Windows WMI host
+  (`WmiPrvSE.exe`) is not left holding them between garbage collections.
+- **OMEN 17-ck0xxx: CPU temperature uses the CPU sensor** (from Prototype-v42alpha's fork, board `88FE`), as the
+  17-ck1 and 17-ck2 already do, because the BIOS temperature can read far below the die. Pending confirmation.
 - **Linux: keyboard zone colour failures gave no reason** (#284, OMEN Slim 16 `8D40`). When the zone files are not
   writable, `omencore-cli keyboard` now prints the system's error and says how to fix the permission (the
   omen-rgb-keyboard driver's udev rule gives those files to the `input` group).
