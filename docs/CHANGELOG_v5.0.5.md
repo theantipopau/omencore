@@ -38,6 +38,17 @@ threshold range.
   refuse the write still cannot change the charge limit from a mode.
 - **Thermal protection threshold below 75 °C was ignored.** Settings accepts 70 to 95 °C, but the fan service raised
   anything under 75 to 75. It now uses the value as set.
+- **A false "fan stopped" emergency forced the fans to 100%** (#286, OMEN 16-wf1xxx `8C77`). On boards without a
+  readable tachometer, the fan speed shown is an estimate from the level the BIOS asked for. When the BIOS stopped the
+  fans at low temperature, that estimate read 0, and a brief 78 °C reading as the GPU woke up tripped the stalled-fan
+  check. That check now uses measured fan speeds only. Implemented, pending confirmation.
+- **A cold ACPI zone kept taking the CPU reading back** (#286 `8C77`, also #279 `8BBE` and #282 `8E5F`). The zone
+  reads 27.9 °C while the CPU sensor reads 55 to 79 °C, and each time the CPU sensor was slow to answer the zone took
+  over again and the reading froze. After the CPU sensor has shown it to be 20 °C or more too cold three times
+  running, the zone is left out for the rest of the session. Implemented, pending confirmation.
+- **Linux: keyboard zone colour failures gave no reason** (#284, OMEN Slim 16 `8D40`). When the zone files are not
+  writable, `omencore-cli keyboard` now prints the system's error and says how to fix the permission (the
+  omen-rgb-keyboard driver's udev rule gives those files to the `input` group).
 
 ## Corrections
 
@@ -50,3 +61,9 @@ threshold range.
 - **Victus 16-r0xxx Intel (`8BBE`): fan curves on**, after a 6/6 Guided Fan Verification pass on 5.0.4 (88/100,
   fan-level evidence, #279). GPU Power Boost and the MUX switch stay off: the firmware answering those commands is not
   evidence that they work.
+- **OMEN 16-c0xxx AMD with Radeon RX 6600M (`8902`): exact entry** (#285). It previously fell back to the 2020-2021
+  OMEN 15/17 profile, which hid fan curves. Curves and four-zone colour are on, as on the sibling `8912`; MUX and GPU
+  Power Boost stay off. Not user-verified yet.
+- **OMEN 16-wf0xxx Intel (`8BAC`) and Victus 16-s1xxx AMD (`8C9D`): exact entries**, from owner verifications on the
+  Ohman project (P4R1H/Ohman #172 and #175): modes, Max, manual levels, curves and keyboard lighting worked there. Fan
+  curves are on; EC fan control, MUX and GPU Power Boost stay off. Not verified in OmenCore yet.

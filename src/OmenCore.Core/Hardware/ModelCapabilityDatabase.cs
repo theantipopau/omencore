@@ -2736,6 +2736,69 @@ namespace OmenCore.Hardware
 
             AddModel(new ModelCapabilities
             {
+                ProductId = "8902",
+                ModelName = "OMEN by HP Laptop 16-c0xxx (2021) AMD, Radeon RX 6600M",
+                ModelYear = 2021,
+                Family = OmenModelFamily.OMEN16,
+                SupportsFanControlWmi = true,
+                SupportsFanControlEc = false,
+                SupportsFanCurves = true,
+                SupportsIndependentFanCurves = false,
+                FanZoneCount = 2,
+                SupportsPerformanceModes = true,
+                HasMuxSwitch = false,
+                SupportsGpuPowerBoost = false,
+                SupportsUndervolt = false,
+                HasFourZoneRgb = true,
+                HasKeyboardBacklight = true,
+                UserVerified = false,
+                Notes = "GitHub #285 (ivano852-sudo, 2026-12), Ryzen 7 5800H + Radeon RX 6600M, BIOS F.27, OmenCore 5.0.4. Firmware: thermal policy V1, 2 fans, fan table top level 55, keyboard topology FourZoneWithoutNumpad (0x02); WMI colour writes read back correctly. The owner saw modes switch and a curve change fan behaviour; Guided Fan Verification readback lagged the targets (level estimates only, no tachometer). Sibling of 8912 (16-c0 AMD, NVIDIA). MUX and GPU Power Boost stay off until an owner confirms them."
+            });
+
+            AddModel(new ModelCapabilities
+            {
+                ProductId = "8BAC",
+                ModelName = "OMEN by HP Gaming Laptop 16-wf0xxx (2023) Intel",
+                ModelYear = 2023,
+                Family = OmenModelFamily.OMEN16,
+                SupportsFanControlWmi = true,
+                SupportsFanControlEc = false,
+                SupportsFanCurves = true,
+                SupportsIndependentFanCurves = false,
+                FanZoneCount = 2,
+                SupportsPerformanceModes = true,
+                HasMuxSwitch = false,
+                SupportsGpuPowerBoost = false,
+                SupportsUndervolt = false,
+                HasFourZoneRgb = true,
+                HasKeyboardBacklight = true,
+                UserVerified = false,
+                Notes = "Owner verification on the Ohman project (P4R1H/Ohman #172, 2026-12), BIOS F.28, on Linux. Firmware: thermal policy V1, 2 fans, fan table top level 62 (about 6200 rpm); Max reached 6000/6300 rpm, manual 50% held about 3100 rpm, a dragged curve and four keyboard zones worked. The OMEN 2018-2022 EC map does not fit this board (fan readings of 18000+ rpm), so EC fan control stays off. No OmenCore report yet. MUX and GPU Power Boost stay off until an owner confirms them."
+            });
+
+            AddModel(new ModelCapabilities
+            {
+                ProductId = "8C9D",
+                ModelName = "Victus by HP Gaming Laptop 16-s1xxx (2024) AMD",
+                ModelYear = 2024,
+                Family = OmenModelFamily.Victus,
+                SupportsFanControlWmi = true,
+                SupportsFanControlEc = false,
+                SupportsFanCurves = true,
+                SupportsIndependentFanCurves = false,
+                FanZoneCount = 2,
+                SupportsPerformanceModes = true,
+                HasMuxSwitch = false,
+                SupportsGpuPowerBoost = false,
+                SupportsUndervolt = false,
+                HasFourZoneRgb = true,
+                HasKeyboardBacklight = true,
+                UserVerified = false,
+                Notes = "Owner verification on the Ohman project (P4R1H/Ohman #175, 2026-12), Ryzen 5 8645HS + RTX 3050 6GB, BIOS F.18. Firmware: thermal policy V1 (eco and balanced share mode byte 0x30), 2 fans, one-zone keyboard lighting. The owner confirmed modes, Max, manual levels, a dragged curve, lighting and fans back to normal after exit. Same series as 8C9C (#283). No OmenCore report yet. MUX and GPU Power Boost stay off until an owner confirms them."
+            });
+
+            AddModel(new ModelCapabilities
+            {
                 ProductId = "88DB",
                 ModelName = "HP Victus 16 (2022)",
                 ModelYear = 2022,
@@ -3108,7 +3171,6 @@ namespace OmenCore.Hardware
             ("88FF", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8900", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8901", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
-            ("8902", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8917", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8918", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),
             ("8949", "OMEN 15/17 (2020-2021 generation)", OmenModelFamily.Legacy, 0),

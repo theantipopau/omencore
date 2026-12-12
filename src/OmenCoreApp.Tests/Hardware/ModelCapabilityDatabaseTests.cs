@@ -1086,6 +1086,37 @@ namespace OmenCoreApp.Tests.Hardware
         }
 
         [Theory]
+        [InlineData("8BAC", OmenModelFamily.OMEN16)]
+        [InlineData("8C9D", OmenModelFamily.Victus)]
+        public void OhmanOwnerVerifiedBoards_HaveCurvesAndNoUnprovenExtras(string id, OmenModelFamily family)
+        {
+            var caps = ModelCapabilityDatabase.GetCapabilities(id);
+            caps.ProductId.Should().Be(id);
+            caps.Family.Should().Be(family);
+            caps.SupportsFanCurves.Should().BeTrue();
+            caps.SupportsFanControlEc.Should().BeFalse();
+            caps.HasFourZoneRgb.Should().BeTrue("colour control stays on; the zone count comes from the firmware");
+            caps.HasMuxSwitch.Should().BeFalse();
+            caps.SupportsGpuPowerBoost.Should().BeFalse();
+            caps.UserVerified.Should().BeFalse();
+        }
+
+        [Fact]
+        public void Omen16C0Amd_8902_FromIssue285_HasExactEntry()
+        {
+            ModelCapabilityDatabase.GetListedBoard("8902").Should().BeNull("an exact entry replaced the listed-board fallback");
+            var caps = ModelCapabilityDatabase.GetCapabilities("8902");
+            caps.ProductId.Should().Be("8902");
+            caps.Family.Should().Be(OmenModelFamily.OMEN16);
+            caps.SupportsFanCurves.Should().BeTrue();
+            caps.HasFourZoneRgb.Should().BeTrue();
+            caps.FanZoneCount.Should().Be(2);
+            caps.HasMuxSwitch.Should().BeFalse();
+            caps.SupportsGpuPowerBoost.Should().BeFalse();
+            caps.UserVerified.Should().BeFalse();
+        }
+
+        [Theory]
         [InlineData("88F4")]
         [InlineData("8912")]
         public void OmenSixteen2021_FromOhmanOwnerReports_HaveCurvesAndFourZoneOnly(string id)
