@@ -107,7 +107,8 @@ public class LinuxKeyboardController
     {
         if (!IsAvailable || zone < 0 || zone > 3)
             return false;
-            
+
+        LastError = null;
         try
         {
             // DKMS hp-wmi four-zone interface: one file holds all four zones, so read-modify-write.
@@ -165,11 +166,21 @@ public class LinuxKeyboardController
             
             return false;
         }
-        catch
+        catch (UnauthorizedAccessException ex)
         {
+            // GitHub #284: the omen-rgb-keyboard udev rule gives the zone files to group "input".
+            LastError = $"{ex.Message} Run with sudo, or add your user to the group that owns the zone files (often \"input\").";
+            return false;
+        }
+        catch (Exception ex)
+        {
+            LastError = ex.Message;
             return false;
         }
     }
+
+    /// <summary>Why the last zone colour write failed, when the system said why; null otherwise.</summary>
+    public string? LastError { get; private set; }
 
     /// <summary>
     /// Writes all 4 zones' colors concatenated into a single 24-char hex string to

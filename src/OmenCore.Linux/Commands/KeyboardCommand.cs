@@ -127,6 +127,8 @@ public static class KeyboardCommand
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine("✗ Failed to set keyboard color");
+                if (keyboard.LastError != null)
+                    Console.WriteLine($"  {keyboard.LastError}");
                 Console.ResetColor();
             }
             return;
