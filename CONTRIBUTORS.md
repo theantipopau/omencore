@@ -27,6 +27,7 @@ field evidence that became a board entry. If you contributed and are missing, op
 | **Kenyi001** ([@Kenyi001](https://github.com/Kenyi001)) | #263: the OMEN 16-k0xxx (`8A4D`) board entry with a Guided Fan Verification run, merged for 5.0.3. |
 | **beamchik** ([@beamchik](https://github.com/beamchik)) | #271: the Victus 15-fb0xxx AMD (`8A3C`) model submission with two verification runs, used for the 5.0.3 entry. |
 | **ASSE03** ([@ASSE03](https://github.com/ASSE03)) | `DisplayStateMonitor` and the GPU polling stand-downs while the display is off, ported for 5.0.4; and the follow-up testing (#280) that traced the `0x9F` DXG power IRP timeouts on an RTX 3070 Laptop to discrete-only graphics mode, with or without OmenCore, fixed by Hybrid mode. |
+| **Prototype-v42alpha** ([@Prototype-v42alpha](https://github.com/Prototype-v42alpha)) | Fork fixes ported for 5.0.5: releasing WMI objects after each firmware call and sensor poll, and the OMEN 17-ck0 (`88FE`) CPU temperature source. |
 
 ## Research this project learns from
 
