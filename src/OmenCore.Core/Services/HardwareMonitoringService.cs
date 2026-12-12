@@ -1150,7 +1150,7 @@ namespace OmenCore.Services
             }
         }
 
-        private static double CalculateMeasuredPowerConsumption(MonitoringSample sample)
+        internal static double CalculateMeasuredPowerConsumption(MonitoringSample sample)
         {
             // Dashboard total power should only reflect measured sensors.
             // When sensors are unavailable, return 0 and let the UI show unavailable states.

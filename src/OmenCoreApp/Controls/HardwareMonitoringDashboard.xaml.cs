@@ -549,17 +549,10 @@ namespace OmenCore.Controls
             if (RamUsagePercent != null) RamUsagePercent.Text = "--";
         }
 
-        private double CalculatePowerConsumption(MonitoringSample sample)
-        {
-            // Prefer measured telemetry when available, then estimate from utilization.
-            double cpuPower = sample.CpuPowerWatts > 0 ? sample.CpuPowerWatts : (sample.CpuLoadPercent / 100.0) * 45.0;
-            double gpuPower = sample.GpuPowerWatts > 0 ? sample.GpuPowerWatts : (sample.GpuLoadPercent / 100.0) * 100.0;
-            double basePower = 15.0; // Baseline system power
-            double ramTotal = sample.RamTotalGb > 0 ? sample.RamTotalGb : 1.0;
-            double ramPower = (sample.RamUsageGb / ramTotal) * 5.0; // RAM contribution
-            
-            return cpuPower + gpuPower + basePower + ramPower;
-        }
+        // GitHub #177: the tile used a load-based estimate with a 15 W baseline while the history chart used
+        // measured CPU + GPU power, so the two never agreed. Both use the measured value now.
+        private static double CalculatePowerConsumption(MonitoringSample sample) =>
+            HardwareMonitoringService.CalculateMeasuredPowerConsumption(sample);
 
         private static double ComputeAverageTemperature(MonitoringSample sample)
         {
@@ -832,6 +825,8 @@ namespace OmenCore.Controls
 
             var minValue = data.Min(p => p.Value);
             var maxValue = data.Max(p => p.Value);
+            var dataMin = minValue;
+            var dataMax = maxValue;
             var valueRange = maxValue - minValue;
             if (valueRange < 1) valueRange = 1;
 
@@ -941,7 +936,7 @@ namespace OmenCore.Controls
             var trend = data.Count > 10 ? data[data.Count - 1].Value - data[data.Count - 10].Value : 0;
             var trendLabel = Math.Abs(trend) < 0.1 ? "flat" : trend > 0 ? "up" : "down";
             
-            statsBlock.Text = $"{minValue:F1}-{maxValue:F1} {unit} | Avg {avgValue:F1} {unit} | {data.Count} samples | Trend {trendLabel} {trend:+0.0;-0.0;0.0} {unit}";
+            statsBlock.Text = $"{dataMin:F1}-{dataMax:F1} {unit} | Avg {avgValue:F1} {unit} | {data.Count} samples | Trend {trendLabel} {trend:+0.0;-0.0;0.0} {unit}";
             statsBlock.Foreground = ChartMutedTextBrush;
         }
 
