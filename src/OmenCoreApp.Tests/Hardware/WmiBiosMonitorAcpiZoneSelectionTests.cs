@@ -17,6 +17,16 @@ namespace OmenCoreApp.Tests.Hardware
         private static WmiBiosMonitor.AcpiZoneReading Zone(string name, double tempC) =>
             new WmiBiosMonitor.AcpiZoneReading(name, tempC);
 
+        [Theory]
+        [InlineData(27.9, 61.0, true)]   // #286 8C77: TZ00 against the CPU sensor
+        [InlineData(27.9, 47.9, true)]   // exactly the margin
+        [InlineData(45.0, 60.0, false)]  // a real CPU zone lagging a spike
+        [InlineData(0.0, 60.0, false)]   // no ACPI reading
+        public void ColdZoneCheck_NeedsTheFullMargin(double acpi, double cpuSensor, bool expected)
+        {
+            WmiBiosMonitor.IsAcpiZoneFarTooCold(acpi, cpuSensor).Should().Be(expected);
+        }
+
         [Fact]
         public void NoZones_ReturnsUnselected()
         {

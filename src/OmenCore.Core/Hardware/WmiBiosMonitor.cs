@@ -957,7 +957,7 @@ namespace OmenCore.Hardware
                 // WMI BIOS returns integer-only temps; ACPI gives 0.1°C precision.
                 // ═══════════════════════════════════════════════════════════════
                 
-                if (_acpiThermalAvailable)
+                if (_acpiThermalAvailable && !_acpiZoneExcludedForSession)
                 {
                     try
                     {
@@ -1379,6 +1379,15 @@ namespace OmenCore.Hardware
                     if (shouldApplyFallback)
                     {
                         double previous = _cachedCpuTemp;
+                        if (string.Equals(_cpuTemperatureAuthoritySource, "ACPI Thermal Zone", StringComparison.Ordinal))
+                        {
+                            _acpiColdRejections = IsAcpiZoneFarTooCold(previous, fallbackCpuTemp) ? _acpiColdRejections + 1 : 0;
+                            if (_acpiColdRejections >= AcpiColdRejectionsBeforeExclusion && !_acpiZoneExcludedForSession)
+                            {
+                                _acpiZoneExcludedForSession = true;
+                                _logging?.Warn($"[WmiBiosMonitor] ACPI thermal zone read {previous:F1}°C against {fallbackCpuTemp:F1}°C from the CPU sensor {_acpiColdRejections} times running; it is not the CPU and stays out for this session");
+                            }
+                        }
                         _cachedCpuTemp = fallbackCpuTemp;
                         _lastCpuTempReading = fallbackCpuTemp;
 
@@ -2473,6 +2482,17 @@ namespace OmenCore.Hardware
         /// tripped thermal protection. An unconfirmed zone now only supplies the CPU temperature when no
         /// other source supplied one this poll (the LibreHardwareMonitor fallback still runs after it).
         /// </summary>
+        // 5.0.5 (GitHub #286, 8C77; also #279 8BBE, #282 8E5F): TZ00 reads 27.9 C while the CPU sensor reads
+        // 55-79 C. Each time the backup read timed out, the zone took CPU authority back and froze the reading.
+        // A zone the CPU sensor shows to be this far below, this many times running, is left out for the session.
+        internal const double AcpiColdRejectionMarginC = 20.0;
+        internal const int AcpiColdRejectionsBeforeExclusion = 3;
+        private int _acpiColdRejections;
+        private bool _acpiZoneExcludedForSession;
+
+        internal static bool IsAcpiZoneFarTooCold(double acpiTempC, double cpuSensorTempC) =>
+            acpiTempC > 0 && cpuSensorTempC - acpiTempC >= AcpiColdRejectionMarginC;
+
         internal static bool AcpiZoneMayTakeCpuAuthority(bool zoneConfirmed, double otherCpuTempC) =>
             zoneConfirmed || otherCpuTempC <= 0;
 
