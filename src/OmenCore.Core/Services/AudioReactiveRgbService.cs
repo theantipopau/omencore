@@ -626,10 +626,10 @@ namespace OmenCore.Services
             try
             {
                 _capture = new NAudio.Wave.WasapiLoopbackCapture();
-                _bufferedProvider = new BufferedWaveProvider(_capture.WaveFormat)
+                // NAudio 2.4: the buffer length is set through the constructor; BufferDuration is read-only.
+                _bufferedProvider = new BufferedWaveProvider(_capture.WaveFormat, TimeSpan.FromSeconds(2))
                 {
-                    DiscardOnBufferOverflow = true,
-                    BufferDuration = TimeSpan.FromSeconds(2)
+                    DiscardOnBufferOverflow = true
                 };
                 _sampleProvider = _bufferedProvider.ToSampleProvider();
 
