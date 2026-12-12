@@ -897,6 +897,186 @@
                 <ScrollViewer Style="{StaticResource SmoothScrollViewer}" Padding="0,0,12,0">
                     <StackPanel Margin="20,20,20,40">
 
+                <!-- GitHub #181: moved here from Appearance, where owners could not find thermal protection -->
+                <!-- Fan Hysteresis Settings -->
+                <Border Style="{StaticResource SurfaceCard}" Padding="24" Margin="0,0,0,16">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <TextBlock Text="🌀" FontSize="24" 
+                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <StackPanel>
+                                <TextBlock Text="Fan Hysteresis and Thermal Protection" FontSize="20" FontWeight="SemiBold" 
+                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Prevent fan speed oscillation with dead-zone and delays" FontSize="12" 
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Enable -->
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Enable Hysteresis" FontSize="14" 
+                                           Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Smooth out fan speed changes to reduce noise fluctuation" FontSize="12" 
+                                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" 
+                                          Style="{StaticResource ModernToggleButton}"
+                                          IsChecked="{Binding FanHysteresisEnabled}"
+                                          AutomationProperties.Name="Enable Hysteresis"/>
+                        </Grid>
+
+                        <Border Background="#1A6B4C9A" CornerRadius="8" Padding="16" 
+                                IsEnabled="{Binding FanHysteresisEnabled}">
+                            <StackPanel>
+                                <!-- Dead Zone -->
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Temperature Dead-Zone" FontSize="13" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Fans won't change unless temp moves beyond this" FontSize="11" 
+                                                   Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBox AutomationProperties.Name="Fan Hysteresis Dead Zone" Text="{Binding FanHysteresisDeadZone, StringFormat=F1}" 
+                                                 Width="50" Padding="6,4" TextAlignment="Right"/>
+                                        <TextBlock Text="°C" VerticalAlignment="Center" Margin="4,0,0,0" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Ramp Up Delay -->
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Ramp-Up Delay" FontSize="13" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Wait before increasing fan speed" FontSize="11" 
+                                                   Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBox AutomationProperties.Name="Fan Hysteresis Ramp Up Delay" Text="{Binding FanHysteresisRampUpDelay, StringFormat=F1}" 
+                                                 Width="50" Padding="6,4" TextAlignment="Right"/>
+                                        <TextBlock Text="s" VerticalAlignment="Center" Margin="4,0,0,0" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Ramp Down Delay -->
+                                <Grid Margin="0,0,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Ramp-Down Delay" FontSize="13" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Wait before decreasing fan speed" FontSize="11" 
+                                                   Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBox AutomationProperties.Name="Fan Hysteresis Ramp Down Delay" Text="{Binding FanHysteresisRampDownDelay, StringFormat=F1}" 
+                                                 Width="50" Padding="6,4" TextAlignment="Right"/>
+                                        <TextBlock Text="s" VerticalAlignment="Center" Margin="4,0,0,0" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                                
+                                <!-- Thermal Protection Enable/Disable Toggle -->
+                                <Grid Margin="0,16,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Thermal Protection" FontSize="13"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Auto-boost fans when temps exceed threshold, including the emergency 100% override on custom curves. Disable if your laptop naturally runs hot and you manage fans manually — you take full responsibility for thermal management." FontSize="11"
+                                                   Foreground="{StaticResource TextTertiaryBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleButton Grid.Column="1"
+                                                  Style="{StaticResource ModernToggleButton}"
+                                                  IsChecked="{Binding ThermalProtectionEnabled}"
+                                                  AutomationProperties.Name="Thermal protection"/>
+                                </Grid>
+
+                                <!-- Thermal Protection Threshold -->
+                                <Grid Margin="0,12,0,0"
+                                      IsEnabled="{Binding ThermalProtectionEnabled}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Thermal Protection Threshold" FontSize="13"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Fans ramp up when temps exceed this (70-95°C)" FontSize="11"
+                                                   Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBox Text="{Binding ThermalProtectionThreshold, StringFormat=F0}"
+                                                 Width="50" Padding="6,4" TextAlignment="Right"
+                                                 AutomationProperties.Name="Thermal protection ramp threshold in Celsius"/>
+                                        <TextBlock Text="°C" VerticalAlignment="Center" Margin="4,0,0,0"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Thermal Emergency Threshold -->
+                                <Grid Margin="0,12,0,0"
+                                      IsEnabled="{Binding ThermalProtectionEnabled}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Emergency Max-Fan Threshold" FontSize="13"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Fans forced to 100% immediately above this (90-99°C, always at least 2°C above the ramp threshold above)" FontSize="11"
+                                                   Foreground="{StaticResource TextTertiaryBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBox Text="{Binding ThermalEmergencyThreshold, StringFormat=F0}"
+                                                 Width="50" Padding="6,4" TextAlignment="Right"
+                                                 AutomationProperties.Name="Emergency max fan threshold in Celsius"/>
+                                        <TextBlock Text="°C" VerticalAlignment="Center" Margin="4,0,0,0"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                                
+                                <!-- Max Fan Level Override -->
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Max Fan Level Override" FontSize="13" 
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="Override auto-detected max fan level. Set to 0 for auto-detect. If fans don't reach full speed, try 63 or 100. Requires restart." FontSize="11" 
+                                                   Foreground="{StaticResource TextTertiaryBrush}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBox AutomationProperties.Name="Max Fan Level Override" Text="{Binding MaxFanLevelOverride, StringFormat=F0}" 
+                                                 Width="50" Padding="6,4" TextAlignment="Right"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
                 <!-- Monitoring Settings -->
                 <Border Style="{StaticResource SurfaceCard}" Padding="24" Margin="0,0,0,16">
                     <StackPanel>
@@ -2866,185 +3046,6 @@
                                 <LineBreak/>
                                 • <Run FontWeight="SemiBold">100%</Run> when you need full capacity for travel
                             </TextBlock>
-                        </Border>
-                    </StackPanel>
-                </Border>
-
-                <!-- Fan Hysteresis Settings -->
-                <Border Style="{StaticResource SurfaceCard}" Padding="24" Margin="0,0,0,16">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-                            <TextBlock Text="🌀" FontSize="24" 
-                                       VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <StackPanel>
-                                <TextBlock Text="Fan Hysteresis" FontSize="20" FontWeight="SemiBold" 
-                                           Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Prevent fan speed oscillation with dead-zone and delays" FontSize="12" 
-                                           Foreground="{StaticResource TextSecondaryBrush}"/>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <!-- Enable -->
-                        <Grid Margin="0,0,0,16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Enable Hysteresis" FontSize="14" 
-                                           Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Smooth out fan speed changes to reduce noise fluctuation" FontSize="12" 
-                                           Foreground="{StaticResource TextSecondaryBrush}"/>
-                            </StackPanel>
-                            <ToggleButton Grid.Column="1" 
-                                          Style="{StaticResource ModernToggleButton}"
-                                          IsChecked="{Binding FanHysteresisEnabled}"
-                                          AutomationProperties.Name="Enable Hysteresis"/>
-                        </Grid>
-
-                        <Border Background="#1A6B4C9A" CornerRadius="8" Padding="16" 
-                                IsEnabled="{Binding FanHysteresisEnabled}">
-                            <StackPanel>
-                                <!-- Dead Zone -->
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="80"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Temperature Dead-Zone" FontSize="13" 
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock Text="Fans won't change unless temp moves beyond this" FontSize="11" 
-                                                   Foreground="{StaticResource TextTertiaryBrush}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <TextBox AutomationProperties.Name="Fan Hysteresis Dead Zone" Text="{Binding FanHysteresisDeadZone, StringFormat=F1}" 
-                                                 Width="50" Padding="6,4" TextAlignment="Right"/>
-                                        <TextBlock Text="°C" VerticalAlignment="Center" Margin="4,0,0,0" 
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- Ramp Up Delay -->
-                                <Grid Margin="0,0,0,12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="80"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Ramp-Up Delay" FontSize="13" 
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock Text="Wait before increasing fan speed" FontSize="11" 
-                                                   Foreground="{StaticResource TextTertiaryBrush}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <TextBox AutomationProperties.Name="Fan Hysteresis Ramp Up Delay" Text="{Binding FanHysteresisRampUpDelay, StringFormat=F1}" 
-                                                 Width="50" Padding="6,4" TextAlignment="Right"/>
-                                        <TextBlock Text="s" VerticalAlignment="Center" Margin="4,0,0,0" 
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- Ramp Down Delay -->
-                                <Grid Margin="0,0,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="80"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Ramp-Down Delay" FontSize="13" 
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock Text="Wait before decreasing fan speed" FontSize="11" 
-                                                   Foreground="{StaticResource TextTertiaryBrush}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <TextBox AutomationProperties.Name="Fan Hysteresis Ramp Down Delay" Text="{Binding FanHysteresisRampDownDelay, StringFormat=F1}" 
-                                                 Width="50" Padding="6,4" TextAlignment="Right"/>
-                                        <TextBlock Text="s" VerticalAlignment="Center" Margin="4,0,0,0" 
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    </StackPanel>
-                                </Grid>
-                                
-                                <!-- Thermal Protection Enable/Disable Toggle -->
-                                <Grid Margin="0,16,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Thermal Protection" FontSize="13"
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock Text="Auto-boost fans when temps exceed threshold, including the emergency 100% override on custom curves. Disable if your laptop naturally runs hot and you manage fans manually — you take full responsibility for thermal management." FontSize="11"
-                                                   Foreground="{StaticResource TextTertiaryBrush}" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                    <ToggleButton Grid.Column="1"
-                                                  Style="{StaticResource ModernToggleButton}"
-                                                  IsChecked="{Binding ThermalProtectionEnabled}"
-                                                  AutomationProperties.Name="Thermal protection"/>
-                                </Grid>
-
-                                <!-- Thermal Protection Threshold -->
-                                <Grid Margin="0,12,0,0"
-                                      IsEnabled="{Binding ThermalProtectionEnabled}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="80"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Thermal Protection Threshold" FontSize="13"
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock Text="Fans ramp up when temps exceed this (70-95°C)" FontSize="11"
-                                                   Foreground="{StaticResource TextTertiaryBrush}"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <TextBox Text="{Binding ThermalProtectionThreshold, StringFormat=F0}"
-                                                 Width="50" Padding="6,4" TextAlignment="Right"
-                                                 AutomationProperties.Name="Thermal protection ramp threshold in Celsius"/>
-                                        <TextBlock Text="°C" VerticalAlignment="Center" Margin="4,0,0,0"
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- Thermal Emergency Threshold -->
-                                <Grid Margin="0,12,0,0"
-                                      IsEnabled="{Binding ThermalProtectionEnabled}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="80"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Emergency Max-Fan Threshold" FontSize="13"
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock Text="Fans forced to 100% immediately above this (90-99°C, always at least 2°C above the ramp threshold above)" FontSize="11"
-                                                   Foreground="{StaticResource TextTertiaryBrush}" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <TextBox Text="{Binding ThermalEmergencyThreshold, StringFormat=F0}"
-                                                 Width="50" Padding="6,4" TextAlignment="Right"
-                                                 AutomationProperties.Name="Emergency max fan threshold in Celsius"/>
-                                        <TextBlock Text="°C" VerticalAlignment="Center" Margin="4,0,0,0"
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                    </StackPanel>
-                                </Grid>
-                                
-                                <!-- Max Fan Level Override -->
-                                <Grid Margin="0,12,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="80"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Max Fan Level Override" FontSize="13" 
-                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        <TextBlock Text="Override auto-detected max fan level. Set to 0 for auto-detect. If fans don't reach full speed, try 63 or 100. Requires restart." FontSize="11" 
-                                                   Foreground="{StaticResource TextTertiaryBrush}" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                        <TextBox AutomationProperties.Name="Max Fan Level Override" Text="{Binding MaxFanLevelOverride, StringFormat=F0}" 
-                                                 Width="50" Padding="6,4" TextAlignment="Right"/>
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </Border>
