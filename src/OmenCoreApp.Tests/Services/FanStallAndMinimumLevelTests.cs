@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using FluentAssertions;
 using OmenCore.Hardware;
+using OmenCore.Models;
 using OmenCore.Services;
 using Xunit;
 
@@ -40,6 +41,28 @@ namespace OmenCoreApp.Tests.Services
             var proven = new HashSet<int>();
             FanService.AnyProvenFanStopped(new[] { 2400, 0 }, proven).Should().BeFalse();
             FanService.AnyProvenFanStopped(new[] { 0, 0 }, proven).Should().BeTrue();
+        }
+
+        [Fact]
+        public void FanLevelEstimate_NeverProvesOrStopsAFan()
+        {
+            // #286 (8C77): the BIOS level read back as ~2000 rpm, then 0 when the BIOS stopped the fans.
+            var proven = new HashSet<int>();
+            var spinning = new FanTelemetry { Rpm = 2000, RpmSource = RpmSource.Estimated };
+            var stopped = new FanTelemetry { Rpm = 0, RpmSource = RpmSource.Unknown };
+            FanService.AnyProvenFanStopped(new[] { FanService.StallGuardRpm(spinning) }, proven).Should().BeFalse();
+            FanService.AnyProvenFanStopped(new[] { FanService.StallGuardRpm(stopped) }, proven).Should().BeFalse();
+            proven.Should().BeEmpty();
+        }
+
+        [Fact]
+        public void MeasuredTachometer_StillTripsTheStallCheck()
+        {
+            var proven = new HashSet<int>();
+            var spinning = new FanTelemetry { Rpm = 2400, RpmSource = RpmSource.WmiBios };
+            var stopped = new FanTelemetry { Rpm = 0, RpmSource = RpmSource.WmiBios };
+            FanService.AnyProvenFanStopped(new[] { FanService.StallGuardRpm(spinning) }, proven).Should().BeFalse();
+            FanService.AnyProvenFanStopped(new[] { FanService.StallGuardRpm(stopped) }, proven).Should().BeTrue();
         }
 
         [Fact]

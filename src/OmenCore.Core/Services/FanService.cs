@@ -2041,7 +2041,7 @@ namespace OmenCore.Services
                     var primaryRawRpm = fanCount > 0 ? fanSpeeds[0].Rpm : 0;
                     _lastRawPrimaryFanRpm = fanCount > 0 ? primaryRawRpm : -1;
                     _lastReportedPrimaryFanDutyPercent = fanCount > 0 ? fanSpeeds[0].DutyCyclePercent : -1;
-                    UpdateFanStallState(fanSpeeds.Select(f => f.Rpm).ToList(), DateTime.UtcNow);
+                    UpdateFanStallState(fanSpeeds.Select(StallGuardRpm).ToList(), DateTime.UtcNow);
 
                     // Resize/initialize confirmation counters when fan count changes
                     if (_fanChangeConfirmCounters == null || _fanChangeConfirmCounters.Count != fanCount)
@@ -2344,6 +2344,8 @@ namespace OmenCore.Services
             bool stopped = false;
             for (int i = 0; i < rpms.Count; i++)
             {
+                if (rpms[i] < 0)
+                    continue;
                 if (rpms[i] > 0)
                     tachProvenFans.Add(i);
                 else if (tachProvenFans.Contains(i))
@@ -2351,6 +2353,14 @@ namespace OmenCore.Services
             }
             return stopped;
         }
+
+        /// <summary>
+        /// The reading the stall guard may use: -1 when the speed is an estimate from the BIOS fan level.
+        /// That level is what the firmware asked for, and it drops to 0 when the BIOS stops the fans on
+        /// purpose at low temperature (GitHub #286, 8C77: a 78 C GPU wake-up read as a stopped fan).
+        /// </summary>
+        internal static int StallGuardRpm(FanTelemetry fan) =>
+            fan.RpmSource == RpmSource.Estimated ? -1 : fan.Rpm;
 
         /// <summary>True once a stop has lasted FanStallConfirmSeconds.</summary>
         internal static bool FanStallConfirmed(DateTime stallSince, DateTime now) =>
