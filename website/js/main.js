@@ -247,6 +247,9 @@
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((data) => {
         if (!data.tag_name) return;
+        // A cached API answer can lag the page; never show an older version than the markup.
+        const shown = (versionEl && versionEl.textContent.trim()) || "";
+        if (shown && data.tag_name.localeCompare(shown, undefined, { numeric: true }) < 0) return;
         if (versionEl) versionEl.textContent = data.tag_name;
         if (navVersionEl) navVersionEl.textContent = data.tag_name;
         const asset = (data.assets || []).find((a) => /\.(exe|msi)$/i.test(a.name));
