@@ -36,5 +36,15 @@ namespace OmenCoreApp.Tests.Hardware
             WmiBiosMonitor.NvapiGpuTempIsFresh(Now.AddSeconds(-6), Now, TimeSpan.Zero).Should().BeFalse();
             WmiBiosMonitor.NvapiGpuTempIsFresh(Now.AddSeconds(-2), Now, TimeSpan.Zero).Should().BeTrue();
         }
+
+        [Theory]
+        [InlineData(0, false)]     // worker has no die sensor or the GPU is parked: keep the BIOS value
+        [InlineData(10, false)]    // implausible
+        [InlineData(55, true)]     // #285: RX 6600M die at 55 C while the BIOS sensor read 27 C
+        [InlineData(120, false)]   // implausible
+        public void WorkerDieTemperature_UsedOnlyWhenPlausible(double workerTemp, bool usable)
+        {
+            WmiBiosMonitor.IsUsableWorkerGpuTemperature(workerTemp).Should().Be(usable);
+        }
     }
 }

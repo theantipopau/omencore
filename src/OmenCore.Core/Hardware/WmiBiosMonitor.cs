@@ -206,6 +206,7 @@ namespace OmenCore.Hardware
         private int _consecutiveIdenticalGpuTempReads;
         private double _lastValidGpuTempBeforeFreeze;
         private bool _gpuTempFrozen;
+        private bool _workerGpuTempLogged;
         private DateTime _gpuTempFrozeAt = DateTime.MinValue;
         private DateTime _lastGpuFreezeWarnAt = DateTime.MinValue;
         private int _consecutiveGpuInactiveReads;
@@ -1097,6 +1098,7 @@ namespace OmenCore.Hardware
 
                 TryApplyLoadFallback();
                 TryApplyPowerFallback();
+                TryApplyGpuTemperatureFallback();
                 SanitizeGpuTelemetry();
                 
                 // ═══════════════════════════════════════════════════════════════
@@ -1881,6 +1883,44 @@ namespace OmenCore.Hardware
                 _lastNvapiGpuTempUtc = DateTime.UtcNow;
             }
         }
+
+        /// <summary>
+        /// #285: without NVAPI (an AMD Radeon dGPU, or no NVIDIA driver) the only GPU temperature
+        /// was the BIOS sensor, which on the OMEN 16-c0 (8902) answers the same ~27 C on every
+        /// index while the RX 6600M die sits at 50-60 C. The hardware worker reads the die sensor
+        /// through LibreHardwareMonitor, so use it there. Boards with NVAPI are unchanged.
+        /// </summary>
+        private void TryApplyGpuTemperatureFallback()
+        {
+            bool nvapiLive = _nvapi?.IsAvailable == true && !_nvapiMonitoringDisabled;
+            if (nvapiLive) return;
+
+            var fallbackMonitor = EnsureTempFallbackMonitor();
+            if (fallbackMonitor == null) return;
+
+            try
+            {
+                double workerTemp = fallbackMonitor.GetGpuTemperature();
+                if (!IsUsableWorkerGpuTemperature(workerTemp)) return;
+
+                if (!_workerGpuTempLogged)
+                {
+                    _logging?.Info($"[WmiBiosMonitor] GPU temperature from the hardware worker's die sensor ({workerTemp:F1}C; BIOS sensor read {_cachedGpuTemp:F1}C) - NVAPI not available");
+                    _workerGpuTempLogged = true;
+                }
+                _cachedGpuTemp = workerTemp;
+                // A freeze flag describes the BIOS sensor; the value served now is the live die reading.
+                _gpuTempFrozen = false;
+            }
+            catch (Exception ex)
+            {
+                _logging?.Debug($"[WmiBiosMonitor] Worker GPU temperature read failed: {ex.Message}");
+            }
+        }
+
+        /// <summary>0 means the worker has no GPU die sensor (or the GPU is parked); keep the BIOS value then.</summary>
+        internal static bool IsUsableWorkerGpuTemperature(double workerTempC) =>
+            workerTempC >= 15.0 && workerTempC <= 110.0;
 
         /// <summary>
         /// #177: an NVAPI die temperature counts as fresh until the next scheduled refresh is due,
