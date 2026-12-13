@@ -110,9 +110,9 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
                     }
                 }
             }
-            catch
+            catch (Exception ex) when (ex is System.Security.SecurityException || ex is UnauthorizedAccessException || ex is System.IO.IOException)
             {
-                // Fall back gracefully if registry enumeration fails
+                // Fall back to the global values only if the interface list can't be read.
             }
             return paths;
         }
@@ -140,13 +140,12 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
 
                     foreach (var ifacePath in GetNetworkInterfaceKeyPaths())
                     {
-                        _backup.SetRegistryValue(ifacePath, "TcpNoDelay", 1, RegistryValueKind.DWord);
                         _backup.SetRegistryValue(ifacePath, "TCPNoDelay", 1, RegistryValueKind.DWord);
                     }
                     result.Success = true;
                 });
                 
-                _logger.Info("TCP NoDelay enabled across active network interfaces");
+                _logger.Info("TCP NoDelay enabled across all network interfaces");
             }
             catch (Exception ex)
             {
@@ -176,7 +175,6 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
 
                     foreach (var ifacePath in GetNetworkInterfaceKeyPaths())
                     {
-                        _backup.RestoreRegistryValue(ifacePath, "TcpNoDelay");
                         _backup.RestoreRegistryValue(ifacePath, "TCPNoDelay");
                     }
                     result.Success = true;
@@ -220,7 +218,7 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
                     result.Success = true;
                 });
                 
-                _logger.Info("TCP ACK frequency optimized across active network interfaces");
+                _logger.Info("TCP ACK frequency optimized across all network interfaces");
             }
             catch (Exception ex)
             {
@@ -342,21 +340,18 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
             {
                 await Task.Run(() =>
                 {
+                    // The per-interface TCPNoDelay and TcpAckFrequency values belong to the
+                    // TCP No Delay and ACK Frequency optimizations; writing them here too would
+                    // share one backup entry, so reverting either one would undo the other.
                     _backup.SetRegistryValue(
                         @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters",
                         "TCPDelAckTicks",
                         0,
                         RegistryValueKind.DWord);
-
-                    foreach (var ifacePath in GetNetworkInterfaceKeyPaths())
-                    {
-                        _backup.SetRegistryValue(ifacePath, "TcpAckFrequency", 1, RegistryValueKind.DWord);
-                        _backup.SetRegistryValue(ifacePath, "TCPNoDelay", 1, RegistryValueKind.DWord);
-                    }
                     result.Success = true;
                 });
                 
-                _logger.Info("Nagle algorithm optimization applied across active interfaces");
+                _logger.Info("Nagle algorithm optimization applied");
             }
             catch (Exception ex)
             {
@@ -383,12 +378,6 @@ namespace OmenCore.Services.SystemOptimizer.Optimizations
                     _backup.RestoreRegistryValue(
                         @"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters",
                         "TCPDelAckTicks");
-
-                    foreach (var ifacePath in GetNetworkInterfaceKeyPaths())
-                    {
-                        _backup.RestoreRegistryValue(ifacePath, "TcpAckFrequency");
-                        _backup.RestoreRegistryValue(ifacePath, "TCPNoDelay");
-                    }
                     result.Success = true;
                 });
             }
