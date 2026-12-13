@@ -47,6 +47,16 @@ No account, no ads, no cloud telemetry ([details](docs/TELEMETRY.md)), and OMEN 
 
 Full notes: [docs/CHANGELOG_v5.0.4.md](docs/CHANGELOG_v5.0.4.md).
 
+### Coming in 5.0.5 (not released yet)
+
+- AMD laptops: a saved 25 W CPU power limit is no longer reapplied at every launch, and Reset to Defaults clears it instead of writing 25 W (#285).
+- GPU temperature on laptops without NVAPI (AMD Radeon discrete GPUs) comes from the GPU die instead of a BIOS sensor stuck near 27 °C (#285).
+- The uninstaller no longer changes fan speeds on OMEN desktops; no false full-speed fan trips on boards that only estimate fan speed (#286).
+- OpenRGB fixes and an OpenRGB scan button, and per-interface network tweaks plus a fixed Quick Access layout (PRs #270 and #276 by Kenyi001).
+- Board updates: `8902`, `8BAC`, `8C9D` and fan curves on `8BBE`; `8C77` is now treated as a white-only keyboard (#289).
+
+Work in progress: [docs/CHANGELOG_v5.0.5.md](docs/CHANGELOG_v5.0.5.md).
+
 ### 5.0.3
 
 - OMEN 15-en1xxx (`88D2`): thermal protection takes CPU temperature from the real sensor instead of a stuck WMI value.
@@ -172,6 +182,9 @@ Antivirus warnings are covered in [docs/ANTIVIRUS_FAQ.md](docs/ANTIVIRUS_FAQ.md)
 | A control is greyed out | Open Advanced, or export diagnostics (`capability-reasons.txt`): it says why, and whether the reason is the model, the firmware or a safety rule |
 | Fans have no effect | Diagnostics → Guided Fan Verification, then export diagnostics |
 | Fans stay loud | Pick any fan mode, or **Restore OEM Auto**, to hand control back to the BIOS |
+| Fans stay at a fixed speed after Auto (older 55-level boards) | Try Settings → Advanced → **Do not pin a fan level when returning to Auto (experimental)**. It helps on some boards and not others, so report the result on GitHub. |
+| AMD laptop slower with OmenCore installed | On the Tuning page, press **Reset to Defaults** under AMD power limits, then restart. Up to 5.0.4 that button saved a 25 W limit that was reapplied at every launch. |
+| Interface feels sluggish with MSI Afterburner open | RTSS (Afterburner's overlay) makes OmenCore draw on the CPU to avoid a render-thread crash. Closing RTSS and restarting OmenCore restores GPU drawing. |
 | PawnIO unavailable | Re-run the installer with PawnIO selected, reboot, and run OmenCore as administrator |
 | Lighting does not apply or resets | Close other HP lighting tools; export diagnostics so the keyboard backend is on record |
 | Battery Care fails | Connect AC power and try again; export diagnostics with your BIOS version |

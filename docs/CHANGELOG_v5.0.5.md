@@ -1,7 +1,7 @@
 # OmenCore v5.0.5
 
 **Release Date:** not yet released
-**Type:** Fix release: the uninstaller changing fan speeds on OMEN desktops, CPU temperature on the Victus 16-r0xxx Intel, fan curves on 8BBE, the thermal protection
+**Type:** Fix release: the uninstaller changing fan speeds on OMEN desktops, AMD CPUs held at 25 W, GPU temperature without NVAPI, CPU temperature on the Victus 16-r0xxx Intel, OpenRGB fixes, fan curves on 8BBE, the thermal protection
 threshold range.
 
 ## Fixed
@@ -71,6 +71,16 @@ threshold range.
   ACK Frequency now also write `TCPNoDelay` and `TcpAckFrequency` under each network interface key, where Windows reads
   them, and revert restores or removes each one. Disable Nagle keeps only its global `TCPDelAckTicks` value, so
   reverting one optimization no longer undoes another.
+- **AMD CPUs held at 25 W on every launch** (#285, OMEN 16-c0xxx `8902` with a Ryzen 7 5800H). "Reset to Defaults"
+  on the AMD power-limit card wrote 25 W to all four SMU limits and saved it, the tuning safety rollback saved 25 W
+  too, and a saved limit was reapplied at every launch even with startup tuning restore turned off. A 45 W H-series
+  CPU then ran at 25 W. Reset and rollback now forget the saved limits instead (the firmware's own limits return
+  after a restart), and saved limits are only reapplied when startup tuning restore is on. If your AMD laptop felt
+  slower with OmenCore, press Reset to Defaults on the Tuning page once and restart.
+- **GPU temperature without NVAPI came from a BIOS sensor stuck near 27 °C** (#285, Radeon RX 6600M). Laptops with an
+  AMD discrete GPU, or with no NVIDIA driver, only had the BIOS GPU sensor, which on the `8902` reads the same value on
+  every index while the GPU die sits at 50-60 °C. The die temperature from the hardware worker is now used there.
+  Laptops where NVAPI works are unchanged. *Implemented, pending confirmation.*
 - **Quick Access buttons were cut off** (PR #276 by Kenyi001). The popup's button layout no longer truncates labels.
 
 ## Corrections
@@ -87,6 +97,23 @@ threshold range.
 - **OMEN 16-c0xxx AMD with Radeon RX 6600M (`8902`): exact entry** (#285). It previously fell back to the 2020-2021
   OMEN 15/17 profile, which hid fan curves. Curves and four-zone colour are on, as on the sibling `8912`; MUX and GPU
   Power Boost stay off. Not user-verified yet.
+- **OMEN 16-wf1xxx Intel (`8C77`): white keyboard backlight** (#289). The owner reports a single white backlight
+  (off, low, high), and the firmware agrees, so the colour controls are hidden on this board. It had been matched to
+  the four-zone `8C76` by model name. Colour still shows on any `8C77` whose firmware reports a colour keyboard.
 - **OMEN 16-wf0xxx Intel (`8BAC`) and Victus 16-s1xxx AMD (`8C9D`): exact entries**, from owner verifications on the
   Ohman project (P4R1H/Ohman #172 and #175): modes, Max, manual levels, curves and keyboard lighting worked there. Fan
   curves are on; EC fan control, MUX and GPU Power Boost stay off. Not verified in OmenCore yet.
+
+## Investigated
+
+- **Fans pinned at a fixed level after a hand-back on 55-level boards** (roadmap K.17). Owner A/B tests of the
+  experimental "Do not pin a fan level when returning to Auto" setting now disagree by board:
+  - On the OMEN 16-wf1xxx (`8C77`, #289) the fans settled back down after Guided Fan Verification.
+  - On the OMEN 16-c0xxx (`8902`, #285) they stayed at the level 55 the verification's 100% test had written, until
+    OmenCore was started again.
+
+  The setting stays off by default and experimental; the result is recorded per board.
+- **Dock power on the OMEN 17-db1xxx** (#277). With the cables connected in the order that works, the firmware still
+  reports the supply as 45 W USB-C (adapter status 5), so the warning on the Power Adapter card is the firmware's
+  answer. OmenCore reads that value and cannot change which input the firmware uses. The laptop drawing about 140 W in
+  a game is within what the CPU and GPU limits allow; a 230 W adapter is a ceiling, not a target.
