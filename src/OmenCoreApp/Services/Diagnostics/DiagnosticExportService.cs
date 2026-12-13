@@ -765,7 +765,7 @@ namespace OmenCore.Services.Diagnostics
             sb.AppendLine($"GpuOcPendingConfirmation: {FormatBool(gpuOc.StartupPendingConfirmation)}");
             sb.AppendLine($"GpuOcRecoveryRequired: {FormatBool(TuningStartupRecoveryGuard.ShouldSafeReset(gpuOc))}");
             sb.AppendLine($"RollbackBundleAvailable: yes");
-            sb.AppendLine($"RollbackTargets: performance={TuningRollbackCoordinator.SafePerformanceMode}; fan={TuningRollbackCoordinator.SafeFanPresetName}; gpuPower={TuningRollbackCoordinator.SafeGpuPowerBoostLevel}; tcc={TuningRollbackCoordinator.SafeTccOffset} C; undervolt=0 mV; gpuOc=0 MHz/100%; amdStapm={TuningRollbackCoordinator.SafeAmdStapmWatts} W; amdTemp={TuningRollbackCoordinator.SafeAmdTempLimitC} C");
+            sb.AppendLine($"RollbackTargets: performance={TuningRollbackCoordinator.SafePerformanceMode}; fan={TuningRollbackCoordinator.SafeFanPresetName}; gpuPower={TuningRollbackCoordinator.SafeGpuPowerBoostLevel}; tcc={TuningRollbackCoordinator.SafeTccOffset} C; undervolt=0 mV; gpuOc=0 MHz/100%; amdLimits=cleared (firmware limits after restart)");
             sb.AppendLine($"RollbackCpuPowerTarget: PL1={FormatNullableWatts(config.LastCpuPl1Watts)}; PL2={FormatNullableWatts(config.LastCpuPl2Watts)}; if startup-read values are unavailable, saved PL restore is cleared");
 
             sb.AppendLine("PerformanceApplyTrace:");

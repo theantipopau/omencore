@@ -5739,12 +5739,23 @@ namespace OmenCore.ViewModels
 
         private void ResetAmdPowerLimits()
         {
-            // Reset to conservative defaults
+            // #285: this used to write 25 W to all four limits and save it, so every later launch
+            // reapplied 25 W - well under the stock limit of a 45 W H-series part. OmenCore can't
+            // read the stock limits back, so reset forgets the saved limits instead; the firmware's
+            // own limits apply again after a restart.
             AmdStapmLimitWatts = 25;
             AmdTempLimitC = 95;
-            
-            ApplyAmdPowerLimits();
-            _logging.Info("AMD power limits reset to defaults");
+            try
+            {
+                var config = _configService.Config;
+                config.AmdPowerLimits = null;
+                _configService.Save(config);
+                _logging.Info("AMD power limits cleared: nothing is reapplied at startup; the firmware's own limits return after a restart");
+            }
+            catch (Exception ex)
+            {
+                _logging.Warn($"Failed to clear saved AMD power limits: {ex.Message}");
+            }
         }
 
         private void SaveAmdPowerLimitsToConfig()
@@ -5778,6 +5789,14 @@ namespace OmenCore.ViewModels
                     AmdTempLimitC = config.AmdPowerLimits.TempLimitC;
                     
                     _logging.Info($"AMD power limits restored: STAPM={AmdStapmLimitWatts}W, Temp={AmdTempLimitC}°C");
+
+                    // #285: this ran even with startup tuning restore off, like the undervolt and
+                    // TCC restores it sits beside are gated on.
+                    if (!ShouldRunStartupHardwareRestore(StartupRestoreCategory.Tuning))
+                    {
+                        _logging.Warn("Startup tuning restore is disabled - skipping automatic AMD power limit reapply");
+                        return;
+                    }
                     
                     // Apply after delay
                     RunStartupTask(async () =>

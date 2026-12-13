@@ -85,8 +85,7 @@ namespace OmenCoreApp.Tests.Models
             config.GpuOc.StartupPendingConfirmation.Should().BeFalse();
             config.GpuOc.LastStartupHadUnconfirmedState.Should().BeFalse();
 
-            config.AmdPowerLimits!.StapmLimitWatts.Should().Be(25);
-            config.AmdPowerLimits.TempLimitC.Should().Be(95);
+            config.AmdPowerLimits.Should().BeNull("a saved limit is reapplied at startup; rollback must not leave one behind (#285)");
         }
 
         [Fact]
@@ -121,7 +120,7 @@ namespace OmenCoreApp.Tests.Models
                     DefaultOffset = new UndervoltOffset { CoreMv = 0, CacheMv = 0 }
                 },
                 GpuOc = new GpuOcSettings(),
-                AmdPowerLimits = new AmdPowerLimits()
+                AmdPowerLimits = null
             };
 
             var outcome = TuningRollbackCoordinator.ApplySafeRollback(config, startupPl1Watts: 45, startupPl2Watts: 65);

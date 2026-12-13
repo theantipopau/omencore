@@ -14,8 +14,6 @@ namespace OmenCore.Models
         public const string SafeGpuPowerBoostLevel = "Minimum";
         public const string SafeFanPresetName = "Auto";
         public const int SafeTccOffset = 0;
-        public const uint SafeAmdStapmWatts = 25;
-        public const uint SafeAmdTempLimitC = 95;
 
         public static TuningRollbackOutcome ApplySafeRollback(
             AppConfig config,
@@ -77,12 +75,12 @@ namespace OmenCore.Models
                 outcome.GpuOcReset = true;
             }
 
-            if (config.AmdPowerLimits != null &&
-                (config.AmdPowerLimits.StapmLimitWatts != SafeAmdStapmWatts ||
-                 config.AmdPowerLimits.TempLimitC != SafeAmdTempLimitC))
+            // #285: a saved limit is reapplied at startup, so rewriting it to 25 W pinned a 45 W
+            // H-series CPU at 25 W on every launch. The safe state is no saved limit at all: the
+            // firmware's own limits apply again after a restart.
+            if (config.AmdPowerLimits != null)
             {
-                config.AmdPowerLimits.StapmLimitWatts = SafeAmdStapmWatts;
-                config.AmdPowerLimits.TempLimitC = SafeAmdTempLimitC;
+                config.AmdPowerLimits = null;
                 outcome.AmdPowerLimitsReset = true;
             }
 

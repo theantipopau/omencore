@@ -771,7 +771,7 @@
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding SystemControl.ResetAmdPowerLimitsCommand}"
                                     Padding="16,8"
-                                    ToolTip="Restore the AMD CPU power limits to this model's stock values."
+                                    ToolTip="Forget the saved AMD CPU power limits so they are not reapplied. The firmware's own limits return after a restart."
                                     AutomationProperties.Name="Reset AMD CPU power limits to defaults"/>
                         </StackPanel>
                     </StackPanel>
