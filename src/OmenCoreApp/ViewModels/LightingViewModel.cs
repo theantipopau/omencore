@@ -1517,8 +1517,9 @@ namespace OmenCore.ViewModels
             
             // OpenRGB Commands
             ApplyOpenRgbColorCommand = new AsyncRelayCommand(async param => await ApplyOpenRgbColorAsync(param as string));
+            // Discovery runs only from the Scan button (plus the provider's lazy init), so users
+            // without OpenRGB don't pay for a localhost:6742 connect each time this page is built.
             DiscoverOpenRgbDevicesCommand = new AsyncRelayCommand(async _ => await DiscoverOpenRgbDevicesAsync());
-            _ = DiscoverOpenRgbDevicesAsync();
             
             // 4-Zone Keyboard Commands
             ApplyKeyboardColorsCommand = new AsyncRelayCommand(async _ => await ApplyKeyboardColorsAsync());
@@ -2020,7 +2021,7 @@ namespace OmenCore.ViewModels
         /// </summary>
         private async Task SyncAllRgbAsync()
         {
-            var syncColor = !string.IsNullOrWhiteSpace(Zone1ColorHex) ? Zone1ColorHex : CorsairColorHex;
+            var syncColor = CorsairColorHex; // Use Corsair color picker as the sync source
             
             await ExecuteWithLoadingAsync(async () =>
             {

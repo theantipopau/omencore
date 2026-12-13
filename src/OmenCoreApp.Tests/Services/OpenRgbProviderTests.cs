@@ -21,14 +21,12 @@ namespace OmenCoreApp.Tests.Services
 
             provider.ProviderId.Should().Be("openrgb");
             provider.ProviderName.Should().Be("OpenRGB");
-            provider.SupportedEffects.Should().Contain(new[]
+            provider.SupportedEffects.Should().BeEquivalentTo(new[]
             {
                 RgbEffectType.Static,
-                RgbEffectType.Breathing,
                 RgbEffectType.Spectrum,
-                RgbEffectType.Wave,
                 RgbEffectType.Off
-            });
+            }, "Breathing and Wave are not animated on OpenRGB devices yet, so they must not be advertised");
         }
 
         [Fact]
@@ -180,7 +178,7 @@ namespace OmenCoreApp.Tests.Services
             writer.Write(0); // data_size placeholder
             writer.Write((int)OpenRgbDeviceType.Mouse);
             WriteString(writer, "Generic Mouse");
-            WriteString(writer, "Vendor");
+            // No vendor string: it only exists from protocol 1.
             WriteString(writer, "Desc");
             WriteString(writer, "1.0");
             WriteString(writer, "SN");

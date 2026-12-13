@@ -77,9 +77,7 @@ namespace OmenCore.Services.Rgb
         public IReadOnlyList<RgbEffectType> SupportedEffects => new[]
         {
             RgbEffectType.Static,
-            RgbEffectType.Breathing,
             RgbEffectType.Spectrum,
-            RgbEffectType.Wave,
             RgbEffectType.Off
         };
         
@@ -119,6 +117,11 @@ namespace OmenCore.Services.Rgb
         {
             try
             {
+                // A rescan reconnects; close the previous socket so it isn't leaked.
+                _stream?.Dispose();
+                _client?.Dispose();
+                _stream = null;
+                _isConnected = false;
                 _client = new TcpClient();
                 _client.ReceiveTimeout = 5000;
                 _client.SendTimeout = 5000;
@@ -265,8 +268,9 @@ namespace OmenCore.Services.Rgb
                 // Name (null-terminated string with 2-byte length prefix)
                 device.Name = ReadPrefixedString(reader, "name");
                 
-                // Vendor (null-terminated string with 2-byte length prefix)
-                device.Vendor = ReadPrefixedString(reader, "vendor");
+                // Vendor (null-terminated string with 2-byte length prefix); added in protocol 1
+                if (effectiveProtocol >= 1)
+                    device.Vendor = ReadPrefixedString(reader, "vendor");
                 
                 // Description (null-terminated string with 2-byte length prefix)
                 SkipPrefixedString(reader, "description");
@@ -437,17 +441,9 @@ namespace OmenCore.Services.Rgb
             {
                 await TurnOffAsync();
             }
-            else if (effectId.Equals("effect:breathing", StringComparison.OrdinalIgnoreCase))
-            {
-                await SetBreathingEffectAsync(Color.FromArgb(255, 69, 0));
-            }
             else if (effectId.Equals("effect:spectrum", StringComparison.OrdinalIgnoreCase))
             {
                 await SetSpectrumEffectAsync();
-            }
-            else if (effectId.Equals("effect:wave", StringComparison.OrdinalIgnoreCase))
-            {
-                await SetStaticColorAsync(Color.FromArgb(255, 69, 0));
             }
         }
         
