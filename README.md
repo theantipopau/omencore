@@ -30,7 +30,7 @@ No account, no ads, no cloud telemetry ([details](docs/TELEMETRY.md)), and OMEN 
 <details>
 <summary>More screenshots</summary>
 
-![OmenCore CPU/GPU Tuning page: AMD power-limit sliders and undervolt controls](docs/screenshots/tuning-window.png)
+![OmenCore CPU/GPU Tuning page: AMD CPU power limits and Radeon GPU tuning](docs/screenshots/tuning-window.png)
 
 </details>
 

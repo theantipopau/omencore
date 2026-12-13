@@ -483,6 +483,9 @@ section { position: relative; }
 .hotspot-tip strong { display: block; color: var(--text-primary); font-size: 13px; margin-bottom: 4px; }
 .hotspot.is-active .hotspot-tip, .hotspot:hover .hotspot-tip { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
 .hotspot.is-active { background: var(--accent); }
+/* Hotspots near the left edge open their tip to the right so it is not clipped. */
+.hotspot.tip-right .hotspot-tip { left: -6px; transform: translateY(6px); }
+.hotspot.tip-right.is-active .hotspot-tip, .hotspot.tip-right:hover .hotspot-tip { transform: translateY(0); }
 
 /* ==========================================================================
    Stats strip
