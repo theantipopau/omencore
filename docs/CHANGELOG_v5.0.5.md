@@ -1,6 +1,6 @@
 # OmenCore v5.0.5
 
-**Release Date:** not yet released
+**Release Date:** 2026-12-14
 **Type:** Fix release: the uninstaller changing fan speeds on OMEN desktops, AMD CPUs held at 25 W, GPU temperature without NVAPI, CPU temperature on the Victus 16-r0xxx Intel, OpenRGB fixes, fan curves on 8BBE, the thermal protection
 threshold range.
 
@@ -83,6 +83,13 @@ threshold range.
   Laptops where NVAPI works are unchanged. *Implemented, pending confirmation.*
 - **Quick Access buttons were cut off** (PR #276 by Kenyi001). The popup's button layout no longer truncates labels.
 
+## Changed
+
+- **Less work while the window is idle.** The loading spinner on the Dashboard, Fan Control, Lighting and Settings
+  pages ran its animation all the time, even when hidden, which kept the window redrawing; it now runs only while it
+  is shown. The sidebar's live status card no longer has a drop shadow, which redrew the whole card on every
+  temperature update. An unused 2.3 MB logo is no longer built into the program file.
+
 ## Corrections
 
 - **The 5.0.4 notes credited the display-off GPU pause with fixing a `0x9F` blue screen.** Further testing by ASSE03
@@ -117,3 +124,9 @@ threshold range.
   reports the supply as 45 W USB-C (adapter status 5), so the warning on the Power Adapter card is the firmware's
   answer. OmenCore reads that value and cannot change which input the firmware uses. The laptop drawing about 140 W in
   a game is within what the CPU and GPU limits allow; a 230 W adapter is a ceiling, not a target.
+
+## Dependency updates
+
+- Dependabot updates: Avalonia 11.3.23 (Linux GUI), NAudio 2.4.0 with the audio-reactive lighting buffer set through
+  its constructor (#288), `System.Management` 10.0.16, Tomlyn 0.20.0, `Tmds.DBus.Protocol` 0.95.2, and
+  `Microsoft.Extensions.DependencyInjection` 10.0.16 (#290).
