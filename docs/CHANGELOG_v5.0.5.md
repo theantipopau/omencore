@@ -60,6 +60,18 @@ threshold range.
 - **Linux: keyboard zone colour failures gave no reason** (#284, OMEN Slim 16 `8D40`). When the zone files are not
   writable, `omencore-cli keyboard` now prints the system's error and says how to fix the permission (the
   omen-rgb-keyboard driver's udev rule gives those files to the `input` group).
+- **OpenRGB devices: protocol, LED count and Spectrum fixes** (PR #270 by Kenyi001). OmenCore now negotiates the
+  OpenRGB SDK protocol (up to version 4) and parses controller data in the layout the server actually uses, takes each
+  device's LED count from the controller data instead of a fixed default, sends the correct `UPDATELEDS` size, switches
+  devices to Direct mode before writing colours, and uses a device's own Spectrum Cycle mode for the Rainbow scene
+  where it has one. OMEN Red is sent to OpenRGB devices as pure red (the brand colour looked pink through peripheral
+  diffusers); the laptop keyboard keeps the brand colour. The Lighting page gains an OpenRGB status badge and a Scan
+  button; OmenCore still connects to OpenRGB only on demand.
+- **Network optimizations wrote TCP values where Windows doesn't read them** (PR #276 by Kenyi001). TCP No Delay and
+  ACK Frequency now also write `TCPNoDelay` and `TcpAckFrequency` under each network interface key, where Windows reads
+  them, and revert restores or removes each one. Disable Nagle keeps only its global `TCPDelAckTicks` value, so
+  reverting one optimization no longer undoes another.
+- **Quick Access buttons were cut off** (PR #276 by Kenyi001). The popup's button layout no longer truncates labels.
 
 ## Corrections
 
