@@ -425,6 +425,24 @@ namespace OmenCore.Services.KeyboardLighting
                 Notes = "Discord HUrON / HP OMEN 16-WF1015ns 9U8J3EA — ProductId 8C76, 4-zone ColorTable keyboard on BIOS F.19."
             });
 
+            // OMEN 16-wf1xxx A0EH4PA (2024 Intel, i7-14700HX + RTX 4060) — ProductId 8C77, GitHub #289.
+            // The owner reports a white, single-colour backlight (off / low / high on the lighting key)
+            // and the firmware answers topology Normal (0x00). It was matched to the four-zone 8C76 by
+            // model name before. Colour is only hidden when the firmware also answers Normal, so an
+            // 8C77 unit with an RGB keyboard keeps its colour path. No ModelNamePattern: the name is
+            // shared with 8C76, which has a four-zone keyboard.
+            AddModel(new KeyboardModelConfig
+            {
+                ProductId = "8C77",
+                ModelName = "OMEN 16-wf1xxx (2024) Intel backlight",
+                KeyboardType = KeyboardType.BacklightOnly,
+                PreferredMethod = KeyboardMethod.BacklightOnly,
+                FallbackMethods = Array.Empty<KeyboardMethod>(),
+                ModelYear = 2024,
+                UserVerified = false,
+                Notes = "GitHub #289: owner reports a white single-colour backlight with off/low/high; firmware keyboard topology Normal (0x00) on BIOS F.20."
+            });
+
             // OMEN 16 (2024) - am0xxx series
             // GitHub Issue #111: no keyboard match for 8D2F / OMEN Gaming Laptop 16-am0xxx
             AddModel(new KeyboardModelConfig

@@ -92,7 +92,8 @@ namespace OmenCore.Services
         /// have working colour through the V1 path. The model year gate matters for the same reason:
         /// the 2019 OMEN 15-dh0 (8600) is declared backlight-only conservatively, and boards that
         /// predate the topology command can answer 0 simply because they don't implement it. Every
-        /// 2021+ BacklightOnly entry is a Victus, whose keyboards really are single-colour.
+        /// 2021+ BacklightOnly entry is a Victus, whose keyboards really are single-colour, or the
+        /// OMEN 16-wf1 8C77, whose owner confirmed a white-only backlight (#289).
         /// </summary>
         internal static bool ShouldSuppressColorControl(
             KeyboardMethod? databasePreferredMethod,
