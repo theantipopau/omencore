@@ -11,7 +11,7 @@
 <meta property="og:title" content="OmenCore — Local Control Center for HP OMEN &amp; Victus Laptops" />
 <meta property="og:description" content="Fan curves, performance modes, multi-brand RGB, and monitoring for HP OMEN &amp; Victus laptops — free, open-source, local-first, no telemetry." />
 <meta property="og:image" content="assets/og-card.jpg" />
-<meta property="og:url" content="https://theantipopau.github.io/omencore/" />
+<meta property="og:url" content="https://omencore.info/" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="OmenCore — Local Control Center for HP OMEN &amp; Victus Laptops" />
 <meta name="twitter:description" content="Free, open-source, local-first control center for HP OMEN &amp; Victus gaming laptops." />
@@ -159,16 +159,16 @@
       <div class="label">Background services</div>
     </div>
     <div class="stat">
-      <div class="num"><span class="count-up" data-target="12">0</span><span class="unit">+</span></div>
-      <div class="label">Core control modules</div>
+      <div class="num"><span class="count-up" data-target="80">0</span><span class="unit">+</span></div>
+      <div class="label">Boards with their own profile</div>
     </div>
     <div class="stat">
-      <div class="num"><span class="count-up" data-target="2100">0</span><span class="unit">+</span></div>
+      <div class="num"><span class="count-up" data-target="2300">0</span><span class="unit">+</span></div>
       <div class="label">Automated tests</div>
     </div>
     <div class="stat">
-      <div class="num"><span class="count-up" data-target="3">0</span></div>
-      <div class="label">RGB brands supported</div>
+      <div class="num"><span class="count-up" data-target="4">0</span></div>
+      <div class="label">RGB ecosystems (Corsair, Logitech, Razer, OpenRGB)</div>
     </div>
   </div>
 </section>
@@ -271,7 +271,7 @@
           <tr><td>Independent CPU/GPU fan curves</td><td class="col-omen"><span class="check">✓</span> Yes</td><td><span class="cross">✕</span> No</td></tr>
           <tr><td>Memory optimizer</td><td class="col-omen"><span class="check">✓</span> Built-in</td><td><span class="cross">✕</span> No</td></tr>
           <tr><td>MSI Afterburner coexistence</td><td class="col-omen"><span class="check">✓</span> Yes</td><td>Conflicts</td></tr>
-          <tr><td>Multi-brand RGB support</td><td class="col-omen"><span class="check">✓</span> Corsair, Logitech, Razer</td><td>HP only</td></tr>
+          <tr><td>Multi-brand RGB support</td><td class="col-omen"><span class="check">✓</span> Corsair, Logitech, Razer, OpenRGB</td><td>HP only</td></tr>
           <tr><td>Linux support</td><td class="col-omen"><span class="check">✓</span> GUI + CLI</td><td><span class="cross">✕</span> No</td></tr>
           <tr><td>System optimizer</td><td class="col-omen"><span class="check">✓</span> One-click</td><td><span class="cross">✕</span> No</td></tr>
           <tr><td>Source code</td><td class="col-omen"><span class="check">✓</span> Open (MIT)</td><td>Closed</td></tr>
@@ -467,92 +467,10 @@
         </ul>
         <a class="timeline-link" href="https://github.com/theantipopau/omencore/blob/main/docs/CHANGELOG_v5.0.0.md" target="_blank" rel="noopener">Full v5.0.0 changelog →</a>
       </div>
-      <div class="timeline-item">
-        <div class="timeline-head">
-          <span class="v">v4.5.1</span>
-          <span class="timeline-badge muted">Previous</span>
-        </div>
-        <p>A field-report fix release. Hardware-facing changes are marked as waiting for owner confirmation in the release notes.</p>
-        <ul>
-          <li>Fixes the 8E10 keyboard backlight regression from 4.5.0; the one-zone colour layout now applies only to 8BD4</li>
-          <li>Performance, Cool and Default fan modes send the right bytes to older (V0) firmware, and 8BCD sends its four zone colours in the layout its firmware accepts</li>
-          <li>Board entries for 8BC8 and 8786, 88F8, 8E35 and 8BC8 field-confirmed, and 54 more boards named from other projects and the Linux kernel</li>
-          <li>Hardening from a community code read: fan shutdown order, update hash errors, a kept copy of an unreadable config, process timeouts, safer Linux daemon stop</li>
-          <li>The RGB probe puts your colours back; the diagnostics export now includes the firmware fan table</li>
-        </ul>
-        <a class="timeline-link" href="https://github.com/theantipopau/omencore/blob/main/docs/CHANGELOG_v4.5.1.md" target="_blank" rel="noopener">Full v4.5.1 changelog →</a>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-head">
-          <span class="v">v4.5.0</span>
-        </div>
-        <p>A field-report and model-database release. Hardware-facing changes are marked as waiting for owner confirmation in the release notes.</p>
-        <ul>
-          <li>Board entries for 8BC2, 88D1 (keyboard colour confirmed), 8F21, 8F5C and an exact 88ED row, plus identity-only entries for 8C4D, 8BB3, 88C8, 8C99 and 8BD5</li>
-          <li>One-zone keyboard colour layout for the 8BD4 and 8BC2 keyboards, and an RGB probe with a HID candidate list</li>
-          <li>Hotkeys held by another app are retried and then named in Settings; optional Max fan auto-return (Off, Cooldown, Timer)</li>
-          <li>AMD power limits are now saved even when the Tctl write is refused; the window uses square corners when maximised; Settings explains the OMEN 16/Victus startup-restore guard</li>
-          <li>Bundled PawnIO driver installer updated to 2.2.0</li>
-        </ul>
-        <a class="timeline-link" href="https://github.com/theantipopau/omencore/blob/main/docs/CHANGELOG_v4.5.0.md" target="_blank" rel="noopener">Full v4.5.0 changelog →</a>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-head">
-          <span class="v">v4.4.5</span>
-          <span class="timeline-badge muted">Feature</span>
-        </div>
-        <p>A feature and field-report release built from diagnostics exports, issues, forks and research from the community. Much of it is implemented and tested in software and is marked as waiting for hardware confirmation in the release notes.</p>
-        <ul>
-          <li>Opt-in NVIDIA laptop GPU power unlock (resolve the VBIOS, set MAX, restart, set CURRENT), based on work by timmyy123 and bobshmo and used with their permission. Off by default, with a registry backup, read-back and rollback</li>
-          <li>Opt-in factory fan curve for the OMEN MAX 16 (8D87), where firmware Auto parks the fans too low under load. Research by mbilykov. Runs only in Performance mode and hands the fans back on any other mode</li>
-          <li>A reversible switch for HP's analytics services, and an OMEN key that can run any action, including your own program or script, and applies changes immediately</li>
-          <li>A saved Max fan preset no longer comes back by itself after a restart or sleep, and a sudden temperature rise is answered at once instead of 5-10 seconds late</li>
-          <li>OmenCore no longer covers an auto-hidden taskbar when maximised, and GPU load polling is far cheaper (about 144 ms down to about 2 ms per poll in a benchmark)</li>
-          <li>Linux: one fan writer at a time between the daemon and the CLI, plus an optional keyboard backlight suspend hook</li>
-          <li>New unverified entries for four boards: 8E9F, 8E9A, 8EEC and 8A13, and an RGB probe to help find the right colour layout for the 8BD4 keyboard</li>
-        </ul>
-        <a class="timeline-link" href="https://github.com/theantipopau/omencore/blob/main/docs/CHANGELOG_v4.4.5.md" target="_blank" rel="noopener">Full v4.4.5 changelog →</a>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-head">
-          <span class="v">v4.4.1</span>
-          <span class="timeline-badge muted">Patch</span>
-        </div>
-        <p>A field-report follow-up to 4.4.0, built from the diagnostics exports, issues, forks and pull requests that arrived in the week after it shipped. It is the first release delivered by the repaired in-app updater.</p>
-        <ul>
-          <li>Fans are no longer left at full speed after Guided Fan Verification or Fan Cleaning</li>
-          <li>Boards whose firmware reports two fans are no longer cut down to one by the model database</li>
-          <li>The 100% fan-test step accepts a firmware whose own Max stops a little below the table ceiling</li>
-          <li>Backlight-only keyboards are no longer offered colour controls, and the GPU-mode Apply button now says why it is disabled</li>
-          <li>Tuning: no false "Degraded" undervolt on a fresh install, an untested overclock or undervolt is reverted if OmenCore closes mid-test, and written back to defaults after a crash</li>
-          <li>If OmenCore exits unexpectedly, the next launch logs what Windows recorded about it</li>
-          <li>RAM optimizer working-set trim fixed (it trimmed nothing), and the system cleaner uses each app's own silent uninstall</li>
-          <li>Linux: a dead ACPI zone can no longer outrank the real CPU sensor, plus DKMS four-zone keyboard support</li>
-          <li>New or corrected entries for nine boards, experimental uniform colour for per-key OMEN 16/17 keyboards, and Ctrl+1…9 page shortcuts</li>
-        </ul>
-        <a class="timeline-link" href="https://github.com/theantipopau/omencore/blob/main/docs/CHANGELOG_v4.4.1.md" target="_blank" rel="noopener">Full v4.4.1 changelog →</a>
-      </div>
-      <div class="timeline-item">
-        <div class="timeline-head">
-          <span class="v">v4.4.0</span>
-          <span class="timeline-badge muted">Fix release</span>
-        </div>
-        <p>The fix release for 4.3.1. Diagnostics bundles from users showed three 4.3.1 changes were wrong and hit at least seven boards; those are fixed, along with a batch of bugs found in the same logs and two large community contributions.</p>
-        <ul>
-          <li>Fan control is back on boards with older firmware, where 4.3.1 wrongly switched to monitoring-only (Custom Fan Curve, linked profiles and Max all affected)</li>
-          <li>No more false "monitoring frozen" failsafe forcing fans to 90% about every two minutes while the window is hidden, or cancelling a held Max</li>
-          <li>In-app updates now work: installed copies were being detected as portable. Coming from 4.3.1, download the installer once — its updater can't install this release</li>
-          <li>Fixed a hardware-worker crash when some USB drives are plugged in, and a background worker that silently failed to start on installed builds</li>
-          <li>Game detection no longer keeps Windows' WMI service busy (about 14% of a CPU core down to about 2.6%)</li>
-          <li>Max fan mode now works on firmware that accepts the command but ignores it; tray refresh-rate shortcuts change the laptop screen when docked; the fan-mode hotkey notification shows the right mode</li>
-          <li>OMEN MAX 16 per-key keyboard brightness works, AMD power limits are written as a full set and read back, plus new and corrected entries for several boards</li>
-        </ul>
-        <a class="timeline-link" href="https://github.com/theantipopau/omencore/blob/main/docs/CHANGELOG_v4.4.0.md" target="_blank" rel="noopener">Full v4.4.0 changelog →</a>
-      </div>
     </div>
 
     <div style="text-align:center; margin-top:44px;">
-      <a class="btn btn-outline" href="https://github.com/theantipopau/omencore/tree/main/docs" target="_blank" rel="noopener">Browse the full changelog archive</a>
+      <a class="btn btn-outline" href="https://github.com/theantipopau/omencore/tree/main/docs" target="_blank" rel="noopener">Earlier releases (4.x and before) in the changelog archive</a>
     </div>
   </div>
 </section>

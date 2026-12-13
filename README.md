@@ -46,6 +46,9 @@ No account, no ads, no cloud telemetry ([details](docs/TELEMETRY.md)), and OMEN 
 
 Full notes: [docs/CHANGELOG_v5.0.5.md](docs/CHANGELOG_v5.0.5.md).
 
+<details>
+<summary>Earlier 5.0 updates (5.0.1 to 5.0.4)</summary>
+
 ### 5.0.4
 
 - Performance modes no longer repaint the keyboard "Omen Red".
@@ -77,13 +80,14 @@ Full notes: [docs/CHANGELOG_v5.0.5.md](docs/CHANGELOG_v5.0.5.md).
 
 ### 5.0.1
 
-
 - Updating from 4.x no longer hangs with the old version on screen.
 - Fans are no longer held high by brief temperature spikes or a mis-identified temperature sensor (OMEN 16 `8E35`, Victus 15 `8E5F`).
 - Real per-fan speeds on the Victus `8C2F` (BIOS F.08), contributed by mecaniko-tallerOS; keyboard colour on the OMEN 16-wf1xxx per-key keyboard; a new entry for the Victus 15 `8E5F`.
 - Linux: real fan speeds instead of fixed numbers, Max no longer able to stop the fans on newer `hp-wmi` drivers, and `diagnose` warns when `nvidia-powerd` is not running.
 
 [Changelog](docs/CHANGELOG_v5.0.1.md).
+
+</details>
 
 ### 5.0.0
 
@@ -112,13 +116,13 @@ Full notes: [docs/CHANGELOG_v5.0.0.md](docs/CHANGELOG_v5.0.0.md). Hardware-facin
 | **Lighting** | OMEN four-zone and per-key keyboards, brightness and effects; Corsair, Logitech, Razer and OpenRGB devices |
 | **Monitoring** | CPU and GPU temperature, load, power and fan speed, battery and memory; click-through overlay with RTSS FPS; live tray icon |
 | **Battery** | Battery Care charge limit; automatic AC and battery profiles |
-| **Cleanup** | Guided OMEN Gaming Hub removal, HP bloatware scanner, memory optimiser |
+| **Cleanup** | Guided OMEN Gaming Hub removal, HP bloatware scanner, memory optimiser, and a system optimiser (power plan, services, network and startup apps) that backs up every registry value it changes |
 | **Diagnostics** | One-click export with model identity, capability reasons, fan history and firmware fan table, for fast and accurate bug reports |
 | **Linux** | Command-line tool and desktop GUI over `hp-wmi`, `ec_sys` and hwmon |
 
 ## Supported hardware
 
-OmenCore is built for HP OMEN and Victus laptops. Support is decided per board (the `ProductId` in Diagnostics), and anything not confirmed on a real board starts with conservative defaults.
+OmenCore is built for HP OMEN and Victus laptops. Support is decided per board (the `ProductId` in Diagnostics): more than 80 boards have their own profile, built from owners' diagnostics exports and verification runs. Anything not confirmed on a real board starts with conservative defaults.
 
 | Hardware | Support |
 |---|---|
@@ -217,7 +221,7 @@ dotnet test OmenCore.sln
 
 Release artifacts: `pwsh ./build-installer.ps1 -SingleFile` (Windows installer and portable zip, needs Inno Setup) and `pwsh ./build-linux-package.ps1` (Linux zip). Both write to `artifacts/` with a `.sha256` next to each file. The version comes from `VERSION.txt` only.
 
-The test suite (2,100+ tests) checks the logic: model resolution, fan-curve and safety math, the diagnostics export, view-model state and regressions pinned to real reports. It cannot prove a particular board's firmware responds the way the code expects, which is why hardware-facing changes stay *pending confirmation* until an owner reports back.
+The test suite (2,350+ tests) checks the logic: model resolution, fan-curve and safety math, the diagnostics export, view-model state and regressions pinned to real reports. It cannot prove a particular board's firmware responds the way the code expects, which is why hardware-facing changes stay *pending confirmation* until an owner reports back.
 
 ## Contributing
 
