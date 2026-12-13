@@ -23,7 +23,6 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\\OmenCore.ico" />
-    <Resource Include="Assets\\logo.png" />
     <Resource Include="Assets\\logo-small.png" />
     <Resource Include="Assets\\omen.png" />
     <Resource Include="Assets\\omen-alt.png" />

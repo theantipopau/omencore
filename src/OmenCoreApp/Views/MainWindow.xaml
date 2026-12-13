@@ -310,9 +310,8 @@
                                         <GradientStop Color="#12161F" Offset="1"/>
                                     </LinearGradientBrush>
                                 </Border.Background>
-                                <Border.Effect>
-                                    <DropShadowEffect Color="Black" BlurRadius="8" Opacity="0.2" ShadowDepth="2" Direction="270"/>
-                                </Border.Effect>
+                                <!-- No DropShadowEffect: this card shows live CPU/GPU temperatures, and an effect
+                                     re-renders the whole card off-screen on every update (the sidebar is always visible). -->
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>

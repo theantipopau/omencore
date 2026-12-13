@@ -5,7 +5,19 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid Background="#CC000000" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
+    <UserControl.Resources>
+        <!-- Started and stopped from code-behind while the overlay is visible. Started on Loaded it ran
+             forever on every page that hosts the overlay, collapsed or not, and a running animation keeps
+             WPF rendering frames while the app is idle. -->
+        <Storyboard x:Key="SpinnerStoryboard" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="SpinnerRotation"
+                             Storyboard.TargetProperty="Angle"
+                             From="0"
+                             To="360"
+                             Duration="0:0:1.2" />
+        </Storyboard>
+    </UserControl.Resources>
+    <Grid x:Name="OverlayRoot" Background="#CC000000" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
         <Grid.Triggers>
             <EventTrigger RoutedEvent="Loaded">
                 <BeginStoryboard>
@@ -46,20 +58,6 @@
                             <Ellipse.RenderTransform>
                                 <RotateTransform x:Name="SpinnerRotation" Angle="0" />
                             </Ellipse.RenderTransform>
-                            <Ellipse.Triggers>
-                                <EventTrigger RoutedEvent="Loaded">
-                                    <BeginStoryboard>
-                                        <Storyboard RepeatBehavior="Forever">
-                                            <DoubleAnimation Storyboard.TargetName="SpinnerRotation"
-                                                           Storyboard.TargetProperty="Angle"
-                                                           From="0"
-                                                           To="360"
-                                                           Duration="0:0:1.2"
-                                                           RepeatBehavior="Forever" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </EventTrigger>
-                            </Ellipse.Triggers>
                         </Ellipse>
                     </Grid>
                 </Viewbox>

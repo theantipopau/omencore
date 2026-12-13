@@ -1,4 +1,6 @@
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Animation;
 
 namespace OmenCore.Controls
 {
@@ -8,9 +10,21 @@ namespace OmenCore.Controls
     /// </summary>
     public partial class LoadingOverlay : UserControl
     {
+        private readonly Storyboard _spinner;
+
         public LoadingOverlay()
         {
             InitializeComponent();
+            _spinner = (Storyboard)Resources["SpinnerStoryboard"];
+            OverlayRoot.IsVisibleChanged += OnOverlayVisibilityChanged;
+        }
+
+        private void OnOverlayVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (OverlayRoot.IsVisible)
+                _spinner.Begin(this, isControllable: true);
+            else
+                _spinner.Stop(this);
         }
     }
 }
