@@ -21,6 +21,12 @@ namespace OmenCore.Hardware
         bool SetFanLevel(byte fan1, byte fan2);
         bool SetFanMode(HpWmiBios.FanMode mode);
 
+        /// <summary>
+        /// Firmware Max flag readback (WMI 0x26). Null when the board does not answer.
+        /// Default null keeps existing test doubles source-compatible; HpWmiBios implements it.
+        /// </summary>
+        bool? GetFanMax() => null;
+
         double? GetTemperature();
         double? GetGpuTemperature();
         void ExtendFanCountdown();

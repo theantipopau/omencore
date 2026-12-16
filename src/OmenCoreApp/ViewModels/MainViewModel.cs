@@ -389,6 +389,7 @@ namespace OmenCore.ViewModels
                 if (_general == null)
                 {
                     _general = new GeneralViewModel(_fanService, _performanceModeService, _configService, _logging, _systemInfoService);
+                    _general.AutoHandoffFailed += (title, message) => _notificationService.ShowError(title, message);
                     // Keep FanControl lazy; wire it only if something else already loaded it.
                     _general.SetFanControlViewModel(_fanControl);
                     // Keep SystemControl lazy; wire it only if something else already loaded it.
@@ -1280,6 +1281,19 @@ namespace OmenCore.ViewModels
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        // Fan behavior follow-ups: messages are English in this branch; the localization
+        // change replaces them with the shipped string catalog entries.
+        private const string FanModeTitle = "Fan Mode";
+        private const string FanHandoffFailedMessage = "The requested fan mode was not confirmed by the firmware. The previous fan mode was kept; check the fan log or try again.";
+        private const string FanHandoffUnconfirmedEventFormat = "⚠️ Fans still at maximum after switching to {0}";
+        private const string FanHandoffUnconfirmedMessageFormat = "The fans are still running at maximum after the switch to {0}, although the system is not hot. The switch was sent once more. If they stay loud, switch the fan mode again, or check whether another tool (for example OMEN Gaming Hub) is controlling the fans.";
+
+        /// <summary>Raised with the fan mode that is actually active, so tray surfaces can correct an optimistic highlight.</summary>
+        public event Action<string>? FanModeApplied;
+
+        /// <summary>Raised with the performance mode that is actually active, so tray surfaces can correct an optimistic highlight.</summary>
+        public event Action<string>? PerformanceModeApplied;
+
         /// <param name="systemRestoreService">
         /// Optional DI-injected instance (see App.xaml.cs ConfigureServices). Falls back to a
         /// manually-constructed instance when omitted so every existing parameterless
@@ -1636,6 +1650,7 @@ namespace OmenCore.ViewModels
             
             // Subscribe to service events for UI synchronization (e.g., power automation changes)
             _fanService!.PresetApplied += OnFanPresetApplied;
+            _fanService.FanHandoffUnconfirmed += OnFanHandoffUnconfirmed;
             _performanceModeService!.ModeApplied += OnPerformanceModeApplied;
 
             // Per-mode memory (5.0.0, WP-43): a mode now owns the fan, GPU boost, refresh-rate,
@@ -1932,7 +1947,18 @@ namespace OmenCore.ViewModels
                 {
                     if (!startupFanRestoreEnabled)
                     {
-                        _logging.Warn("Startup fan restore is disabled - skipping automatic fan preset reapply");
+                        // A firmware Max latch survives a crash/force-kill/upgrade even though
+                        // this process never set it. Leaving it would pin the fans at maximum
+                        // until the user happens to switch a fan mode; hand it back here.
+                        if (_wmiBios?.GetFanMax() == true)
+                        {
+                            _logging.Warn("Startup: firmware Max latch is still set from a previous session; handing fans back to BIOS auto");
+                            _fanService.RestoreAutoControl();
+                        }
+                        else
+                        {
+                            _logging.Warn("Startup fan restore is disabled - skipping automatic fan preset reapply");
+                        }
                     }
                     else
                     {
@@ -1953,10 +1979,11 @@ namespace OmenCore.ViewModels
                             var confirmedMode = ResolveConfirmedFanModeLabel(savedFanPreset);
                             _logging.Info($"✓ Fan preset restore {(applied ? "applied" : "failed")}: requested={savedFanPreset}, confirmed={confirmedMode} ({preset.Curve?.Count ?? 0} curve points)");
                             
-                            // Sync UI with restored preset
+                            // Sync UI with restored preset. A restore the service did not confirm
+                            // selects the mode the hardware still has, not the one that was asked for.
                             InvokeOnUi(() =>
                             {
-                                FanControl?.SelectPresetByNameNoApply(savedFanPreset);
+                                FanControl?.SelectPresetByNameNoApply(applied ? savedFanPreset : confirmedMode);
                                 CurrentFanMode = confirmedMode;
                                 if (_dashboard != null) _dashboard.CurrentFanMode = confirmedMode;
                                 _general?.SyncRuntimeState(CurrentPerformanceMode, confirmedMode);
@@ -1978,7 +2005,7 @@ namespace OmenCore.ViewModels
                             // Sync UI with restored preset
                             InvokeOnUi(() =>
                             {
-                                FanControl?.SelectPresetByNameNoApply(savedFanPreset);
+                                FanControl?.SelectPresetByNameNoApply(applied ? savedFanPreset : confirmedMode);
                                 CurrentFanMode = confirmedMode;
                                 if (_dashboard != null) _dashboard.CurrentFanMode = confirmedMode;
                                 _general?.SyncRuntimeState(CurrentPerformanceMode, confirmedMode);
@@ -2178,8 +2205,16 @@ namespace OmenCore.ViewModels
                 var preset = ResolveGameProfileFanPreset(profile.FanPresetName);
                 if (preset != null)
                 {
-                    await Task.Run(() => _fanService.ApplyPreset(preset));
-                    _logging.Info($"Applied game-profile fan preset: {preset.Name}");
+                    var fanApplied = await Task.Run(() => _fanService.ApplyPreset(preset));
+                    if (fanApplied)
+                    {
+                        _logging.Info($"Applied game-profile fan preset: {preset.Name}");
+                    }
+                    else
+                    {
+                        // Logged as applied until now whatever the service returned.
+                        _logging.Warn($"Game-profile fan preset '{preset.Name}' was not confirmed; the fans stay on '{_fanService.GetCurrentFanMode() ?? CurrentFanMode}'");
+                    }
                 }
                 else
                 {
@@ -2537,7 +2572,15 @@ namespace OmenCore.ViewModels
         {
             _systemOptimizationService.RestoreDefaults();
             _keyboardLightingService.RestoreDefaults();
-            _fanService.ApplyPreset(FanPresets.First());
+            var defaultFanPreset = FanPresets.First();
+            if (_fanService.ApplyPreset(defaultFanPreset))
+            {
+                _logging.Info($"Restored default fan preset: {defaultFanPreset.Name}");
+            }
+            else
+            {
+                _logging.Warn($"Default fan preset '{defaultFanPreset.Name}' was not confirmed; the fans stay on '{_fanService.GetCurrentFanMode() ?? CurrentFanMode}'");
+            }
             GamingModeActive = false;
             PushEvent("Defaults restored");
         }
@@ -3296,7 +3339,8 @@ namespace OmenCore.ViewModels
                                     warningMessage = $"Could not apply {failedModeName}. On Victus models, share Diagnostics output in guide format so backend mapping can be verified.";
                                 }
 
-                                _notificationService.ShowWarning("Fan Mode", warningMessage);
+                                _notificationService.ShowWarning(FanModeTitle, warningMessage);
+                                FanModeApplied?.Invoke(_fanService.GetCurrentFanMode() ?? CurrentFanMode);
                             });
                         }
                         return;
@@ -3319,17 +3363,59 @@ namespace OmenCore.ViewModels
                             CurrentFanMode = confirmedModeName;
                             PushEvent($"🌀 Fan mode: {confirmedModeName}");
                             _notificationService.ShowFanModeChanged(confirmedModeName, "Quick Access");
+                            FanModeApplied?.Invoke(confirmedModeName);
                         });
                     }
                 }
                 else
                 {
+                    // The Curve button has no saved preset to resolve. Apply the curve that is
+                    // currently in the editor instead of failing with "preset not found".
+                    var curveApplied = false;
+                    if (FanModeNameResolver.IsCustomAlias(mode) &&
+                        _fanControl is { FanCurvesAvailable: true } curveControl &&
+                        curveControl.CustomFanCurve.Count >= 2)
+                    {
+                        // The apply touches UI-bound state and may show a validation dialog, so it
+                        // has to run on the UI thread; await the inner task.
+                        if (dispatcher != null)
+                        {
+                            var curveTask = await dispatcher.InvokeAsync(() => curveControl.ApplyWorkingCurveAsync());
+                            curveApplied = await curveTask;
+                        }
+                        else
+                        {
+                            curveApplied = await curveControl.ApplyWorkingCurveAsync();
+                        }
+                    }
+
+                    if (curveApplied)
+                    {
+                        if (dispatcher != null)
+                        {
+                            await dispatcher.InvokeAsync(() =>
+                            {
+                                CurrentFanMode = "Custom";
+                                PushEvent("🌀 Fan mode: Curve");
+                                _notificationService.ShowFanModeChanged("Custom", "Quick Access");
+                                FanModeApplied?.Invoke("Custom");
+                            });
+                        }
+                        return;
+                    }
+
                     if (dispatcher != null)
                     {
                         await dispatcher.InvokeAsync(() =>
                         {
+                            var actualMode = _fanService.GetCurrentFanMode() ?? CurrentFanMode;
                             PushEvent($"⚠ Fan mode request ignored: preset not found for {mode}");
-                            _notificationService.ShowWarning("Fan Mode", $"Could not resolve preset for {mode}.");
+                            _notificationService.ShowWarning(
+                                FanModeTitle,
+                                FanModeNameResolver.IsCustomAlias(mode)
+                                    ? "The quick panel's Curve button needs a usable custom curve. Edit and apply a curve in Fan Control first."
+                                    : $"Could not resolve preset for {mode}.");
+                            FanModeApplied?.Invoke(actualMode);
                         });
                     }
                 }
@@ -3496,6 +3582,7 @@ namespace OmenCore.ViewModels
                         CurrentPerformanceMode = confirmedMode;
                         General?.SyncRuntimeState(confirmedMode, CurrentFanMode);
                         PushEvent($"⚡ Performance: {confirmedMode}");
+                        PerformanceModeApplied?.Invoke(confirmedMode);
                     });
                 }
             });
@@ -3512,15 +3599,18 @@ namespace OmenCore.ViewModels
                 var dispatcher = Application.Current?.Dispatcher;
                 string performanceMode;
                 string fanMode;
+                // The fan half of the profile can be refused (Max latch that did not clear).
+                // Its result used to be dropped here, and the profile was announced as applied.
+                var fanApplied = false;
 
                 string? gpuBoostLevel = null;
                 switch (profile.ToLowerInvariant())
                 {
                     case "performance":
-                        await Task.Run(() =>
+                        fanApplied = await Task.Run(() =>
                         {
                             _performanceModeService.SetPerformanceMode("Performance");
-                            _fanService.ApplyPreset(CreatePerformanceQuickProfileFanPreset(), immediate: true);
+                            return _fanService.ApplyPreset(CreatePerformanceQuickProfileFanPreset(), immediate: true);
                         });
                         performanceMode = "Performance";
                         fanMode = "Performance";
@@ -3529,10 +3619,10 @@ namespace OmenCore.ViewModels
                         break;
 
                     case "balanced":
-                        await Task.Run(() =>
+                        fanApplied = await Task.Run(() =>
                         {
                             _performanceModeService.SetPerformanceMode("Balanced");
-                            _fanService.ApplyAutoMode();
+                            return _fanService.ApplyAutoMode();
                         });
                         performanceMode = "Balanced";
                         fanMode = "Auto";
@@ -3541,14 +3631,16 @@ namespace OmenCore.ViewModels
                         break;
 
                     case "quiet":
-                        await Task.Run(() =>
+                        fanApplied = await Task.Run(() =>
                         {
                             _performanceModeService.SetPerformanceMode("Quiet");
-                            _fanService.ApplyQuietMode();
+                            return _fanService.ApplyQuietMode();
                         });
                         performanceMode = "Quiet";
                         fanMode = "Quiet";
                         gpuBoostLevel = "Minimum";
+                        // Armed whatever the fan half did: if the fans did not follow, the
+                        // monitor is what brings them to maximum when it gets hot.
                         ArmQuietSafetyMonitor();
                         break;
 
@@ -3581,6 +3673,8 @@ namespace OmenCore.ViewModels
 
                         CurrentPerformanceMode = confirmedPerformanceMode;
                         CurrentFanMode = confirmedFanMode;
+                        PerformanceModeApplied?.Invoke(confirmedPerformanceMode);
+                        FanModeApplied?.Invoke(confirmedFanMode);
                         General?.SetSystemControlViewModel(_systemControl);
                         General?.SyncRuntimeState(confirmedPerformanceMode, confirmedFanMode);
                         // Persist both sides of this combined quick profile (GitHub #145 and its
@@ -3590,6 +3684,14 @@ namespace OmenCore.ViewModels
                         // Sync GPU Power Boost level on UI thread (setter calls OnPropertyChanged)
                         if (gpuBoostLevel != null && _systemControl?.GpuPowerBoostAvailable == true)
                             _systemControl.GpuPowerBoostLevel = gpuBoostLevel;
+                        if (!fanApplied)
+                        {
+                            // The fan mode shown is the one the hardware still has (the service kept
+                            // it); do not announce the profile as if the fans had followed.
+                            _logging.Warn($"Quick profile '{profile}': the fan mode was not confirmed; the fans stay on '{confirmedFanMode}'");
+                            _notificationService.ShowError(FanModeTitle, FanHandoffFailedMessage);
+                            return;
+                        }
                         ShowHotkeyOsd("Profile", profile, "Tray");
                         PushEvent($"🎮 Profile: {profile} (fan: {confirmedFanMode})");
                     });
@@ -3761,13 +3863,21 @@ namespace OmenCore.ViewModels
                     // runs on a background Task, so reading _fanService.GetCurrentFanMode()
                     // immediately after it returned a stale mode - the OSD showed the mode the
                     // fans were leaving, one hotkey press behind the one actually requested.
-                    var confirmedFanMode = await FanControl.ApplyFanModeAsync(targetMode)
+                    var appliedName = await FanControl.ApplyFanModeAsync(targetMode);
+                    var confirmedFanMode = appliedName
                         ?? _fanService.GetCurrentFanMode()
                         ?? _fanService.ActivePresetName
                         ?? nextMode;
 
                     CurrentFanMode = confirmedFanMode;
                     General?.SyncRuntimeState(CurrentPerformanceMode, confirmedFanMode);
+
+                    if (appliedName == null && !_fanService.IsDiagnosticModeActive)
+                    {
+                        // The service kept the mode the hardware still has; the OSD below shows
+                        // that one. Say why it is not the mode that was asked for.
+                        _notificationService.ShowError(FanModeTitle, FanHandoffFailedMessage);
+                    }
 
                     // Show what actually got applied, not only what we requested.
                     ShowHotkeyOsd("Fan Mode", confirmedFanMode, "Ctrl+Shift+F");
@@ -3782,7 +3892,7 @@ namespace OmenCore.ViewModels
 
         private void OnHotkeyToggleMaxFan(object? sender, EventArgs e)
         {
-            _hotkeyCoordinator.EnqueueUiAction("ToggleMaxFan", () =>
+            _hotkeyCoordinator.EnqueueUiAction("ToggleMaxFan", async () =>
             {
                 try
                 {
@@ -3803,9 +3913,11 @@ namespace OmenCore.ViewModels
                         return;
                     }
 
-                    _fanService.ApplyMaxCooling();
+                    if (!await TryApplyMaxFromShortcutAsync("Ctrl+Shift+M", "Maximum Cooling"))
+                    {
+                        return;
+                    }
                     FanControl?.SelectPresetByNameNoApplyAndSave("Max");
-                    ShowHotkeyOsd("Fan Mode", "Maximum Cooling", "Ctrl+Shift+M");
                     PushEvent("🌀 Fan: Maximum Cooling (hotkey)");
                 }
                 catch (Exception ex)
@@ -3813,6 +3925,31 @@ namespace OmenCore.ViewModels
                     _logging.Warn($"Hotkey max fan toggle failed: {ex.Message}");
                 }
             });
+        }
+
+        /// <summary>
+        /// Max for the hotkey and the OMEN key. Max is only selected and announced when the
+        /// service confirms it: the controller's Max path reports a write that was not accepted
+        /// as "not applied" and keeps the previous mode, and that result used to be ignored here.
+        /// The apply runs off the UI thread: ApplyMaxCooling waits for the fan readback (seconds
+        /// on a slew-limited board) and both callers run on the dispatcher. Awaited, so the mode
+        /// is read after the write it requested (GitHub #199), and the continuation is back on
+        /// the dispatcher for the state, OSD and notification updates.
+        /// </summary>
+        private async Task<bool> TryApplyMaxFromShortcutAsync(string source, string osdValue)
+        {
+            await Task.Run(() => _fanService.ApplyMaxCooling());
+            var confirmedFanMode = _fanService.GetCurrentFanMode() ?? CurrentFanMode;
+            CurrentFanMode = confirmedFanMode;
+            if (!string.Equals(confirmedFanMode, "Max", StringComparison.OrdinalIgnoreCase))
+            {
+                _logging.Warn($"Max fan mode was not confirmed from {source}; the fans stay on '{confirmedFanMode}'");
+                _notificationService.ShowError(FanModeTitle, FanHandoffFailedMessage);
+                return false;
+            }
+
+            ShowHotkeyOsd(FanModeTitle, osdValue, source);
+            return true;
         }
 
         private void OnHotkeyTogglePerformanceMode(object? sender, EventArgs e)
@@ -3844,11 +3981,17 @@ namespace OmenCore.ViewModels
 
         private void OnHotkeyToggleBoostMode(object? sender, EventArgs e)
         {
-            _hotkeyCoordinator.EnqueueUiAction("ToggleBoostMode", () =>
+            _hotkeyCoordinator.EnqueueUiAction("ToggleBoostMode", async () =>
             {
                 try
                 {
-                    FanControl?.ApplyFanMode("Performance");
+                    // Awaited like OnHotkeyToggleFanMode, and the preset is announced only once
+                    // it was applied: this was fire-and-forget, so the OSD said "Performance"
+                    // even when the service had kept the previous fan mode.
+                    if (!await ApplyHotkeyFanPresetAsync("Performance"))
+                    {
+                        return;
+                    }
                     _performanceModeService.SetPerformanceMode("Performance");
                     ShowHotkeyOsd("Boost", "Performance", "Ctrl+Shift+B");
                     PushEvent("🔥 Boost mode activated (hotkey)");
@@ -3862,11 +4005,14 @@ namespace OmenCore.ViewModels
 
         private void OnHotkeyToggleQuietMode(object? sender, EventArgs e)
         {
-            _hotkeyCoordinator.EnqueueUiAction("ToggleQuietMode", () =>
+            _hotkeyCoordinator.EnqueueUiAction("ToggleQuietMode", async () =>
             {
                 try
                 {
-                    FanControl?.ApplyFanMode("Quiet");
+                    if (!await ApplyHotkeyFanPresetAsync("Quiet"))
+                    {
+                        return;
+                    }
                     _performanceModeService.SetPerformanceMode("Quiet");
                     ShowHotkeyOsd("Quiet Mode", "Quiet", "Ctrl+Shift+Q");
                     PushEvent("🤫 Quiet mode activated (hotkey)");
@@ -3876,6 +4022,28 @@ namespace OmenCore.ViewModels
                     _logging.Warn($"Hotkey quiet mode failed: {ex.Message}");
                 }
             });
+        }
+
+        /// <summary>
+        /// Applies a built-in fan preset for a hotkey and reports whether the service confirmed
+        /// it. Nothing is announced when it did not: the fan page already shows the failure and
+        /// the card of the mode the hardware still has.
+        /// </summary>
+        private async Task<bool> ApplyHotkeyFanPresetAsync(string modeName)
+        {
+            var fanControl = FanControl;
+            var appliedName = fanControl == null ? null : await fanControl.ApplyFanModeAsync(modeName);
+            if (appliedName != null)
+            {
+                return true;
+            }
+
+            if (!_fanService.IsDiagnosticModeActive)
+            {
+                _logging.Warn($"Hotkey: fan preset '{modeName}' was not confirmed; the fans stay on '{_fanService.GetCurrentFanMode() ?? CurrentFanMode}'");
+                _notificationService.ShowError(FanModeTitle, FanHandoffFailedMessage);
+            }
+            return false;
         }
 
         private void OnHotkeyToggleWindow(object? sender, EventArgs e)
@@ -4062,7 +4230,10 @@ namespace OmenCore.ViewModels
             _logging.Info("[QuietSafety] Temperature critical — switching to Max cooling (Quiet power mode retained)");
             var dispatcher = Application.Current?.Dispatcher;
             if (dispatcher == null) return;
-            dispatcher.InvokeAsync(() =>
+            // ApplyMaxCooling verifies Max against the fan readback now (seconds on a
+            // slew-limited board), so it runs off the UI thread. The state updates stay on
+            // the dispatcher.
+            _ = Task.Run(() =>
             {
                 try
                 {
@@ -4072,24 +4243,35 @@ namespace OmenCore.ViewModels
                     // into a linked performance-mode switch the way a user-initiated Max Fan
                     // click legitimately should.
                     _fanService.ApplyMaxCooling(suppressLinkedProfileSync: true);
-                    var confirmedFanMode = _fanService.GetCurrentFanMode() ?? "Max";
-                    CurrentFanMode = confirmedFanMode;
-                    General?.SetQuietSafetyOverride(true);
-                    General?.SyncRuntimeState(CurrentPerformanceMode, confirmedFanMode);
-                    if (string.Equals(confirmedFanMode, "Max", StringComparison.OrdinalIgnoreCase))
-                    {
-                        PushEvent("🌡️ Quiet safety: fans → Max (temp critical)");
-                    }
-                    else
-                    {
-                        _logging.Warn($"[QuietSafety] Max cooling did not confirm (mode is '{confirmedFanMode}') — temp is critical and fans may not have responded");
-                        PushEvent("⚠️ Quiet safety: temp critical, but Max cooling failed to apply — check fan control");
-                    }
                 }
                 catch (Exception ex)
                 {
                     _logging.Warn($"[QuietSafety] Failed to apply Max cooling: {ex.Message}");
                 }
+
+                dispatcher.InvokeAsync(() =>
+                {
+                    try
+                    {
+                        var confirmedFanMode = _fanService.GetCurrentFanMode() ?? "Max";
+                        CurrentFanMode = confirmedFanMode;
+                        General?.SetQuietSafetyOverride(true);
+                        General?.SyncRuntimeState(CurrentPerformanceMode, confirmedFanMode);
+                        if (string.Equals(confirmedFanMode, "Max", StringComparison.OrdinalIgnoreCase))
+                        {
+                            PushEvent("🌡️ Quiet safety: fans → Max (temp critical)");
+                        }
+                        else
+                        {
+                            _logging.Warn($"[QuietSafety] Max cooling did not confirm (mode is '{confirmedFanMode}') — temp is critical and fans may not have responded");
+                            PushEvent("⚠️ Quiet safety: temp critical, but Max cooling failed to apply — check fan control");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logging.Warn($"[QuietSafety] Failed to apply Max cooling: {ex.Message}");
+                    }
+                });
             });
         }
 
@@ -4102,12 +4284,24 @@ namespace OmenCore.ViewModels
             {
                 try
                 {
-                    _fanService.ApplyQuietMode();
+                    // The result used to be dropped: "fans → Quiet" was reported, and the override
+                    // indicator cleared, while the service had kept Max because the firmware did
+                    // not confirm the switch.
+                    var quietApplied = _fanService.ApplyQuietMode();
                     var confirmedFanMode = _fanService.GetCurrentFanMode() ?? "Quiet";
                     CurrentFanMode = confirmedFanMode;
                     General?.SetQuietSafetyOverride(false);
                     General?.SyncRuntimeState(CurrentPerformanceMode, confirmedFanMode);
-                    PushEvent("✅ Quiet safety: fans → Quiet (temp recovered)");
+                    if (quietApplied)
+                    {
+                        PushEvent("✅ Quiet safety: fans → Quiet (temp recovered)");
+                    }
+                    else
+                    {
+                        _logging.Warn($"[QuietSafety] Quiet fan mode was not confirmed; the fans stay on '{confirmedFanMode}'");
+                        PushEvent("⚠️ Quiet safety: temp recovered, but the fans did not switch back to Quiet — check fan control");
+                        _notificationService.ShowError(FanModeTitle, FanHandoffFailedMessage);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -4194,7 +4388,7 @@ namespace OmenCore.ViewModels
         
         private void OnOmenKeyToggleMaxCooling(object? sender, EventArgs e)
         {
-            Application.Current?.Dispatcher?.BeginInvoke(() =>
+            Application.Current?.Dispatcher?.BeginInvoke(async () =>
             {
                 try
                 {
@@ -4202,15 +4396,22 @@ namespace OmenCore.ViewModels
                     var currentPreset = FanControl?.SelectedPreset;
                     if (currentPreset?.Name == "Max")
                     {
-                        _fanService.ApplyAutoMode();
-                        FanControl?.SelectPresetByNameNoApplyAndSave("Auto");
-                        ShowHotkeyOsd("Fan Mode", "Auto (BIOS Control)", "OMEN Key");
+                        if (_fanService.ApplyAutoMode())
+                        {
+                            FanControl?.SelectPresetByNameNoApplyAndSave("Auto");
+                            ShowHotkeyOsd("Fan Mode", "Auto (BIOS Control)", "OMEN Key");
+                        }
+                        else
+                        {
+                            _notificationService.ShowError(FanModeTitle, FanHandoffFailedMessage);
+                        }
                     }
                     else
                     {
-                        _fanService.ApplyMaxCooling();
-                        FanControl?.SelectPresetByNameNoApplyAndSave("Max");
-                        ShowHotkeyOsd("Fan Mode", "Maximum Cooling", "OMEN Key");
+                        if (await TryApplyMaxFromShortcutAsync("OMEN Key", "Maximum Cooling"))
+                        {
+                            FanControl?.SelectPresetByNameNoApplyAndSave("Max");
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -4291,6 +4492,23 @@ namespace OmenCore.ViewModels
                 {
                     _logging.Warn($"Conflict detection failed: {ex.Message}");
                 }
+            });
+        }
+
+        /// <summary>
+        /// Raised by FanService from a thread-pool thread some time after a Max → Auto/Quiet
+        /// switch, on boards whose level readback is watched: the fans were still at the maximum
+        /// level on a cool machine, also after the controller re-asserted the release. The mode
+        /// shown is what was requested, so say so.
+        /// </summary>
+        private void OnFanHandoffUnconfirmed(object? sender, string requestedMode)
+        {
+            _logging.Warn($"Fans still at the maximum level after the hand-off to '{requestedMode}'");
+            Application.Current?.Dispatcher?.BeginInvoke(() =>
+            {
+                PushEvent(string.Format(FanHandoffUnconfirmedEventFormat, requestedMode));
+                _notificationService.ShowError(FanModeTitle,
+                    string.Format(FanHandoffUnconfirmedMessageFormat, requestedMode));
             });
         }
 
@@ -4644,6 +4862,7 @@ namespace OmenCore.ViewModels
             
             // Unsubscribe fan/performance service events before disposing
             _fanService.PresetApplied -= OnFanPresetApplied;
+            _fanService.FanHandoffUnconfirmed -= OnFanHandoffUnconfirmed;
             _performanceModeService.ModeApplied -= OnPerformanceModeApplied;
             _fanService.Dispose();
 

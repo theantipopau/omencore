@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using FluentAssertions;
 using OmenCore.Models;
 using OmenCore.Services;
@@ -54,12 +55,19 @@ namespace OmenCoreApp.Tests.Services
             public List<string> RestoreAutoControlCalls { get; } = new();
             public int SetFanSpeedCallCount => SetFanSpeedCalls.Count;
 
-            public bool ApplyPreset(FanPreset preset) => true;
+            public bool ApplyPreset(FanPreset preset)
+            {
+                ApplyPresetCalls.Add(preset.Name);
+                return ApplyPresetResult?.Invoke(preset) ?? true;
+            }
+            public List<string> ApplyPresetCalls { get; } = new();
+            public Func<FanPreset, bool>? ApplyPresetResult { get; set; }
+            public bool RejectFanSpeedWrites { get; set; }
             public bool ApplyCustomCurve(IEnumerable<FanCurvePoint> curve) => true;
             public bool SetFanSpeed(int percent)
             {
                 SetFanSpeedCalls.Add(percent);
-                return true;
+                return !RejectFanSpeedWrites;
             }
             public bool SetFanSpeeds(int cpuPercent, int gpuPercent) => true;
             public bool SetMaxFanSpeed(bool enabled) => true;
@@ -72,8 +80,8 @@ namespace OmenCoreApp.Tests.Services
             public IEnumerable<FanTelemetry> ReadFanSpeeds() => new[] { new FanTelemetry { Name = "CPU Fan", SpeedRpm = 1000, DutyCyclePercent = 40 } };
             public bool ApplyMaxCoolingShouldFail { get; set; }
             public bool ApplyMaxCooling() { ApplyMaxCoolingCalls.Add("ApplyMaxCooling"); return !ApplyMaxCoolingShouldFail; }
-            public void ApplyAutoMode() { }
-            public void ApplyQuietMode() { }
+            public bool ApplyAutoMode() => true;
+            public bool ApplyQuietMode() => true;
             public bool ResetEcToDefaults() => true;
             public bool ApplyThrottlingMitigation() => true;
             public void Dispose() { }
@@ -371,6 +379,243 @@ namespace OmenCoreApp.Tests.Services
             entry.Should().NotBeNull("emergency activation should be queryable in diagnostics, not just the app log");
             entry!.Details.Should().Contain("cpu=96").And.Contain("gpu=42",
                 "both individual readings must be recorded, not just the combined maxTemp");
+        }
+
+        // ───────────────── what the thermal release restores ─────────────────
+
+        private static (FanService fanService, TrackingFanController controller, MethodInfo check) CreateReleaseHarness(
+            TrackingFanController? controllerOverride = null)
+        {
+            var logging = new LoggingService();
+            logging.Initialize();
+            var controller = controllerOverride ?? new TrackingFanController();
+            var fanService = new FanService(controller, new MockThermalProvider(), logging, new NotificationService(logging), 1000, new ResumeRecoveryDiagnosticsService());
+            fanService.ThermalProtectionEnabled = true;
+            var check = typeof(FanService).GetMethod("CheckThermalProtection",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            return (fanService, controller, check);
+        }
+
+        /// <summary>Simulates that a debounce/floor timer started the given number of seconds ago.</summary>
+        private static void Backdate(FanService fanService, string field, double seconds)
+        {
+            var member = typeof(FanService).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            member.Should().NotBeNull($"{field} is the timer this test moves");
+            member!.SetValue(fanService, DateTime.UtcNow.AddSeconds(-seconds));
+        }
+
+        private static void Emergency(FanService fanService, MethodInfo check)
+        {
+            check.Invoke(fanService, new object[] { 95.0, 50.0 });
+            check.Invoke(fanService, new object[] { 95.0, 50.0 });
+            fanService.IsThermalProtectionActive.Should().BeTrue("two consecutive samples at 95 °C are an emergency");
+        }
+
+        private static void ReleaseAt(FanService fanService, MethodInfo check, double maxTemp)
+        {
+            Backdate(fanService, "_thermalBelowReleaseSince", 16);
+            check.Invoke(fanService, new object[] { maxTemp, 50.0 });
+            fanService.IsThermalProtectionActive.Should().BeFalse("16 s below the release threshold ends the event");
+        }
+
+        [Fact]
+        public void ThermalRelease_WithAutoSelectedDuringTheEvent_ReturnsToAuto_AndDoesNotBringMaxBack()
+        {
+            // The release used to restore a snapshot of the selection taken when the event began.
+            // With Max selected before and Auto selected during the event that forced the fans
+            // back to maximum - with no notification, so the mode shown stayed Auto.
+            var (fanService, controller, check) = CreateReleaseHarness();
+            fanService.ApplyMaxCooling();
+            fanService.GetCurrentFanMode().Should().Be("Max");
+            controller.ApplyMaxCoolingCalls.Clear();
+            controller.SetFanSpeedCalls.Clear();
+            controller.RestoreAutoControlCalls.Clear();
+
+            Emergency(fanService, check);
+
+            // The user switches to Auto while the event is still on.
+            fanService.ApplyAutoMode().Should().BeTrue();
+            controller.RestoreAutoControlCalls.Clear();
+            controller.SetFanSpeedCalls.Clear();
+            controller.ApplyMaxCoolingCalls.Clear();
+            controller.ApplyPresetCalls.Clear();
+
+            ReleaseAt(fanService, check, 60.0);
+
+            controller.ApplyMaxCoolingCalls.Should().BeEmpty("Max was left during the event; the release must not bring it back");
+            controller.SetFanSpeedCalls.Should().BeEmpty("60 °C is below the release-floor temperature, so no floor is written");
+            controller.ApplyPresetCalls.Should().Equal(new[] { "Auto" }, "Auto is what is selected now: its preset is re-applied, which hands the fans to the BIOS");
+            controller.RestoreAutoControlCalls.Should().BeEmpty("one hand-off per release: a second one would only repeat the firmware writes");
+            fanService.GetCurrentFanMode().Should().Be("Auto");
+        }
+
+        [Fact]
+        public void ThermalRelease_WhenTheAutoPresetIsRefused_HandsTheFansToTheBiosDirectly()
+        {
+            var (fanService, controller, check) = CreateReleaseHarness(new TrackingFanController { ApplyPresetResult = _ => false });
+            fanService.ApplyAutoMode().Should().BeTrue();
+
+            Emergency(fanService, check);
+            controller.RestoreAutoControlCalls.Clear();
+            controller.ApplyPresetCalls.Clear();
+
+            ReleaseAt(fanService, check, 60.0);
+
+            controller.ApplyPresetCalls.Should().Equal(new[] { "Auto" }, "the Auto preset is tried first");
+            controller.RestoreAutoControlCalls.Should().ContainSingle("a refused preset must not leave the thermal level in place unowned");
+        }
+
+        [Fact]
+        public void ThermalRelease_WithTheAutoPresetSelected_AndStillWarm_WritesTheFloorAfterTheHandOff()
+        {
+            // v2.3.1 is kept as it was: the Auto preset is re-applied, then the manual floor.
+            var (fanService, controller, check) = CreateReleaseHarness();
+            fanService.ApplyAutoMode().Should().BeTrue();
+
+            Emergency(fanService, check);
+            controller.SetFanSpeedCalls.Clear();
+            controller.RestoreAutoControlCalls.Clear();
+            controller.ApplyPresetCalls.Clear();
+
+            ReleaseAt(fanService, check, 78.0);
+
+            controller.ApplyPresetCalls.Should().Equal(new[] { "Auto" });
+            controller.RestoreAutoControlCalls.Should().BeEmpty();
+            controller.SetFanSpeedCalls.Should().Equal(new[] { 40 }, "78 °C is warm: the 40 % floor goes on top of the hand-off");
+        }
+
+        [Fact]
+        public void ThermalRelease_MaxStillSelected_ReappliesMax()
+        {
+            // The protection itself is untouched: Max selected before and after the event comes back.
+            var (fanService, controller, check) = CreateReleaseHarness();
+            fanService.ApplyMaxCooling();
+            controller.ApplyMaxCoolingCalls.Clear();
+            controller.SetFanSpeedCalls.Clear();
+
+            Emergency(fanService, check);
+            controller.SetFanSpeedCalls.Clear();
+            controller.ApplyMaxCoolingCalls.Clear();
+
+            ReleaseAt(fanService, check, 60.0);
+
+            controller.ApplyMaxCoolingCalls.Should().ContainSingle("Max is still what is selected");
+            controller.SetFanSpeedCalls.Should().ContainSingle().Which.Should().Be(100);
+            fanService.GetCurrentFanMode().Should().Be("Max");
+        }
+
+        [Fact]
+        public void ThermalRelease_AfterAnEarlierReleaseFloor_DoesNotRestoreThatFloorByHand()
+        {
+            // 8F1C field log 2026-11-27: a 40 % release floor was handed back to the BIOS at
+            // 20:55:09. The next emergency began at 20:56:19 and its release, sixteen seconds
+            // later, logged "Restoring fan speed 40% after thermal protection" - a level written
+            // by hand and then rewritten by the keepalive every 20 s, with the mode reading Auto.
+            var (fanService, controller, check) = CreateReleaseHarness();
+
+            // First event, released while warm: the floor.
+            Emergency(fanService, check);
+            ReleaseAt(fanService, check, 78.0);
+            controller.SetFanSpeedCalls.Should().Contain(40, "78 °C is warm: the fans get the 40 % floor first");
+
+            // The floor runs out: the BIOS gets the fans back.
+            controller.RestoreAutoControlCalls.Clear();
+            Backdate(fanService, "_thermalReleaseFloorSince", 61);
+            check.Invoke(fanService, new object[] { 70.0, 50.0 });
+            controller.RestoreAutoControlCalls.Should().ContainSingle("an expired floor is handed back to the BIOS");
+
+            // Second event, released cool, still in Auto with no preset.
+            Emergency(fanService, check);
+            controller.SetFanSpeedCalls.Clear();
+            controller.RestoreAutoControlCalls.Clear();
+            ReleaseAt(fanService, check, 60.0);
+
+            controller.SetFanSpeedCalls.Should().BeEmpty("the 40 % of the earlier floor is not a state to restore; nothing manual is applied in Auto");
+            controller.RestoreAutoControlCalls.Should().ContainSingle("the BIOS gets the fans back");
+            fanService.GetCurrentFanMode().Should().Be("Auto");
+        }
+
+        [Fact]
+        public void ThermalRelease_FloorWriteRefused_KeepsTheThermalLevel_AndDoesNotHandWarmFansToTheBios()
+        {
+            // The floor exists because BIOS auto drops to 0 RPM on some models in the warm
+            // band. When the floor write is refused the fans keep the thermal level instead:
+            // handing them to the BIOS while still warm is the one thing not to do.
+            var (fanService, controller, check) = CreateReleaseHarness(new TrackingFanController { RejectFanSpeedWrites = true });
+
+            Emergency(fanService, check);
+            ReleaseAt(fanService, check, 78.0);
+
+            controller.SetFanSpeedCalls.Last().Should().Be(40, "the floor is tried once");
+            controller.RestoreAutoControlCalls.Should().BeEmpty("a warm machine is not handed to the BIOS when the floor was refused");
+        }
+
+        [Fact]
+        public void ThermalRelease_WithACurveRunning_RestoresTheCurveLevel_NotTheBIOS()
+        {
+            var (fanService, controller, check) = CreateReleaseHarness();
+            var curve = new List<FanCurvePoint>
+            {
+                new() { TemperatureC = 40, FanPercent = 30 },
+                new() { TemperatureC = 80, FanPercent = 55 }
+            };
+            var curveLock = typeof(FanService).GetField("_curveLock", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var enableCurve = typeof(FanService).GetMethod("EnableCurve", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var lastApplied = typeof(FanService).GetField("_lastAppliedFanPercent", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            lock (curveLock.GetValue(fanService)!)
+            {
+                enableCurve.Invoke(fanService, new object?[] { curve, null });
+                lastApplied.SetValue(fanService, 55);   // what the curve engine wrote before the event
+            }
+            fanService.IsCurveActive.Should().BeTrue();
+
+            Emergency(fanService, check);
+            controller.SetFanSpeedCalls.Clear();
+            ReleaseAt(fanService, check, 60.0);
+
+            controller.SetFanSpeedCalls.Should().ContainSingle().Which.Should().Be(55,
+                "the curve's own last level goes back until its next tick; 60 °C needs no floor");
+            controller.RestoreAutoControlCalls.Should().BeEmpty("a curve, not the BIOS, owns the level");
+        }
+
+        [Fact]
+        public async Task HandOffWatch_FansStillAtMaximumOnACoolMachine_ReachesTheService()
+        {
+            // The controller's post-hand-off watch (8F1C) reports through the wrapper; the
+            // service records it and raises it for the UI.
+            var logging = new LoggingService();
+            logging.Initialize();
+            var firmware = new OmenCoreApp.Tests.Hardware.SimulatedOmen16Am2 { ReleasesAfterMaxDisableCalls = int.MaxValue };
+            using var controller = new OmenCore.Hardware.WmiFanController(
+                null, null, injectedWmiBios: firmware, strictFanModeReadback: false,
+                allowV1AutoModeFloorClear: false, confirmHandoffByLevel: true);
+            controller.HandoffWatchSuspended = () => false;   // other test classes hold fan write leases
+            var delay = new OmenCoreApp.Tests.Hardware.HandoffWatchStepper(firmware);
+            controller.HandoffConfirmationDelay = delay.Delay;
+            var wrapper = new OmenCore.Hardware.WmiFanControllerWrapper(controller, logging);
+            var fanService = new FanService(wrapper, new MockThermalProvider(), logging, new NotificationService(logging), 1000, new ResumeRecoveryDiagnosticsService());
+            var reported = new List<string>();
+            fanService.FanHandoffUnconfirmed += (_, mode) => reported.Add(mode);
+            // The monitor loop is not running here; say what it would have polled (55 °C: cool).
+            typeof(FanService).GetField("_latestMaxTempC", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .SetValue(fanService, 55.0);
+
+            fanService.ApplyPreset(new FanPreset { Name = "Max" }).Should().BeTrue();
+            firmware.Advance(20);
+            fanService.ApplyAutoMode().Should().BeTrue();
+
+            await delay.StepAsync(controller, OmenCore.Hardware.WmiFanController.HandoffConfirmSamples * 2);
+            var finished = await Task.WhenAny(controller.PendingHandoffConfirmation!, Task.Delay(TimeSpan.FromSeconds(10)));
+            finished.Should().Be(controller.PendingHandoffConfirmation);
+
+            reported.Should().ContainSingle("the switch to Auto was accepted and the fans stayed at maximum on a cool machine")
+                .Which.Should().Be("Auto", "the report names the canonical mode that was requested");
+            var entry = fanService.GetCommandHistorySnapshot().FirstOrDefault(e => e.Command == "HandoffUnconfirmed");
+            entry.Should().NotBeNull("the report belongs in the fan command history, not only in the log");
+            entry!.Success.Should().BeFalse();
+
+            fanService.Dispose();
+            logging.Dispose();
         }
     }
 }

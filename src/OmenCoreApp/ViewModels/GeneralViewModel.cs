@@ -237,6 +237,23 @@ namespace OmenCore.ViewModels
             get => _gpuFanRpm;
             set { _gpuFanRpm = value; OnPropertyChanged(); }
         }
+
+        // Unit line under the fan figures. A board without a tachometer answers with the commanded
+        // level times 100, which reads exactly like a measurement, so it says "estimated" there.
+        private string _cpuFanRpmCaption = "RPM";
+        private string _gpuFanRpmCaption = "RPM";
+
+        public string CpuFanRpmCaption
+        {
+            get => _cpuFanRpmCaption;
+            private set { if (_cpuFanRpmCaption == value) return; _cpuFanRpmCaption = value; OnPropertyChanged(); }
+        }
+
+        public string GpuFanRpmCaption
+        {
+            get => _gpuFanRpmCaption;
+            private set { if (_gpuFanRpmCaption == value) return; _gpuFanRpmCaption = value; OnPropertyChanged(); }
+        }
         
         // v2.6.1: Additional telemetry properties
         public double CpuLoad
@@ -388,6 +405,12 @@ namespace OmenCore.ViewModels
         /// </summary>
         public event EventHandler? CustomTabNavigationRequested;
 
+        /// <summary>
+        /// Raised when a fan handoff could not be confirmed by the firmware. The shell subscribes
+        /// and shows a user-visible error; the view model itself only has a logger.
+        /// </summary>
+        public event Action<string, string>? AutoHandoffFailed;
+
         #endregion
 
         #region Profile Application Methods
@@ -480,9 +503,13 @@ namespace OmenCore.ViewModels
                 {
                     _fanControlViewModel?.SelectPresetByNameNoApplyAndSave("Auto");
                 }
-                else
+                else if (!_fanService.ApplyAutoMode())
                 {
-                    _fanService.ApplyAutoMode();
+                    // The BIOS auto handoff was not confirmed. _currentFanMode is left on the
+                    // previously applied mode, so the badge/chip below revert instead of
+                    // claiming Auto while the fans are still under manual control.
+                    _logging.Error("Balanced profile: BIOS auto fan handoff was not confirmed; the UI keeps the previous fan mode. Check the fan log for the floor-clear/readback result.");
+                    AutoHandoffFailed?.Invoke("Fan Mode", "The requested fan mode was not confirmed by the firmware. The previous fan mode was kept; check the fan log or try again.");
                 }
                 
                 // v2.8.6: Sync OMEN tab performance mode display; v3.8.1: also persist (GitHub #145)
@@ -523,9 +550,13 @@ namespace OmenCore.ViewModels
                 {
                     _fanControlViewModel?.SelectPresetByNameNoApplyAndSave("Quiet");
                 }
-                else
+                else if (!_fanService.ApplyQuietMode())
                 {
-                    _fanService.ApplyQuietMode();
+                    // The controller could not confirm the quiet hand-off (e.g. an uncleared
+                    // firmware Max latch). Keep the previous mode visible instead of claiming
+                    // Quiet and raise the same user-visible error as Auto.
+                    _logging.Error("Quiet profile: quiet fan handoff was not confirmed; the UI keeps the previous fan mode.");
+                    AutoHandoffFailed?.Invoke("Fan Mode", "The requested fan mode was not confirmed by the firmware. The previous fan mode was kept; check the fan log or try again.");
                 }
                 
                 // v2.8.6: Sync OMEN tab performance mode display; v3.8.1: also persist (GitHub #145)
@@ -754,11 +785,13 @@ namespace OmenCore.ViewModels
                 {
                     CpuFanPercent = telemetry[0].DutyCyclePercent;
                     CpuFanRpm = telemetry[0].SpeedRpm;
+                    CpuFanRpmCaption = FanRpmEstimateDisplay.FanRpmCaption(telemetry[0].RpmSource == RpmSource.Estimated);
                 }
                 if (telemetry.Count >= 2)
                 {
                     GpuFanPercent = telemetry[1].DutyCyclePercent;
                     GpuFanRpm = telemetry[1].SpeedRpm;
+                    GpuFanRpmCaption = FanRpmEstimateDisplay.FanRpmCaption(telemetry[1].RpmSource == RpmSource.Estimated);
                 }
             }
             catch (Exception ex) 
@@ -835,6 +868,7 @@ namespace OmenCore.ViewModels
                 {
                     CpuFanRpm = sample.Fan1Rpm;
                     CpuFanPercent = EstimateFanPercent(sample.Fan1Rpm);
+                    CpuFanRpmCaption = FanRpmEstimateDisplay.FanRpmCaption(sample.Fan1RpmSource == RpmSource.Estimated);
                 }
 
                 if (sample.Fan2RpmState == TelemetryDataState.Valid ||
@@ -844,6 +878,7 @@ namespace OmenCore.ViewModels
                     GpuFanPercent = sample.GpuFanPercent > 0
                         ? (int)Math.Clamp(Math.Round(sample.GpuFanPercent), 0, 100)
                         : EstimateFanPercent(sample.Fan2Rpm);
+                    GpuFanRpmCaption = FanRpmEstimateDisplay.FanRpmCaption(sample.Fan2RpmSource == RpmSource.Estimated);
                 }
 
                 OnPropertyChanged(nameof(RamPercent));
@@ -884,7 +919,12 @@ namespace OmenCore.ViewModels
                 || sample.CpuTemperatureState != previous.CpuTemperatureState
                 || sample.GpuTemperatureState != previous.GpuTemperatureState
                 || sample.Fan1RpmState != previous.Fan1RpmState
-                || sample.Fan2RpmState != previous.Fan2RpmState;
+                || sample.Fan2RpmState != previous.Fan2RpmState
+                // The unit line under a figure depends on where the figure comes from, so a
+                // figure that changes from an estimate to a measurement (or back) is news
+                // even when the number itself did not move.
+                || sample.Fan1RpmSource != previous.Fan1RpmSource
+                || sample.Fan2RpmSource != previous.Fan2RpmSource;
         }
 
         private static int EstimateFanPercent(int rpm)

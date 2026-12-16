@@ -285,9 +285,7 @@ namespace OmenCore.Views
 
         private void UpdatePerformanceModeTooltips()
         {
-            var preservedFanText = string.IsNullOrWhiteSpace(_curvePresetName)
-                ? "your current fan preset"
-                : $"the active curve preset '{_curvePresetName}'";
+            var preservedFanText = DescribeCurrentFanSetting();
 
             var tooltip = _isFanPerformanceLinked
                 ? "Apply this performance mode. Linked mode can also update fan policy."
@@ -296,6 +294,29 @@ namespace OmenCore.Views
             QuickQuietBtn.ToolTip = tooltip;
             QuickBalancedBtn.ToolTip = tooltip;
             QuickPerformanceBtn.ToolTip = tooltip;
+        }
+
+        /// <summary>
+        /// What the fan side will keep doing. Derived from the mode that is actually active, so a
+        /// running custom curve never reads as "Auto" just because the stored preset name is Auto.
+        /// </summary>
+        private string DescribeCurrentFanSetting()
+        {
+            if (!string.IsNullOrWhiteSpace(_curvePresetName) &&
+                !FanModeNameResolver.IsAutoAlias(_curvePresetName) &&
+                !FanModeNameResolver.IsMaxAlias(_curvePresetName) &&
+                !FanModeNameResolver.IsQuietAlias(_curvePresetName) &&
+                !FanModeNameResolver.IsCustomAlias(_curvePresetName))
+            {
+                return $"the active curve preset '{_curvePresetName}'";
+            }
+
+            if (FanModeNameResolver.IsCustomAlias(_currentFanMode))
+            {
+                return "Curve";
+            }
+
+            return _currentFanMode;
         }
 
         private void UpdateFanModeButtons()
