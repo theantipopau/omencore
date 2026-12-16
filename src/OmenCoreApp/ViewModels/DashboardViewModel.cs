@@ -1,4 +1,5 @@
 using System;
+using OmenCore.Localization;
 using System.Collections.ObjectModel;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -41,7 +42,7 @@ namespace OmenCore.ViewModels
         private bool _monitoringLowOverhead;
         private string _currentPerformanceMode = "Auto";
         private string _currentFanMode = "Auto";
-        private string _modeLinkStatus = "Decoupled fan/perf";
+        private string _modeLinkStatus = Strings.Dashboard_ModeLinkDecoupled;
         private bool _disposed;
         private volatile bool _pendingUIUpdate; // Throttle BeginInvoke backlog
         private volatile bool _pendingFanTelemetryUIUpdate;
@@ -155,6 +156,13 @@ namespace OmenCore.ViewModels
                 }
             }
         }
+
+        /// <summary>
+        /// Localized fan-mode label. The previous inline switch only knew Max/Custom/Auto and
+        /// therefore showed the raw English "Quiet" (and Cool/Performance) in zh/ru/tr UIs while
+        /// the same value was translated elsewhere on the page. FanPresetName covers every alias.
+        /// </summary>
+        public string CurrentFanModeDisplay => DisplayNames.FanPresetName(CurrentFanMode);
 
         public string ModeLinkStatus
         {
@@ -431,8 +439,8 @@ namespace OmenCore.ViewModels
 
                 var reason = LatestMonitoringSample?.CpuTemperatureSourceReason;
                 return string.IsNullOrWhiteSpace(reason)
-                    ? $"CPU temperature source: {source}"
-                    : $"CPU temperature source: {source}\n{reason}";
+                    ? string.Format(Strings.DB2_CpuSourceFormat, source)
+                    : string.Format(Strings.DB2_CpuSourceReasonFormat, source, reason);
             }
         }
 
@@ -446,7 +454,7 @@ namespace OmenCore.ViewModels
             string.Equals(LatestMonitoringSample?.CpuTemperatureSource, "LHM Fallback", StringComparison.OrdinalIgnoreCase);
 
         public string GpuTempChipDisplay => LatestMonitoringSample?.GpuTemperatureState == TelemetryDataState.Inactive
-            ? "Idle"
+            ? Strings.DashboardViewModel_Idle
             : FormatTemperatureForState(
                 GpuTemperature,
                 LatestMonitoringSample?.GpuTemperatureState ?? TelemetryDataState.Unknown);
@@ -454,39 +462,39 @@ namespace OmenCore.ViewModels
         public string SsdTempDisplay => FormatTemperature(LatestMonitoringSample?.SsdTemperatureC ?? 0);
 
         public string CpuSummary => LatestMonitoringSample == null 
-            ? "CPU telemetry unavailable" 
+            ? Strings.DashboardViewModel_CpuTelemetryUnavailable 
             : LatestMonitoringSample.CpuPowerWatts > 0 
                 ? $"{(LatestMonitoringSample.CpuTemperatureC > 0 ? $"{LatestMonitoringSample.CpuTemperatureC:F0}°C" : "—°C")} • {LatestMonitoringSample.CpuLoadPercent:F0}% • {LatestMonitoringSample.CpuPowerWatts:F0}W"
-                : $"{(LatestMonitoringSample.CpuTemperatureC > 0 ? $"{LatestMonitoringSample.CpuTemperatureC:F0}°C" : "—°C")} • {LatestMonitoringSample.CpuLoadPercent:F0}% load";
+                : $"{(LatestMonitoringSample.CpuTemperatureC > 0 ? $"{LatestMonitoringSample.CpuTemperatureC:F0}°C" : "—°C")} • {LatestMonitoringSample.CpuLoadPercent:F0}% {Strings.DashboardViewModel_Load}";
         public string GpuSummary => LatestMonitoringSample == null
-            ? "GPU telemetry unavailable"
+            ? Strings.DashboardViewModel_GpuTelemetryUnavailable
             : LatestMonitoringSample.GpuTemperatureState == TelemetryDataState.Inactive
-                ? $"dGPU idle • {LatestMonitoringSample.GpuLoadPercent:F0}% load{(LatestMonitoringSample.GpuVramUsageMb > 0 ? $" • {LatestMonitoringSample.GpuVramUsageMb:F0} MB VRAM" : string.Empty)}"
-                : $"{(LatestMonitoringSample.GpuTemperatureC > 0 ? $"{LatestMonitoringSample.GpuTemperatureC:F0}°C" : "—°C")} • {LatestMonitoringSample.GpuLoadPercent:F0}% load{(LatestMonitoringSample.GpuVramUsageMb > 0 ? $" • {LatestMonitoringSample.GpuVramUsageMb:F0} MB VRAM" : string.Empty)}";
-        public string MemorySummary => LatestMonitoringSample == null ? "Memory telemetry unavailable" : $"{LatestMonitoringSample.RamUsageGb:F1} / {LatestMonitoringSample.RamTotalGb:F0} GB";
-        public string StorageSummary => LatestMonitoringSample == null ? "Storage telemetry unavailable" 
+                ? $"{Strings.DashboardViewModel_DgpuIdle} • {LatestMonitoringSample.GpuLoadPercent:F0}% {Strings.DashboardViewModel_Load}{(LatestMonitoringSample.GpuVramUsageMb > 0 ? $" • {LatestMonitoringSample.GpuVramUsageMb:F0} MB VRAM" : string.Empty)}"
+                : $"{(LatestMonitoringSample.GpuTemperatureC > 0 ? $"{LatestMonitoringSample.GpuTemperatureC:F0}°C" : "—°C")} • {LatestMonitoringSample.GpuLoadPercent:F0}% {Strings.DashboardViewModel_Load}{(LatestMonitoringSample.GpuVramUsageMb > 0 ? $" • {LatestMonitoringSample.GpuVramUsageMb:F0} MB VRAM" : string.Empty)}";
+        public string MemorySummary => LatestMonitoringSample == null ? Strings.DashboardViewModel_MemoryTelemetryUnavailable : $"{LatestMonitoringSample.RamUsageGb:F1} / {LatestMonitoringSample.RamTotalGb:F0} GB";
+        public string StorageSummary => LatestMonitoringSample == null ? Strings.DashboardViewModel_StorageTelemetryUnavailable 
             : LatestMonitoringSample.SsdTemperatureC > 0 
-                ? $"SSD {LatestMonitoringSample.SsdTemperatureC:F0}°C • {LatestMonitoringSample.DiskUsagePercent:F0}% active"
-                : $"SSD —°C • {LatestMonitoringSample.DiskUsagePercent:F0}% active";
-        public string BatterySummary => LatestMonitoringSample == null ? "Battery unavailable" 
+                ? $"{Strings.DashboardViewModel_Ssd} {LatestMonitoringSample.SsdTemperatureC:F0}°C • {LatestMonitoringSample.DiskUsagePercent:F0}% {Strings.DashboardViewModel_Active}"
+                : $"{Strings.DashboardViewModel_Ssd} —°C • {LatestMonitoringSample.DiskUsagePercent:F0}% {Strings.DashboardViewModel_Active}";
+        public string BatterySummary => LatestMonitoringSample == null ? Strings.DashboardViewModel_BatteryTelemetryUnavailable 
             : LatestMonitoringSample.IsOnAcPower 
-                ? $"{LatestMonitoringSample.BatteryChargePercent:F0}% • AC Power" 
+                ? $"{LatestMonitoringSample.BatteryChargePercent:F0}% • {Strings.TrayIcon_AcPower}" 
                 : $"{LatestMonitoringSample.BatteryChargePercent:F0}% • {LatestMonitoringSample.BatteryTimeRemaining}";
         public string CpuSummaryDisplay => LatestMonitoringSample == null
-            ? "CPU telemetry unavailable"
+            ? Strings.DashboardViewModel_CpuTelemetryUnavailable
             : LatestMonitoringSample.CpuPowerWatts > 0
                 ? $"{FormatTemperature(LatestMonitoringSample.CpuTemperatureC)} | {LatestMonitoringSample.CpuLoadPercent:F0}% | {LatestMonitoringSample.CpuPowerWatts:F0}W"
-                : $"{FormatTemperature(LatestMonitoringSample.CpuTemperatureC)} | {LatestMonitoringSample.CpuLoadPercent:F0}% load";
+                : $"{FormatTemperature(LatestMonitoringSample.CpuTemperatureC)} | {LatestMonitoringSample.CpuLoadPercent:F0}% {Strings.DashboardViewModel_Load}";
 
         public string GpuSummaryDisplay => LatestMonitoringSample == null
-            ? "GPU telemetry unavailable"
+            ? Strings.DashboardViewModel_GpuTelemetryUnavailable
             : LatestMonitoringSample.GpuTemperatureState == TelemetryDataState.Inactive
-                ? $"dGPU idle | {LatestMonitoringSample.GpuLoadPercent:F0}% load{(LatestMonitoringSample.GpuVramUsageMb > 0 ? $" | {LatestMonitoringSample.GpuVramUsageMb:F0} MB VRAM" : string.Empty)}"
-                : $"{FormatTemperature(LatestMonitoringSample.GpuTemperatureC)} | {LatestMonitoringSample.GpuLoadPercent:F0}% load{(LatestMonitoringSample.GpuVramUsageMb > 0 ? $" | {LatestMonitoringSample.GpuVramUsageMb:F0} MB VRAM" : string.Empty)}";
+                ? $"{Strings.DashboardViewModel_DgpuIdle} | {LatestMonitoringSample.GpuLoadPercent:F0}% {Strings.DashboardViewModel_Load}{(LatestMonitoringSample.GpuVramUsageMb > 0 ? $" | {LatestMonitoringSample.GpuVramUsageMb:F0} MB VRAM" : string.Empty)}"
+                : $"{FormatTemperature(LatestMonitoringSample.GpuTemperatureC)} | {LatestMonitoringSample.GpuLoadPercent:F0}% {Strings.DashboardViewModel_Load}{(LatestMonitoringSample.GpuVramUsageMb > 0 ? $" | {LatestMonitoringSample.GpuVramUsageMb:F0} MB VRAM" : string.Empty)}";
 
         public string StorageSummaryDisplay => LatestMonitoringSample == null
-            ? "Storage telemetry unavailable"
-            : $"SSD {FormatTemperature(LatestMonitoringSample.SsdTemperatureC)} | {LatestMonitoringSample.DiskUsagePercent:F0}% active";
+            ? Strings.DashboardViewModel_StorageTelemetryUnavailable
+            : $"{Strings.DashboardViewModel_Ssd} {FormatTemperature(LatestMonitoringSample.SsdTemperatureC)} | {LatestMonitoringSample.DiskUsagePercent:F0}% {Strings.DashboardViewModel_Active}";
 
         private static string FormatTemperature(double temperature) =>
             temperature > 0 ? $"{temperature:F0}{CelsiusSuffix}" : MissingTemperatureDisplay;
@@ -501,7 +509,7 @@ namespace OmenCore.ViewModels
             };
 
         public string CpuClockSummary => LatestMonitoringSample == null || LatestMonitoringSample.CpuCoreClocksMhz.Count == 0
-            ? "Per-core clocks unavailable"
+            ? Strings.Main_PerCoreClocksUnavailable
             : string.Join(", ", LatestMonitoringSample.CpuCoreClocksMhz.Select((c, i) => $"C{i + 1}:{c:F0}MHz"));
         
         /// <summary>
@@ -513,7 +521,7 @@ namespace OmenCore.ViewModels
         /// Human-readable throttling status for display.
         /// </summary>
         public string ThrottlingSummary => LatestMonitoringSample == null 
-            ? "Unknown" 
+            ? Strings.Dashboard_Unknown
             : LatestMonitoringSample.ThrottlingStatus;
         
         /// <summary>
@@ -524,12 +532,12 @@ namespace OmenCore.ViewModels
         
         // Power consumption and efficiency properties
         public string PowerConsumptionSummary => LatestMonitoringSample == null 
-            ? "Power telemetry unavailable"
+            ? Strings.Dashboard_PowerTelemetryUnavailable
             : LatestMonitoringSample.GpuTemperatureState == TelemetryDataState.Inactive
-                ? $"CPU: {LatestMonitoringSample.CpuPowerWatts:F0}W • GPU: inactive (Optimus)"
+                ? string.Format(Strings.Dashboard_PowerInactiveFormat, LatestMonitoringSample.CpuPowerWatts)
             : LatestMonitoringSample.CpuPowerWatts > 0 || LatestMonitoringSample.GpuPowerWatts > 0
-                ? $"CPU: {LatestMonitoringSample.CpuPowerWatts:F0}W • GPU: {LatestMonitoringSample.GpuPowerWatts:F0}W • Total: {LatestMonitoringSample.CpuPowerWatts + LatestMonitoringSample.GpuPowerWatts:F0}W"
-                : "Power sensors unavailable";
+                ? string.Format(Strings.Dashboard_PowerLineFormat, LatestMonitoringSample.CpuPowerWatts, LatestMonitoringSample.GpuPowerWatts, LatestMonitoringSample.CpuPowerWatts + LatestMonitoringSample.GpuPowerWatts)
+                : Strings.Dashboard_PowerSensorsUnavailable;
 
         public string PowerTotalDisplay
         {
@@ -661,7 +669,7 @@ namespace OmenCore.ViewModels
         {
             if (telemetry.RpmState == TelemetryDataState.Unavailable)
             {
-                return "RPM unavailable (fan responding)";
+                return Strings.DB2_RpmUnavailable;
             }
 
             return $"{telemetry.SpeedRpm} RPM";
@@ -736,6 +744,8 @@ namespace OmenCore.ViewModels
             OnPropertyChanged(nameof(CpuFanDisplay));
             OnPropertyChanged(nameof(GpuFanDisplay));
             OnPropertyChanged(nameof(MonitoringSourceText));
+            OnPropertyChanged(nameof(MonitoringSourceLine));
+            OnPropertyChanged(nameof(MonitoringSourceDisplay));
             OnPropertyChanged(nameof(LastSampleAge));
         }
 
@@ -896,10 +906,10 @@ namespace OmenCore.ViewModels
         /// </summary>
         public string MonitoringHealthStatusText => _monitoringService.HealthStatus switch
         {
-            MonitoringHealthStatus.Healthy => "✓ Healthy",
-            MonitoringHealthStatus.Degraded => "⚠ Degraded",
-            MonitoringHealthStatus.Stale => "⛔ Stale",
-            _ => "? Unknown"
+            MonitoringHealthStatus.Healthy => Strings.DashboardViewModel_HealthHealthy,
+            MonitoringHealthStatus.Degraded => Strings.DashboardViewModel_HealthDegraded,
+            MonitoringHealthStatus.Stale => Strings.DashboardViewModel_HealthStale,
+            _ => Strings.DashboardViewModel_HealthUnknown
         };
 
         public string MonitoringVisualState => _monitoringService.HealthStatus switch
@@ -929,7 +939,20 @@ namespace OmenCore.ViewModels
         /// <summary>
         /// Monitoring source label for UI display.
         /// </summary>
-        public string MonitoringSourceText => _monitoringService.MonitoringSource;
+        public string MonitoringSourceText => (_monitoringService.MonitoringSource ?? string.Empty)
+            .Replace("WMI BIOS + NVAPI (Self-Sustaining)", Strings.DashboardViewModel_SourceWmiNvapiSelfSustaining)
+            .Replace("WMI BIOS (Self-Sustaining)", Strings.DashboardViewModel_SourceWmiSelfSustaining)
+            .Replace(" | CPU Authority: ", "\n" + Strings.DashboardViewModel_CpuAuthorityLabel);
+
+        /// <summary>Monitoring source with the localized "Source:" prefix, or empty when unknown.</summary>
+        public string MonitoringSourceLine => string.IsNullOrWhiteSpace(MonitoringSourceText)
+            ? string.Empty
+            : string.Format(Strings.DashboardView_MonitoringSourceFormat, MonitoringSourceText);
+
+        /// <summary>Monitoring source for standalone labels, with a localized fallback.</summary>
+        public string MonitoringSourceDisplay => string.IsNullOrWhiteSpace(MonitoringSourceText)
+            ? Strings.DashboardView_NoMonitoringSource
+            : MonitoringSourceText;
         
         /// <summary>
         /// Color for health status indicator.
@@ -960,17 +983,16 @@ namespace OmenCore.ViewModels
 
                 var reason = string.IsNullOrWhiteSpace(sample.AmdGpuTelemetryQuarantineReason)
                     ? string.Empty
-                    : $" Reason: {sample.AmdGpuTelemetryQuarantineReason}";
+                    : string.Format(Strings.Dashboard_AmdQuarantineReasonFormat, sample.AmdGpuTelemetryQuarantineReason);
 
-                return "AMD GPU telemetry is temporarily quarantined after a driver/library fault. " +
-                       "CPU, fan, memory, and system telemetry continue normally." + reason;
+                return string.Format(Strings.Dashboard_AmdQuarantineWarningFormat, reason);
             }
         }
 
         public string TelemetryStateBannerText => _monitoringService.HealthStatus switch
         {
-            MonitoringHealthStatus.Stale => "Telemetry stale: sensor data is delayed or frozen. OmenCore is attempting automatic recovery.",
-            MonitoringHealthStatus.Degraded => "Telemetry degraded: data quality reduced. Monitoring recovery is in progress.",
+            MonitoringHealthStatus.Stale => Strings.Dashboard_TelemetryStale,
+            MonitoringHealthStatus.Degraded => Strings.Dashboard_TelemetryDegraded,
             _ => string.Empty
         };
         
@@ -982,10 +1004,10 @@ namespace OmenCore.ViewModels
             get
             {
                 var age = _monitoringService.LastSampleAge;
-                if (age == TimeSpan.MaxValue) return "No data";
-                if (age.TotalSeconds < 2) return "Just now";
-                if (age.TotalSeconds < 60) return $"{age.TotalSeconds:F0}s ago";
-                return $"{age.TotalMinutes:F0}m ago";
+                if (age == TimeSpan.MaxValue) return Strings.DashboardViewModel_NoData;
+                if (age.TotalSeconds < 2) return Strings.DashboardViewModel_JustNow;
+                if (age.TotalSeconds < 60) return string.Format(Strings.DashboardViewModel_SecondsAgo, age.TotalSeconds.ToString("F0"));
+                return string.Format(Strings.DashboardViewModel_MinutesAgo, age.TotalMinutes.ToString("F0"));
             }
         }
         
@@ -1009,6 +1031,8 @@ namespace OmenCore.ViewModels
                 OnPropertyChanged(nameof(MonitoringHealthLabel));
                 OnPropertyChanged(nameof(MonitoringHealthColor));
                 OnPropertyChanged(nameof(MonitoringSourceText));
+            OnPropertyChanged(nameof(MonitoringSourceLine));
+            OnPropertyChanged(nameof(MonitoringSourceDisplay));
                 OnPropertyChanged(nameof(IsTelemetryStale));
                 OnPropertyChanged(nameof(TelemetryStateBannerText));
             });
@@ -1146,6 +1170,8 @@ namespace OmenCore.ViewModels
                     OnPropertyChanged(nameof(BatteryHealthSummary));
                     OnPropertyChanged(nameof(HasLiveData));
                     OnPropertyChanged(nameof(MonitoringSourceText));
+            OnPropertyChanged(nameof(MonitoringSourceLine));
+            OnPropertyChanged(nameof(MonitoringSourceDisplay));
                 }
                 else if (latest != null)
                 {

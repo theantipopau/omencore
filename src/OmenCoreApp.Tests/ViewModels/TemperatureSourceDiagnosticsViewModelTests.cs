@@ -31,14 +31,21 @@ namespace OmenCoreApp.Tests.ViewModels
         }
 
         private readonly LoggingService _logging;
+        private readonly System.Globalization.CultureInfo _original = System.Globalization.CultureInfo.CurrentUICulture;
 
         public TemperatureSourceDiagnosticsViewModelTests()
         {
+            // Comparison failure text is localized; pin to en for canonical assertions.
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
             _logging = new LoggingService();
             _logging.Initialize();
         }
 
-        public void Dispose() => _logging.Dispose();
+        public void Dispose()
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = _original;
+            _logging.Dispose();
+        }
 
         [Fact]
         public void IsAvailable_NullComparer_IsFalse()
@@ -129,13 +136,22 @@ namespace OmenCoreApp.Tests.ViewModels
         public async Task RunButtonLabel_ReflectsRunningState()
         {
             var comparer = new FakeComparer();
+            var original = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
             var vm = new TemperatureSourceDiagnosticsViewModel(comparer, _logging);
 
-            vm.RunButtonLabel.Should().Be("Check Temperature Sources");
+            try
+            {
+                vm.RunButtonLabel.Should().Be("Check Temperature Sources");
 
-            await vm.RunComparisonAsync();
+                await vm.RunComparisonAsync();
 
-            vm.RunButtonLabel.Should().Be("Check Temperature Sources", "the command completes synchronously against the fake, so it should be back to idle");
+                vm.RunButtonLabel.Should().Be("Check Temperature Sources", "the command completes synchronously against the fake, so it should be back to idle");
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = original;
+            }
         }
 
         [Fact]

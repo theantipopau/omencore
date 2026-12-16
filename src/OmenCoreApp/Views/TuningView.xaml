@@ -1,6 +1,7 @@
 <UserControl x:Class="OmenCore.Views.TuningView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:OmenCore.Localization"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="clr-namespace:OmenCore.Controls"
@@ -41,8 +42,8 @@
                 </Border>
                 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="CPU / GPU Tuning" Style="{StaticResource Heading1}" Margin="0"/>
-                    <TextBlock Text="Advanced performance tuning • Undervolt • Overclock • Power Limits" 
+                    <TextBlock Text="{x:Static loc:Strings.TuningView_CpuGpuTuning}" Style="{StaticResource Heading1}" Margin="0"/>
+                    <TextBlock Text="{x:Static loc:Strings.TuningView_AdvancedPerformanceTuningUndervoltOvercloc}" 
                                Style="{StaticResource Caption}" Opacity="0.9"/>
                 </StackPanel>
             </Grid>
@@ -63,8 +64,8 @@
                           Width="20" Height="20" Stretch="Uniform" Margin="0,0,12,0"
                           VerticalAlignment="Top"/>
                     <TextBlock Grid.Column="1" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                        <Run Text="ADVANCED TUNING" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}"/>
-                        <Run Text=" — Improper values may cause crashes or freezes. Start small, test stability. Settings reset on reboot unless auto-apply is enabled."/>
+                        <Run Text="{x:Static loc:Strings.TuningView_AdvancedTuning}" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}"/>
+                        <Run Text="{x:Static loc:Strings.TuningView_ImproperValuesMayCauseCrashesOrFreezesStar}"/>
                     </TextBlock>
                 </Grid>
             </Border>
@@ -139,7 +140,7 @@
                           Margin="0,1,10,0"
                           VerticalAlignment="Top"/>
                     <StackPanel Grid.Column="1">
-                        <TextBlock Text="Tuning status"
+                        <TextBlock Text="{x:Static loc:Strings.TuningView_TuningStatus}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Foreground="#9ED4FF"/>
@@ -165,8 +166,8 @@
                             Padding="12,7"
                             Margin="14,0,0,0"
                             VerticalAlignment="Center"
-                            ToolTip="Reset live tuning where available and normalize startup tuning state to safe Balanced/Auto defaults."
-                            AutomationProperties.Name="Roll back all tuning to safe defaults">
+                            ToolTip="{x:Static loc:Strings.TuningView_ResetLiveTuningWhereAvailableAndNormalizeS}"
+                            AutomationProperties.Name="{x:Static loc:Strings.TuningView_RollBackAllTuningToSafeDefaults}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconRestore}"
                                   Width="12"
@@ -175,7 +176,7 @@
                                   Stretch="Uniform"
                                   Margin="0,0,6,0"
                                   VerticalAlignment="Center"/>
-                            <TextBlock Text="Safe Rollback"
+                            <TextBlock Text="{x:Static loc:Strings.TuningView_SafeRollback}"
                                        FontSize="11"
                                        FontWeight="SemiBold"/>
                         </StackPanel>
@@ -187,16 +188,16 @@
             <!-- CPU SECTION -->
             <!-- ═══════════════════════════════════════════════════════════════════════ -->
             
-            <TextBlock Text="CPU Tuning" FontSize="18" FontWeight="SemiBold" 
+            <TextBlock Text="{x:Static loc:Strings.TuningView_CpuTuning}" FontSize="18" FontWeight="SemiBold" 
                        Foreground="{StaticResource AccentBrush}" Margin="0,0,0,16"/>
 
             <!-- When the undervolt card is hidden, say why instead of leaving a gap (WP-44, definition of done 7). -->
             <Border Background="#1A2D2D1F" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="6"
                     Padding="12,9" Margin="0,0,0,16"
                     Visibility="{Binding SystemControl.IsUndervoltSupported, Converter={StaticResource InverseBoolToVisibility}, FallbackValue=Collapsed}"
-                    AutomationProperties.Name="CPU undervolt is not available">
+                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_CpuUndervoltIsNotAvailable}">
                 <StackPanel>
-                    <TextBlock Text="CPU undervolt is not available on this machine" FontSize="12" FontWeight="SemiBold"
+                    <TextBlock Text="{x:Static loc:Strings.TuningView_CpuUndervoltIsNotAvailableOnThisMachine}" FontSize="12" FontWeight="SemiBold"
                                Foreground="{StaticResource TextPrimaryBrush}"/>
                     <TextBlock Text="{Binding SystemControl.UndervoltReason}" FontSize="11" Margin="0,3,0,0"
                                Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
@@ -247,7 +248,7 @@
                                            FontSize="11" Foreground="{StaticResource TextMutedBrush}"
                                            Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                    <TextBlock Text="Status: " FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_Status}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                                     <TextBlock Text="{Binding SystemControl.UndervoltStatusText}" 
                                                FontSize="10" FontWeight="SemiBold"
                                                Foreground="{Binding SystemControl.UndervoltStatusColor}"/>
@@ -259,7 +260,7 @@
                                                        FontSize="10"
                                                        FontWeight="Bold"
                                                        Foreground="{Binding SystemControl.UndervoltStateIconBrush}"/>
-                                            <TextBlock Text="{Binding SystemControl.UndervoltStateLabel}"
+                                            <TextBlock Text="{Binding SystemControl.UndervoltStateDisplay}"
                                                        Margin="5,0,0,0"
                                                        FontSize="10"
                                                        FontWeight="SemiBold"
@@ -295,7 +296,7 @@
                                                        Foreground="{StaticResource TextPrimaryBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
-                                        <TextBlock Text="TEMP" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_Temp}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                     
@@ -311,7 +312,7 @@
                                                        Foreground="{StaticResource TextPrimaryBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
-                                        <TextBlock Text="POWER" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
+                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -349,9 +350,9 @@
                                 </Grid.ColumnDefinitions>
                                 
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock Text="CORE OFFSET" FontSize="10" FontWeight="SemiBold"
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_CoreOffset}" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="Voltage" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.DashboardView_Voltage}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 
                                 <Slider Grid.Column="1" 
@@ -413,15 +414,15 @@
                                     Style="{StaticResource ModernButton}"
                                     Command="{Binding SystemControl.ApplyUndervoltCommand}"
                                     Padding="16,8" Margin="0,0,8,0"
-                                    ToolTip="Apply the CPU voltage offset above. An offset that is too aggressive can cause instability or crashes — test gradually."
-                                    AutomationProperties.Name="Apply CPU undervolt offset"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_ApplyTheCpuVoltageOffsetAboveAnOffsetThatI}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_ApplyCpuUndervoltOffset}"/>
 
-                            <Button Content="Reset to 0mV"
+                            <Button Content="{x:Static loc:Strings.TuningView_ResetTo0mv}"
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding SystemControl.ResetUndervoltCommand}"
                                     Padding="16,8"
-                                    ToolTip="Remove the CPU voltage offset, returning the CPU to its stock voltage."
-                                    AutomationProperties.Name="Reset CPU undervolt to 0 millivolts"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_RemoveTheCpuVoltageOffsetReturningTheCpuTo}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_ResetCpuUndervoltTo0Millivolts}"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -430,7 +431,7 @@
             <!-- CPU Power Limits (PL1/PL2) Section - Enhanced Design -->
             <Border Style="{StaticResource SurfaceCard}" Padding="0" Margin="0,0,0,16"
                     Visibility="{Binding SystemControl.CpuPowerLimitsAvailable, Converter={StaticResource BooleanToVisibilityConverter}}"
-                    ToolTip="Adjust CPU sustained (PL1) and burst (PL2) power limits. Higher values = more performance but more heat.">
+                    ToolTip="{x:Static loc:Strings.TuningView_AdjustCpuSustainedPl1AndBurstPl2PowerLimit}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -463,19 +464,19 @@
                             </Border>
                             
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="CPU Power Limits (PL1/PL2)" FontSize="16" FontWeight="SemiBold" 
+                                <TextBlock Text="{x:Static loc:Strings.TuningView_CpuPowerLimitsPl1Pl2}" FontSize="16" FontWeight="SemiBold" 
                                            Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="{Binding SystemControl.CpuPowerLimitsStatus}" 
+                                <TextBlock Text="{Binding SystemControl.CpuPowerLimitsStatus}"
                                            FontSize="11" Foreground="{StaticResource AccentBrush}"
-                                           Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                                           Margin="0,4,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                             
-                            <Button Grid.Column="2" Content="🔄 Refresh"
+                            <Button Grid.Column="2" Content="{x:Static loc:Strings.TuningView_Refresh}"
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding SystemControl.RefreshCpuPowerLimitsCommand}"
                                     Padding="12,6" FontSize="11"
-                                    ToolTip="Re-read the current CPU power limits from the hardware."
-                                    AutomationProperties.Name="Refresh CPU power limit readings"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_ReReadTheCurrentCpuPowerLimitsFromTheHardw}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_RefreshCpuPowerLimitReadings}"/>
                         </Grid>
                     </Border>
                     
@@ -497,8 +498,8 @@
                                       Width="16" Height="16" Stretch="Uniform" 
                                       Margin="0,0,10,0" VerticalAlignment="Top"/>
                                 <TextBlock Grid.Column="1" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                                    <Run Text="PL1" FontWeight="SemiBold" Foreground="#64B5F6"/> <Run Text="= Sustained TDP •"/>
-                                    <Run Text="PL2" FontWeight="SemiBold" Foreground="#64B5F6"/> <Run Text="= Burst power for turbo • Higher = more performance &amp; heat"/>
+                                    <Run Text="PL1" FontWeight="SemiBold" Foreground="#64B5F6"/> <Run Text="{x:Static loc:Strings.TuningView_SustainedTdp}"/>
+                                    <Run Text="PL2" FontWeight="SemiBold" Foreground="#64B5F6"/> <Run Text="{x:Static loc:Strings.TuningView_BurstPowerForTurboHigherMorePerformanceHea}"/>
                                 </TextBlock>
                             </Grid>
                         </Border>
@@ -513,9 +514,9 @@
                                 </Grid.ColumnDefinitions>
                                 
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock Text="PL1 SUSTAINED" FontSize="10" FontWeight="SemiBold"
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_Pl1Sustained}" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="Long-term TDP" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_LongTermTdp}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 
                                 <Slider Grid.Column="1" 
@@ -553,9 +554,9 @@
                                 </Grid.ColumnDefinitions>
                                 
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock Text="PL2 BURST" FontSize="10" FontWeight="SemiBold"
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_Pl2Burst}" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="Turbo Power" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_TurboPower}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 
                                 <Slider Grid.Column="1" 
@@ -598,29 +599,29 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="🔒" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                                    <Run Text="Power limits locked by BIOS" FontWeight="Bold" Foreground="{DynamicResource ErrorBrush}"/>
-                                    <Run Text=" — MSR registers are write-locked until reboot. May require BIOS settings or HP Unleashed Mode."/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_PowerLimitsLockedByBios}" FontWeight="Bold" Foreground="{DynamicResource ErrorBrush}"/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_MsrRegistersAreWriteLockedUntilRebootMayRe}"/>
                                 </TextBlock>
                             </Grid>
                         </Border>
 
                         <!-- Apply Buttons -->
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="Apply Power Limits"
+                            <Button Content="{x:Static loc:Strings.TuningView_ApplyPowerLimits}"
                                     Style="{StaticResource ModernButton}"
                                     Command="{Binding SystemControl.ApplyCpuPowerLimitsCommand}"
                                     Padding="16,8" Margin="0,0,8,0"
                                     IsEnabled="{Binding SystemControl.CpuPowerLimitsLocked, Converter={StaticResource InverseBooleanConverter}}"
-                                    ToolTip="Apply the CPU PL1/PL2 power limits above. Higher limits allow more sustained performance but more heat."
-                                    AutomationProperties.Name="Apply CPU power limits"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_ApplyTheCpuPl1Pl2PowerLimitsAboveHigherLim}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_ApplyCpuPowerLimits}"/>
 
-                            <Button Content="Reset to Defaults"
+                            <Button Content="{x:Static loc:Strings.SettingsView_ResetToDefaults}"
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding SystemControl.ResetCpuPowerLimitsCommand}"
                                     Padding="16,8"
                                     IsEnabled="{Binding SystemControl.CpuPowerLimitsLocked, Converter={StaticResource InverseBooleanConverter}}"
-                                    ToolTip="Restore the CPU power limits to this model's stock values."
-                                    AutomationProperties.Name="Reset CPU power limits to defaults"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_RestoreTheCpuPowerLimitsToThisModelSStockV}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_ResetCpuPowerLimitsToDefaults}"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -629,7 +630,7 @@
             <!-- AMD CPU Power/Temperature Controls -->
             <Border Style="{StaticResource SurfaceCard}" Padding="0" Margin="0,0,0,16"
                     Visibility="{Binding SystemControl.AmdPowerLimitsAvailable, Converter={StaticResource BoolToVisibility}}"
-                    ToolTip="Control AMD Ryzen STAPM power and Tctl temperature limits via SMU.">
+                    ToolTip="{x:Static loc:Strings.TuningView_ControlAmdRyzenStapmPowerAndTctlTemperatur}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -649,7 +650,7 @@
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="AMD CPU Power Limits" FontSize="16" FontWeight="SemiBold"
+                                <TextBlock Text="{x:Static loc:Strings.TuningView_AmdCpuPowerLimits}" FontSize="16" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextPrimaryBrush}"/>
                                 <TextBlock Text="{Binding SystemControl.AmdPowerLimitsStatus}"
                                            FontSize="11" Foreground="{StaticResource AccentBrush}"
@@ -667,9 +668,9 @@
                                 Margin="0,0,0,20">
                             <TextBlock FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
                                 <Run Text="STAPM" FontWeight="SemiBold" Foreground="#FFB74D"/>
-                                <Run Text=" controls sustained package power, while "/>
+                                <Run Text="{x:Static loc:Strings.TuningView_ControlsSustainedPackagePowerWhile}"/>
                                 <Run Text="Tctl" FontWeight="SemiBold" Foreground="#FFB74D"/>
-                                <Run Text=" sets the thermal throttle target. Lower values reduce heat and fan noise; higher values bias toward performance."/>
+                                <Run Text="{x:Static loc:Strings.TuningView_SetsTheThermalThrottleTargetLowerValuesRed}"/>
                             </TextBlock>
                         </Border>
 
@@ -682,7 +683,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                     <TextBlock Text="STAPM" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="Sustained power" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_SustainedPower}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 <Slider Grid.Column="1" TickFrequency="1"
                                         Minimum="{Binding SystemControl.AmdStapmLimitMinWatts}"
@@ -706,8 +707,8 @@
                                     <ColumnDefinition Width="100"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock Text="TCTL LIMIT" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="Throttle point" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_TctlLimit}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_ThrottlePoint}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 <Slider Grid.Column="1" Minimum="75" Maximum="105" TickFrequency="5"
                                         Value="{Binding SystemControl.AmdTempLimitC, Mode=TwoWay}"
@@ -727,7 +728,7 @@
                         <Border Background="#0D1520" BorderBrush="#2A3441" BorderThickness="1"
                                 CornerRadius="8" Padding="12" Margin="0,0,0,16">
                             <StackPanel>
-                                <TextBlock Text="Currently enforced" FontSize="11" FontWeight="SemiBold"
+                                <TextBlock Text="{x:Static loc:Strings.TuningView_CurrentlyEnforced}" FontSize="11" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextSecondaryBrush}"
                                            Margin="0,0,0,6"/>
 
@@ -755,24 +756,24 @@
                         </Border>
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="Refresh"
+                            <Button Content="{x:Static loc:Strings.DashboardView_Refresh}"
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding SystemControl.RefreshAmdPowerLimitReadbackCommand}"
                                     Padding="16,8" Margin="0,0,8,0"
-                                    ToolTip="Read the four power limits back out of the SMU. Does not write anything."
-                                    AutomationProperties.Name="Refresh enforced AMD CPU power limits"/>
-                            <Button Content="Apply AMD Limits"
+                                    ToolTip="{x:Static loc:Strings.TuningView_ReadTheFourPowerLimitsBackOutOfTheSmuDoesN}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_RefreshEnforcedAmdCpuPowerLimits}"/>
+                            <Button Content="{x:Static loc:Strings.TuningView_ApplyAmdLimits}"
                                     Style="{StaticResource ModernButton}"
                                     Command="{Binding SystemControl.ApplyAmdPowerLimitsCommand}"
                                     Padding="16,8" Margin="0,0,8,0"
-                                    ToolTip="Apply the AMD STAPM/temperature limits above."
-                                    AutomationProperties.Name="Apply AMD CPU power limits"/>
-                            <Button Content="Reset to Defaults"
+                                    ToolTip="{x:Static loc:Strings.TuningView_ApplyTheAmdStapmTemperatureLimitsAbove}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_ApplyAmdCpuPowerLimits}"/>
+                            <Button Content="{x:Static loc:Strings.SettingsView_ResetToDefaults}"
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding SystemControl.ResetAmdPowerLimitsCommand}"
                                     Padding="16,8"
-                                    ToolTip="Forget the saved AMD CPU power limits so they are not reapplied. The firmware's own limits return after a restart."
-                                    AutomationProperties.Name="Reset AMD CPU power limits to defaults"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_RestoreTheAmdCpuPowerLimitsToThisModelSSto}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_ResetAmdCpuPowerLimitsToDefaults}"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -781,7 +782,7 @@
             <Border Style="{StaticResource SurfaceCard}" Padding="24" Margin="0,0,0,16"
                     Visibility="{Binding SystemControl.ShowAmdPowerUnavailableMessage, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>
-                    <TextBlock Text="AMD CPU Power Limits" FontSize="18" FontWeight="SemiBold"
+                    <TextBlock Text="{x:Static loc:Strings.TuningView_AmdCpuPowerLimits}" FontSize="18" FontWeight="SemiBold"
                                Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
                     <TextBlock Text="{Binding SystemControl.AmdPowerLimitsStatus}"
                                FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
@@ -823,9 +824,9 @@
                             </Border>
                             
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="TCC Offset (Thermal Throttle Point)" FontSize="16" FontWeight="SemiBold" 
+                                <TextBlock Text="{x:Static loc:Strings.TuningView_TccOffsetThermalThrottlePoint}" FontSize="16" FontWeight="SemiBold" 
                                            Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Reduce CPU Tjmax throttling temperature" 
+                                <TextBlock Text="{x:Static loc:Strings.TuningView_ReduceCpuTjmaxThrottlingTemperature}" 
                                            FontSize="11" Foreground="{StaticResource TextMutedBrush}"
                                            Margin="0,4,0,0"/>
                             </StackPanel>
@@ -844,9 +845,9 @@
                                 </Grid.ColumnDefinitions>
                                 
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock Text="TCC OFFSET" FontSize="10" FontWeight="SemiBold"
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_TccOffset}" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="°C reduction" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_CReduction}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 
                                 <Slider Grid.Column="1" 
@@ -870,26 +871,26 @@
                         
                         <!-- Reference info -->
                         <TextBlock FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,20" TextWrapping="Wrap">
-                            <Run Text="0°C" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/> <Run Text="= Default (100°C Tjmax) •"/>
-                            <Run Text="15°C" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/> <Run Text="= Throttle at 85°C •"/>
-                            <Run Text="30°C" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/> <Run Text="= Throttle at 70°C"/>
+                            <Run Text="0°C" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/> <Run Text="{x:Static loc:Strings.TuningView_Default100CTjmax}"/>
+                            <Run Text="15°C" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/> <Run Text="{x:Static loc:Strings.TuningView_ThrottleAt85C}"/>
+                            <Run Text="30°C" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/> <Run Text="{x:Static loc:Strings.TuningView_ThrottleAt70C}"/>
                         </TextBlock>
 
                         <!-- Apply Buttons -->
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="Apply Limit"
+                            <Button Content="{x:Static loc:Strings.TuningView_ApplyLimit}"
                                     Style="{StaticResource ModernButton}"
                                     Command="{Binding SystemControl.ApplyTccOffsetCommand}"
                                     Padding="16,8" Margin="0,0,8,0"
-                                    ToolTip="Apply the CPU thermal throttle limit above. The CPU will begin throttling at this temperature instead of its stock limit."
-                                    AutomationProperties.Name="Apply CPU thermal limit offset"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_ApplyTheCpuThermalThrottleLimitAboveTheCpu}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_ApplyCpuThermalLimitOffset}"/>
 
-                            <Button Content="Remove Limit"
+                            <Button Content="{x:Static loc:Strings.TuningView_RemoveLimit}"
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding SystemControl.ResetTccOffsetCommand}"
                                     Padding="16,8"
-                                    ToolTip="Remove the thermal throttle limit, returning the CPU to its stock throttle temperature."
-                                    AutomationProperties.Name="Remove CPU thermal limit offset"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_RemoveTheThermalThrottleLimitReturningTheC}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_RemoveCpuThermalLimitOffset}"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -899,7 +900,7 @@
             <!-- GPU SECTION -->
             <!-- ═══════════════════════════════════════════════════════════════════════ -->
             
-            <TextBlock Text="GPU Tuning" FontSize="18" FontWeight="SemiBold" 
+            <TextBlock Text="{x:Static loc:Strings.TuningView_GpuTuning}" FontSize="18" FontWeight="SemiBold" 
                        Foreground="{StaticResource AccentBrush}" Margin="0,24,0,16"
                        Visibility="{Binding SystemControl.GpuOcSectionVisible, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
@@ -907,9 +908,9 @@
             <Border Style="{StaticResource SurfaceCard}" Padding="20,14" Margin="0,0,0,16"
                     Visibility="{Binding SystemControl.GpuPowerPolicyAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel>
-                    <TextBlock Text="GPU POWER POLICY (read-only)" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{x:Static loc:Strings.TuningView_GpuPowerPolicyReadOnly}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                     <TextBlock Text="{Binding SystemControl.GpuPowerPolicyText}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
-                    <TextBlock Text="What the NVIDIA driver is enforcing right now. A laptop's own firmware can hold this below the driver maximum."
+                    <TextBlock Text="{x:Static loc:Strings.TuningView_WhatTheNvidiaDriverIsEnforcingRightNowALap}"
                                TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
@@ -918,32 +919,32 @@
             <Border Style="{StaticResource SurfaceCard}" Padding="20,14" Margin="0,0,0,16"
                     Visibility="{Binding SystemControl.GpuPowerPolicyAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel>
-                    <TextBlock Text="NVIDIA POWER UNLOCK (advanced, off by default)" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{x:Static loc:Strings.TuningView_NvidiaPowerUnlockAdvancedOffByDefault}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4"/>
                     <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8"
-                               Text="Order: 1) Resolve VBIOS, 2) Apply MAX, 3) restart Windows, 4) Apply CURRENT. On a new NVIDIA driver, press Validate driver once before Apply CURRENT. Raises the GPU's power limit above the laptop maker's setting. MAX is stored in the NVIDIA driver's registry and needs a restart; CURRENT is applied live and resets on reboot. More power means more heat. Based on timmyy123's nvidia-power-control and bobshmo's Prophecy Power Unlocker (1.2.9), used with their permission."/>
-                    <CheckBox Content="Enable NVIDIA power unlock" IsChecked="{Binding SystemControl.NvidiaPower.Enabled}"
+                               Text="{x:Static loc:Strings.TuningView_Order1ResolveVbios2ApplyMax3RestartWindows}"/>
+                    <CheckBox Content="{x:Static loc:Strings.TuningView_EnableNvidiaPowerUnlock}" IsChecked="{Binding SystemControl.NvidiaPower.Enabled}"
                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8"/>
                     <StackPanel Visibility="{Binding SystemControl.NvidiaPower.Enabled, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <TextBlock Text="{Binding SystemControl.NvidiaPower.StatusText}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <TextBlock Text="Target (W)" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0"/>
+                            <TextBlock Text="{x:Static loc:Strings.TuningView_TargetW}" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,8,0"/>
                             <ComboBox ItemsSource="{Binding SystemControl.NvidiaPower.Targets}" SelectedItem="{Binding SystemControl.NvidiaPower.SelectedTarget}" MinWidth="80"/>
                         </StackPanel>
                         <WrapPanel>
-                            <Button Content="1. Resolve VBIOS" Command="{Binding SystemControl.NvidiaPower.ResolveVbiosCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"
-                                    ToolTip="Reads the VBIOS power table. Needs nvflash64.exe (nvflashb.exe on RTX 50 cards) next to OmenCore.exe, or use 'From file'. Apply CURRENT does not need it."/>
-                            <Button Content="From file..." Command="{Binding SystemControl.NvidiaPower.ResolveVbiosFromFileCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"/>
-                            <Button Content="Apply MAX (restart)" Command="{Binding SystemControl.NvidiaPower.ApplyMaxCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"/>
-                            <Button Content="Validate driver" Command="{Binding SystemControl.NvidiaPower.ValidateDriverCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"
+                            <Button Content="{x:Static loc:Strings.TuningView_N1ResolveVbios}" Command="{Binding SystemControl.NvidiaPower.ResolveVbiosCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"
+                                    ToolTip="{x:Static loc:Strings.TuningView_ReadsTheVbiosPowerTableNeedsNvflash64ExeNv}"/>
+                            <Button Content="{x:Static loc:Strings.TuningView_FromFile}" Command="{Binding SystemControl.NvidiaPower.ResolveVbiosFromFileCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"/>
+                            <Button Content="{x:Static loc:Strings.TuningView_ApplyMaxRestart}" Command="{Binding SystemControl.NvidiaPower.ApplyMaxCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"/>
+                            <Button Content="{x:Static loc:Strings.TuningView_ValidateDriver}" Command="{Binding SystemControl.NvidiaPower.ValidateDriverCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"
                                     Visibility="{Binding SystemControl.NvidiaPower.NeedsDriverValidation, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                    ToolTip="Needed once per NVIDIA driver version before Apply CURRENT works on a driver other than 617.14. Sends a request that repeats the driver's own power request and checks nothing changed."/>
-                            <Button Content="Apply CURRENT" Command="{Binding SystemControl.NvidiaPower.ApplyCurrentCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"/>
-                            <Button Content="Remove MAX override" Command="{Binding SystemControl.NvidiaPower.RemoveMaxCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"/>
-                            <Button Content="Refresh" Command="{Binding SystemControl.NvidiaPower.RefreshCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_ValidateDriverTooltip}"/>
+                            <Button Content="{x:Static loc:Strings.TuningView_ApplyCurrent}" Command="{Binding SystemControl.NvidiaPower.ApplyCurrentCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"/>
+                            <Button Content="{x:Static loc:Strings.TuningView_RemoveMaxOverride}" Command="{Binding SystemControl.NvidiaPower.RemoveMaxCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"/>
+                            <Button Content="{x:Static loc:Strings.DashboardView_Refresh}" Command="{Binding SystemControl.NvidiaPower.RefreshCommand}" Style="{StaticResource ModernButton}" Padding="16,8" Margin="0,0,8,4"/>
                         </WrapPanel>
                         <TextBlock Text="{Binding SystemControl.NvidiaPower.ResultText}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                         <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,8,0,0"
-                                   Text="Notes: do not disable PPAB (Dynamic Boost); the adapter limit applies to CPU and GPU together. A graphics driver update can undo the unlock, so check the live values afterwards. The RTX 5050 is untested. If CURRENT will not stick, switch the HP performance mode away and back, then apply again."/>
+                                   Text="{x:Static loc:Strings.TuningView_NotesDoNotDisablePpabDynamicBoostTheAdapte}"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -992,7 +993,7 @@
                                            FontSize="16" FontWeight="SemiBold" 
                                            Foreground="{StaticResource TextPrimaryBrush}"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                    <TextBlock Text="Driver " FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_Driver}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
                                     <TextBlock Text="{Binding SystemControl.GpuDriverVersion}" 
                                                FontSize="11" Foreground="{StaticResource AccentBlueBrush}"/>
                                 </StackPanel>
@@ -1021,7 +1022,7 @@
                                                    Foreground="#8FC7FF"/>
                                     </Border>
                                     <Border Background="#1A1F2A" CornerRadius="10" Padding="8,2"
-                                            ToolTip="Whether the confirmed GPU OC profile is currently authorized to reapply when OmenCore starts. Saving or selecting a profile alone never authorizes a startup write.">
+                                            ToolTip="{x:Static loc:Strings.TuningView_WhetherTheConfirmedGpuOcProfileIsCurrently}">
                                         <TextBlock Text="{Binding SystemControl.GpuOcStartupReapplyChipText}"
                                                    FontSize="10"
                                                    FontWeight="SemiBold"
@@ -1049,7 +1050,7 @@
                                                        Foreground="{StaticResource TextPrimaryBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
-                                        <TextBlock Text="TEMP" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_Temp}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                     
@@ -1065,7 +1066,7 @@
                                                        Foreground="{StaticResource TextPrimaryBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
-                                        <TextBlock Text="POWER" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
+                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                     
@@ -1083,7 +1084,7 @@
                                                            HorizontalAlignment="Center"/>
                                             </StackPanel>
                                         </Grid>
-                                        <TextBlock Text="CLOCK" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
+                                        <TextBlock Text="{x:Static loc:Strings.TuningView_Clock}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -1111,12 +1112,12 @@
                                       Fill="{DynamicResource InfoBrush}" Width="18" Height="18" Stretch="Uniform" 
                                       Margin="0,0,12,0" VerticalAlignment="Top"/>
                                 <TextBlock Grid.Column="1" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                                    <Run Text="GPU UNDERVOLTING:" FontWeight="Bold" Foreground="#64B5F6"/>
-                                    <Run Text=" Modern NVIDIA GPUs auto-manage voltage. To reduce power/heat: lower the"/>
-                                    <Run Text=" Power Limit" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
-                                    <Run Text=" (forces lower voltage at each frequency) or use"/>
-                                    <Run Text=" negative Core Offset" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
-                                    <Run Text=" (reduces boost clocks → less voltage needed). For V/F curve editing, use MSI Afterburner."/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_GpuUndervolting}" FontWeight="Bold" Foreground="#64B5F6"/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_ModernNvidiaGpusAutoManageVoltageToReduceP}"/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_PowerLimit}" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_ForcesLowerVoltageAtEachFrequencyOrUse}"/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_NegativeCoreOffset}" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_ReducesBoostClocksLessVoltageNeededForVFCu}"/>
                                 </TextBlock>
                             </Grid>
                         </Border>
@@ -1134,7 +1135,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Detected GPU Guardrails"
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_DetectedGpuGuardrails}"
                                                FontSize="13"
                                                FontWeight="Bold"
                                                Foreground="{StaticResource TextPrimaryBrush}"/>
@@ -1180,27 +1181,27 @@
                                 <Border Grid.Column="0" Background="{StaticResource AccentBrush}" 
                                         CornerRadius="4" Padding="10,5" Margin="0,0,16,0"
                                         VerticalAlignment="Center">
-                                    <TextBlock Text="ACTIVE" FontSize="10" FontWeight="Bold" 
+                                    <TextBlock Text="{x:Static loc:Strings.AdvancedView_Active}" FontSize="10" FontWeight="Bold" 
                                                Foreground="White" FontFamily="{StaticResource MonospaceFontFamily}"/>
                                 </Border>
                                 
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                     <StackPanel Margin="0,0,24,0">
-                                        <TextBlock Text="CORE" FontSize="9" Foreground="{StaticResource TextMutedBrush}"/>
+                                        <TextBlock Text="{x:Static loc:Strings.TuningView_Core}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"/>
                                         <TextBlock Text="{Binding SystemControl.GpuCoreClockOffset, StringFormat={}{0:+0;-0;0} MHz}" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="16" FontWeight="Bold"
                                                    Foreground="{StaticResource AccentBrush}"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,0">
-                                        <TextBlock Text="MEMORY" FontSize="9" Foreground="{StaticResource TextMutedBrush}"/>
+                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Memory}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"/>
                                         <TextBlock Text="{Binding SystemControl.GpuMemoryClockOffset, StringFormat={}{0:+0;-0;0} MHz}" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="16" FontWeight="Bold"
                                                    Foreground="{StaticResource AccentBlueBrush}"/>
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="POWER" FontSize="9" Foreground="{StaticResource TextMutedBrush}"/>
+                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"/>
                                         <TextBlock Text="{Binding SystemControl.GpuPowerLimitPercent, StringFormat={}{0}%}" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="16" FontWeight="Bold"
@@ -1225,11 +1226,11 @@
                                     Padding="12"
                                     Margin="0,0,0,16">
                                 <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                                    <Run Text="✓ AMD GPU Overclocking (ADL2)" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_AmdGpuOverclockingAdl2}" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
                                     <LineBreak/>
-                                    <Run Text="AMD Radeon GPU overclocking is available via AMD Display Library. Adjust clock offsets and power limits below."/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_AmdRadeonGpuOverclockingIsAvailableViaAmdD}"/>
                                     <LineBreak/>
-                                    <Run Text="Manual apply only: AMD offsets are not saved and do not reapply when OmenCore starts. Reapply after every reboot." FontWeight="SemiBold" Foreground="#FFB74D"/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_ManualApplyOnlyAmdOffsetsAreNotSavedAndDoN}" FontWeight="SemiBold" Foreground="#FFB74D"/>
                                 </TextBlock>
                             </Border>
                             
@@ -1244,7 +1245,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="60"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Core Clock Offset (MHz)" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:Strings.TuningView_CoreClockOffsetMhz}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SystemControl.AmdCoreClockOffset, StringFormat={}{0} MHz}" FontSize="13" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right"/>
                                     <Slider Grid.Row="1" Grid.ColumnSpan="2" Minimum="-500" Maximum="500" 
                                             Value="{Binding SystemControl.AmdCoreClockOffset, Mode=TwoWay}" 
@@ -1263,7 +1264,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="60"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Memory Clock Offset (MHz)" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:Strings.TuningView_MemoryClockOffsetMhz}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SystemControl.AmdMemoryClockOffset, StringFormat={}{0} MHz}" FontSize="13" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right"/>
                                     <Slider Grid.Row="1" Grid.ColumnSpan="2" Minimum="-500" Maximum="500" 
                                             Value="{Binding SystemControl.AmdMemoryClockOffset, Mode=TwoWay}" 
@@ -1282,7 +1283,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="50"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Power Limit (%)" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:Strings.TuningView_PowerLimit_2}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SystemControl.AmdPowerLimitPercent, StringFormat={}{0}%}" FontSize="13" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right"/>
                                     <Slider Grid.Row="1" Grid.ColumnSpan="2" Minimum="-50" Maximum="50" 
                                             Value="{Binding SystemControl.AmdPowerLimitPercent, Mode=TwoWay}" 
@@ -1292,18 +1293,18 @@
                             
                             <!-- AMD Apply / Reset Buttons -->
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
-                                <Button Content="Reset to Default" 
+                                <Button Content="{x:Static loc:Strings.TuningView_ResetToDefault}" 
                                         Style="{StaticResource SecondaryButton}"
                                         Command="{Binding SystemControl.ResetAmdGpuCommand}"
                                         Margin="0,0,8,0" Padding="16,8"
-                                        ToolTip="Restore AMD GPU clocks and power to stock values."
-                                        AutomationProperties.Name="Reset AMD GPU overclock to defaults"/>
-                                <Button Content="Apply AMD GPU OC"
+                                        ToolTip="{x:Static loc:Strings.TuningView_RestoreAmdGpuClocksAndPowerToStockValues}"
+                                        AutomationProperties.Name="{x:Static loc:Strings.TuningView_ResetAmdGpuOverclockToDefaults}"/>
+                                <Button Content="{x:Static loc:Strings.TuningView_ApplyAmdGpuOc}"
                                         Style="{StaticResource ModernButton}"
                                         Command="{Binding SystemControl.ApplyAmdGpuOcCommand}"
                                         Padding="16,8"
-                                        ToolTip="Apply the AMD GPU clock and power offsets above. An unstable overclock can cause driver resets or crashes."
-                                        AutomationProperties.Name="Apply AMD GPU overclock"/>
+                                        ToolTip="{x:Static loc:Strings.TuningView_ApplyTheAmdGpuClockAndPowerOffsetsAboveAnU}"
+                                        AutomationProperties.Name="{x:Static loc:Strings.TuningView_ApplyAmdGpuOverclock}"/>
                             </StackPanel>
                         </StackPanel>
 
@@ -1319,11 +1320,11 @@
                                     Margin="0,0,0,16"
                                     Visibility="{Binding SystemControl.GpuOcNotAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap">
-                                    <Run Text="ℹ️ Clock Offsets Not Available" FontWeight="Bold" Foreground="{DynamicResource InfoBrush}"/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_ClockOffsetsNotAvailable}" FontWeight="Bold" Foreground="{DynamicResource InfoBrush}"/>
                                     <LineBreak/>
-                                    <Run Text="Your GPU doesn't support clock offset adjustments via NVAPI. Power Limit adjustments still work below."/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_YourGpuDoesnTSupportClockOffsetAdjustments}"/>
                                     <LineBreak/>
-                                    <Run Text="For clock OC, use MSI Afterburner or HP Omen Hub."/>
+                                    <Run Text="{x:Static loc:Strings.TuningView_ForClockOcUseMsiAfterburnerOrHpOmenHub}"/>
                                 </TextBlock>
                             </Border>
 
@@ -1336,7 +1337,7 @@
                                     Margin="0,0,0,16"
                                     Visibility="{Binding SystemControl.GpuPowerLimitUnavailable, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <StackPanel>
-                                    <TextBlock Text="Power Limit Locked"
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_PowerLimitLocked}"
                                                FontSize="12"
                                                FontWeight="Bold"
                                                Foreground="#FFB45A"/>
@@ -1358,7 +1359,7 @@
                                     </Grid.ColumnDefinitions>
                                     
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                        <TextBlock Text="POWER LIMIT" FontSize="10" FontWeight="SemiBold"
+                                        <TextBlock Text="{x:Static loc:Strings.TuningView_PowerLimit_3}" FontSize="10" FontWeight="SemiBold"
                                                    Foreground="{StaticResource TextMutedBrush}"/>
                                         <TextBlock Text="{Binding SystemControl.GpuPowerLimitRangeText}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
                                     </StackPanel>
@@ -1395,7 +1396,7 @@
                                     </Grid.ColumnDefinitions>
                                     
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                        <TextBlock Text="CORE CLOCK" FontSize="10" FontWeight="SemiBold"
+                                        <TextBlock Text="{x:Static loc:Strings.TuningView_CoreClock}" FontSize="10" FontWeight="SemiBold"
                                                    Foreground="{StaticResource TextMutedBrush}"/>
                                         <TextBlock Text="{Binding SystemControl.GpuCoreOffsetRangeText}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
                                     </StackPanel>
@@ -1431,7 +1432,7 @@
                                     </Grid.ColumnDefinitions>
                                     
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                        <TextBlock Text="MEM CLOCK" FontSize="10" FontWeight="SemiBold"
+                                        <TextBlock Text="{x:Static loc:Strings.TuningView_MemClock}" FontSize="10" FontWeight="SemiBold"
                                                    Foreground="{StaticResource TextMutedBrush}"/>
                                         <TextBlock Text="{Binding SystemControl.GpuMemoryOffsetRangeText}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
                                     </StackPanel>
@@ -1463,33 +1464,33 @@
                                        Margin="0,0,0,10"
                                        TextWrapping="Wrap"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Content="Test Apply" 
+                                <Button Content="{x:Static loc:Strings.TuningView_TestApply}" 
                                     Style="{StaticResource SecondaryButton}"
                                     Command="{Binding SystemControl.TestGpuOcCommand}"
                                     Padding="16,8" Margin="0,0,8,0"
-                                    ToolTip="Apply these GPU settings temporarily so you can check stability. They revert automatically unless you press Keep."
-                                    AutomationProperties.Name="Test GPU overclock temporarily"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_ApplyTheseGpuSettingsTemporarilySoYouCanCh}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_TestGpuOverclockTemporarily}"/>
 
-                                <Button Content="Keep"
+                                <Button Content="{x:Static loc:Strings.TuningView_Keep}"
                                     Style="{StaticResource ModernButton}"
                                     Command="{Binding SystemControl.ConfirmGpuOcTestCommand}"
                                     Padding="16,8" Margin="0,0,8,0"
-                                    ToolTip="Confirm the settings you are currently testing and stop them from reverting."
-                                    AutomationProperties.Name="Keep tested GPU overclock"/>
+                                    ToolTip="{x:Static loc:Strings.TuningView_ConfirmTheSettingsYouAreCurrentlyTestingAn}"
+                                    AutomationProperties.Name="{x:Static loc:Strings.TuningView_KeepTestedGpuOverclock}"/>
 
-                                <Button Content="Apply GPU Settings"
+                                <Button Content="{x:Static loc:Strings.TuningView_ApplyGpuSettings}"
                                         Style="{StaticResource ModernButton}"
                                         Command="{Binding SystemControl.ApplyGpuOcCommand}"
                                         Padding="16,8" Margin="0,0,8,0"
-                                        ToolTip="Apply the GPU clock, memory, and power offsets above. An unstable overclock can cause driver resets or crashes."
-                                        AutomationProperties.Name="Apply NVIDIA GPU overclock"/>
+                                        ToolTip="{x:Static loc:Strings.TuningView_ApplyTheGpuClockMemoryAndPowerOffsetsAbove}"
+                                        AutomationProperties.Name="{x:Static loc:Strings.TuningView_ApplyNvidiaGpuOverclock}"/>
 
-                                <Button Content="Reset to Defaults"
+                                <Button Content="{x:Static loc:Strings.SettingsView_ResetToDefaults}"
                                         Style="{StaticResource SecondaryButton}"
                                         Command="{Binding SystemControl.ResetGpuOcCommand}"
                                         Padding="16,8"
-                                        ToolTip="Restore GPU clocks, memory, and power limit to stock values."
-                                        AutomationProperties.Name="Reset NVIDIA GPU overclock to defaults"/>
+                                        ToolTip="{x:Static loc:Strings.TuningView_RestoreGpuClocksMemoryAndPowerLimitToStock}"
+                                        AutomationProperties.Name="{x:Static loc:Strings.TuningView_ResetNvidiaGpuOverclockToDefaults}"/>
                             </StackPanel>
 
                             <TextBlock Text="{Binding SystemControl.GpuOcTestStatusText}"
@@ -1507,9 +1508,9 @@
                     Visibility="{Binding SystemControl.NoTuningAvailable, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}">
                 <StackPanel HorizontalAlignment="Center">
                     <TextBlock Text="🔧" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,16"/>
-                    <TextBlock Text="No Tuning Features Available" FontSize="18" FontWeight="SemiBold" 
+                    <TextBlock Text="{x:Static loc:Strings.TuningView_NoTuningFeaturesAvailable}" FontSize="18" FontWeight="SemiBold" 
                                Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                    <TextBlock Text="Your system doesn't support CPU undervolting, power limit control, or GPU overclocking through OmenCore."
+                    <TextBlock Text="{x:Static loc:Strings.TuningView_YourSystemDoesnTSupportCpuUndervoltingPowe}"
                                FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" 
                                TextWrapping="Wrap" TextAlignment="Center" MaxWidth="500"/>
                 </StackPanel>

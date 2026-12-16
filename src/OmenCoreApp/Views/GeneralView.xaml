@@ -1,6 +1,7 @@
 <UserControl x:Class="OmenCore.Views.GeneralView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:OmenCore.Localization"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:controls="clr-namespace:OmenCore.Controls"
@@ -123,8 +124,8 @@
                     <StackPanel Grid.Column="0" Orientation="Horizontal">
                         <Image Source="{Binding BrandLogoPath}" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="PERFORMANCE &amp; COOLING" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                            <TextBlock Text="Quick profile selection for optimal system tuning" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,2,0,0" />
+                            <TextBlock Text="{x:Static loc:Strings.GeneralView_PerformanceCooling}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="{x:Static loc:Strings.GeneralView_QuickProfileSelectionForOptimalSystemTunin}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
                     
@@ -134,7 +135,7 @@
                             <Ellipse Width="8" Height="8" Fill="{StaticResource AccentGreenBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding CurrentPerformanceModeDisplay}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text=" · " FontSize="12" Foreground="{StaticResource TextTertiaryBrush}" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding CurrentFanMode}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding CurrentFanModeDisplay}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -157,8 +158,8 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="🌡️" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <StackPanel>
-                                <TextBlock Text="THERMAL SAFETY ACTIVE" FontSize="10" FontWeight="Bold" Foreground="#9AE83A"/>
-                                <TextBlock Text="Temperature critical — fans running at Max. Quiet curve will resume when temp drops." 
+                                <TextBlock Text="{x:Static loc:Strings.GeneralView_ThermalSafetyActive}" FontSize="10" FontWeight="Bold" Foreground="#9AE83A"/>
+                                <TextBlock Text="{x:Static loc:Strings.GeneralView_TemperatureCriticalFansRunningAtMaxQuietCu}" 
                                            FontSize="10" Foreground="#7ACC2A" TextWrapping="Wrap"/>
                             </StackPanel>
                         </StackPanel>
@@ -174,9 +175,9 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
                                 <TextBlock Text="⚡" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="QUICK PROFILES" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{x:Static loc:Strings.GeneralView_QuickProfiles}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="2" Text="Click to activate" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="{x:Static loc:Strings.GeneralView_ClickToActivate}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
 
@@ -189,8 +190,8 @@
                                 BorderThickness="2"
                                 MouseLeftButtonUp="Profile_Performance_Click"
                                 KeyDown="Profile_Performance_KeyDown"
-                                AutomationProperties.Name="Performance profile: maximum CPU/GPU power and aggressive fans"
-                                ToolTip="Maximum CPU/GPU power limits and aggressive fan curves for gaming and heavy workloads">
+                                AutomationProperties.Name="{x:Static loc:Strings.GeneralView_PerformanceProfileMaximumCpuGpuPowerAndAgg}"
+                                ToolTip="{x:Static loc:Strings.GeneralView_MaximumCpuGpuPowerLimitsAndAggressiveFanCu}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -211,18 +212,18 @@
                                     <TextBlock Text="🔥" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 
-                                <TextBlock Grid.Row="1" Text="Performance" FontSize="15" FontWeight="Bold" 
+                                <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.AdvancedView_Performance}" FontSize="15" FontWeight="Bold" 
                                            Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Row="2" Text="MAXIMUM OUTPUT" FontSize="9" FontWeight="SemiBold" Foreground="#FF6B35" 
+                                <TextBlock Grid.Row="2" Text="{x:Static loc:Strings.GeneralView_MaximumOutput}" FontSize="9" FontWeight="SemiBold" Foreground="#FF6B35" 
                                            HorizontalAlignment="Center" Margin="0,4,0,8"/>
                                 
                                 <!-- Feature Tags -->
                                 <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
                                     <Border Background="#20FF6B35" CornerRadius="4" Padding="6,3" Margin="0,0,4,0">
-                                        <TextBlock Text="Max Power" FontSize="9" Foreground="#FF6B35"/>
+                                        <TextBlock Text="{x:Static loc:Strings.AdvancedView_MaxPower}" FontSize="9" Foreground="#FF6B35"/>
                                     </Border>
                                     <Border Background="#20FF6B35" CornerRadius="4" Padding="6,3">
-                                        <TextBlock Text="High Fans" FontSize="9" Foreground="#FF6B35"/>
+                                        <TextBlock Text="{x:Static loc:Strings.AdvancedView_HighFans}" FontSize="9" Foreground="#FF6B35"/>
                                     </Border>
                                 </StackPanel>
                                 
@@ -230,7 +231,7 @@
                                 <Border Grid.Row="4" Background="#26FF6B35" BorderBrush="#FF6B35" BorderThickness="1" CornerRadius="6" Padding="12,5" 
                                         HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
                                         Visibility="{Binding IsPerformanceSelected, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="✓ ACTIVE" FontSize="10" FontWeight="Bold" Foreground="#FF6B35" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{x:Static loc:Strings.GeneralView_Active}" FontSize="10" FontWeight="Bold" Foreground="#FF6B35" HorizontalAlignment="Center"/>
                                 </Border>
                             </Grid>
                         </Border>
@@ -242,8 +243,8 @@
                                 BorderThickness="2"
                                 MouseLeftButtonUp="Profile_Balanced_Click"
                                 KeyDown="Profile_Balanced_KeyDown"
-                                AutomationProperties.Name="Balanced profile: default HP power and thermals"
-                                ToolTip="Default HP profile — balanced power and thermals for everyday use">
+                                AutomationProperties.Name="{x:Static loc:Strings.GeneralView_BalancedProfileDefaultHpPowerAndThermals}"
+                                ToolTip="{x:Static loc:Strings.GeneralView_DefaultHpProfileBalancedPowerAndThermalsFo}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -263,24 +264,24 @@
                                     <TextBlock Text="⚖️" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 
-                                <TextBlock Grid.Row="1" Text="Balanced" FontSize="15" FontWeight="Bold" 
+                                <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.AdvancedView_Balanced}" FontSize="15" FontWeight="Bold" 
                                            Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Row="2" Text="RECOMMENDED" FontSize="9" FontWeight="SemiBold" Foreground="#00D4FF" 
+                                <TextBlock Grid.Row="2" Text="{x:Static loc:Strings.AdvancedView_Recommended}" FontSize="9" FontWeight="SemiBold" Foreground="#00D4FF" 
                                            HorizontalAlignment="Center" Margin="0,4,0,8"/>
                                 
                                 <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
                                     <Border Background="#2000D4FF" CornerRadius="4" Padding="6,3" Margin="0,0,4,0">
-                                        <TextBlock Text="Default" FontSize="9" Foreground="#00D4FF"/>
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_Default}" FontSize="9" Foreground="#00D4FF"/>
                                     </Border>
                                     <Border Background="#2000D4FF" CornerRadius="4" Padding="6,3">
-                                        <TextBlock Text="Auto Fans" FontSize="9" Foreground="#00D4FF"/>
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_AutoFans}" FontSize="9" Foreground="#00D4FF"/>
                                     </Border>
                                 </StackPanel>
                                 
                                 <Border Grid.Row="4" Background="#2600D4FF" BorderBrush="#00D4FF" BorderThickness="1" CornerRadius="6" Padding="12,5" 
                                         HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
                                         Visibility="{Binding IsBalancedSelected, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="✓ ACTIVE" FontSize="10" FontWeight="Bold" Foreground="#00D4FF" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{x:Static loc:Strings.GeneralView_Active}" FontSize="10" FontWeight="Bold" Foreground="#00D4FF" HorizontalAlignment="Center"/>
                                 </Border>
                             </Grid>
                         </Border>
@@ -292,8 +293,8 @@
                                 BorderThickness="2"
                                 MouseLeftButtonUp="Profile_Quiet_Click"
                                 KeyDown="Profile_Quiet_KeyDown"
-                                AutomationProperties.Name="Quiet profile: reduced power and minimal fan speed"
-                                ToolTip="Reduced power limits and minimal fan speed for silent operation">
+                                AutomationProperties.Name="{x:Static loc:Strings.GeneralView_QuietProfileReducedPowerAndMinimalFanSpeed}"
+                                ToolTip="{x:Static loc:Strings.GeneralView_ReducedPowerLimitsAndMinimalFanSpeedForSil}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -313,24 +314,24 @@
                                     <TextBlock Text="🔇" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 
-                                <TextBlock Grid.Row="1" Text="Quiet" FontSize="15" FontWeight="Bold" 
+                                <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.AdvancedView_Quiet}" FontSize="15" FontWeight="Bold" 
                                            Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Row="2" Text="SILENT OPERATION" FontSize="9" FontWeight="SemiBold" Foreground="#00FF88" 
+                                <TextBlock Grid.Row="2" Text="{x:Static loc:Strings.AdvancedView_SilentOperation}" FontSize="9" FontWeight="SemiBold" Foreground="#00FF88" 
                                            HorizontalAlignment="Center" Margin="0,4,0,8"/>
                                 
                                 <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
                                     <Border Background="#2000FF88" CornerRadius="4" Padding="6,3" Margin="0,0,4,0">
-                                        <TextBlock Text="Power Save" FontSize="9" Foreground="#00FF88"/>
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_PowerSave}" FontSize="9" Foreground="#00FF88"/>
                                     </Border>
                                     <Border Background="#2000FF88" CornerRadius="4" Padding="6,3">
-                                        <TextBlock Text="Low Fans" FontSize="9" Foreground="#00FF88"/>
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_LowFans}" FontSize="9" Foreground="#00FF88"/>
                                     </Border>
                                 </StackPanel>
                                 
                                 <Border Grid.Row="4" Background="#2600FF88" BorderBrush="#00FF88" BorderThickness="1" CornerRadius="6" Padding="12,5" 
                                         HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
                                         Visibility="{Binding IsQuietSelected, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="✓ ACTIVE" FontSize="10" FontWeight="Bold" Foreground="#00FF88" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{x:Static loc:Strings.GeneralView_Active}" FontSize="10" FontWeight="Bold" Foreground="#00FF88" HorizontalAlignment="Center"/>
                                 </Border>
                             </Grid>
                         </Border>
@@ -342,8 +343,8 @@
                                 BorderThickness="2"
                                 MouseLeftButtonUp="Profile_Custom_Click"
                                 KeyDown="Profile_Custom_KeyDown"
-                                AutomationProperties.Name="Custom profile: user-defined fan curves and power settings"
-                                ToolTip="User-defined fan curves and power settings via the Custom tab">
+                                AutomationProperties.Name="{x:Static loc:Strings.GeneralView_CustomProfileUserDefinedFanCurvesAndPowerS}"
+                                ToolTip="{x:Static loc:Strings.GeneralView_UserDefinedFanCurvesAndPowerSettingsViaThe}">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -363,24 +364,24 @@
                                     <TextBlock Text="⚙️" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 
-                                <TextBlock Grid.Row="1" Text="Custom" FontSize="15" FontWeight="Bold" 
+                                <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.FanControlView_Custom}" FontSize="15" FontWeight="Bold" 
                                            Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Row="2" Text="ADVANCED CONTROL" FontSize="9" FontWeight="SemiBold" Foreground="#A855F7" 
+                                <TextBlock Grid.Row="2" Text="{x:Static loc:Strings.GeneralView_AdvancedControl}" FontSize="9" FontWeight="SemiBold" Foreground="#A855F7" 
                                            HorizontalAlignment="Center" Margin="0,4,0,8"/>
                                 
                                 <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
                                     <Border Background="#20A855F7" CornerRadius="4" Padding="6,3" Margin="0,0,4,0">
-                                        <TextBlock Text="Manual" FontSize="9" Foreground="#A855F7"/>
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_Manual}" FontSize="9" Foreground="#A855F7"/>
                                     </Border>
                                     <Border Background="#20A855F7" CornerRadius="4" Padding="6,3">
-                                        <TextBlock Text="Custom Tab" FontSize="9" Foreground="#A855F7"/>
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_CustomTab}" FontSize="9" Foreground="#A855F7"/>
                                     </Border>
                                 </StackPanel>
                                 
                                 <Border Grid.Row="4" Background="#26A855F7" BorderBrush="#A855F7" BorderThickness="1" CornerRadius="6" Padding="12,5" 
                                         HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
                                         Visibility="{Binding IsCustomSelected, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="✓ ACTIVE" FontSize="10" FontWeight="Bold" Foreground="#A855F7" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{x:Static loc:Strings.GeneralView_Active}" FontSize="10" FontWeight="Bold" Foreground="#A855F7" HorizontalAlignment="Center"/>
                                 </Border>
                             </Grid>
                         </Border>
@@ -398,7 +399,7 @@
 
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
                         <TextBlock Text="🌀" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="FAN MODE" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static loc:Strings.DashboardView_FanMode}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <UniformGrid Grid.Column="1" Rows="1" Columns="3">
@@ -409,9 +410,9 @@
                                 BorderBrush="{Binding FanQuickModeBorder_Max}" BorderThickness="2"
                                 MouseLeftButtonUp="FanQuickMode_Max_Click"
                                 KeyDown="FanQuickMode_Max_KeyDown"
-                                AutomationProperties.Name="Fan mode: Max"
-                                ToolTip="Fans run at maximum speed regardless of the active performance profile">
-                            <TextBlock Text="Max" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                AutomationProperties.Name="{x:Static loc:Strings.GeneralView_FanModeMax}"
+                                ToolTip="{x:Static loc:Strings.GeneralView_FansRunAtMaximumSpeedRegardlessOfTheActive}">
+                            <TextBlock Text="{x:Static loc:Strings.FanControlView_Max}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"
                                        Foreground="{StaticResource TextPrimaryBrush}"/>
                         </Border>
 
@@ -422,9 +423,9 @@
                                 BorderBrush="{Binding FanQuickModeBorder_Auto}" BorderThickness="2"
                                 MouseLeftButtonUp="FanQuickMode_Auto_Click"
                                 KeyDown="FanQuickMode_Auto_KeyDown"
-                                AutomationProperties.Name="Fan mode: Profile controlled, automatic"
-                                ToolTip="Fans follow the active performance profile / BIOS auto curve">
-                            <TextBlock Text="Profile Controlled (Auto)" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                AutomationProperties.Name="{x:Static loc:Strings.GeneralView_FanModeProfileControlledAutomatic}"
+                                ToolTip="{x:Static loc:Strings.GeneralView_FansFollowTheActivePerformanceProfileBiosA}">
+                            <TextBlock Text="{x:Static loc:Strings.GeneralView_ProfileControlledAuto}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"
                                        Foreground="{StaticResource TextPrimaryBrush}"/>
                         </Border>
 
@@ -435,9 +436,9 @@
                                 BorderBrush="{Binding FanQuickModeBorder_Custom}" BorderThickness="2"
                                 MouseLeftButtonUp="FanQuickMode_Custom_Click"
                                 KeyDown="FanQuickMode_Custom_KeyDown"
-                                AutomationProperties.Name="Fan mode: Custom"
-                                ToolTip="Open the Custom tab to set a manual fan curve">
-                            <TextBlock Text="Custom" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                AutomationProperties.Name="{x:Static loc:Strings.GeneralView_FanModeCustom}"
+                                ToolTip="{x:Static loc:Strings.GeneralView_OpenTheCustomTabToSetAManualFanCurve}">
+                            <TextBlock Text="{x:Static loc:Strings.FanControlView_Custom}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"
                                        Foreground="{StaticResource TextPrimaryBrush}"/>
                         </Border>
                     </UniformGrid>
@@ -500,7 +501,7 @@
                                     <ColumnDefinition Width="50"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="TEMP" Style="{StaticResource GaugeLabel}"/>
+                                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.GeneralView_Temp}" Style="{StaticResource GaugeLabel}"/>
                                 <Grid Grid.Column="1">
                                     <ProgressBar Value="{Binding CpuTemp, Mode=OneWay}" Maximum="100" Height="8" 
                                                  Background="#1A1A1E" Foreground="{StaticResource AccentBrush}">
@@ -518,7 +519,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="50"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="LOAD" Style="{StaticResource GaugeLabel}"/>
+                                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.GeneralView_Load}" Style="{StaticResource GaugeLabel}"/>
                                 <Grid Grid.Column="1">
                                     <ProgressBar Value="{Binding CpuLoad, Mode=OneWay}" Maximum="100" Height="8" 
                                                  Background="#1A1A1E" Foreground="{StaticResource WarningBrush}">
@@ -541,7 +542,7 @@
                                     
                                     <!-- Power -->
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="POWER" Style="{StaticResource GaugeLabel}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" Style="{StaticResource GaugeLabel}" HorizontalAlignment="Center"/>
                                         <TextBlock Text="{Binding CpuPowerDisplay}"
                                                    ToolTip="{Binding CpuPowerTooltip}"
                                                    FontSize="18" FontWeight="Bold"
@@ -551,7 +552,7 @@
                                     
                                     <!-- Fan -->
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="🌀 FAN" Style="{StaticResource GaugeLabel}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_Fan}" Style="{StaticResource GaugeLabel}" HorizontalAlignment="Center"/>
                                         <TextBlock Text="{Binding CpuFanRpm, StringFormat={}{0}}" FontSize="18" FontWeight="Bold" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}" Foreground="{StaticResource AccentBrush}" 
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
@@ -611,7 +612,7 @@
                                     <ColumnDefinition Width="50"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="TEMP" Style="{StaticResource GaugeLabel}"/>
+                                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.GeneralView_Temp}" Style="{StaticResource GaugeLabel}"/>
                                 <Grid Grid.Column="1">
                                     <ProgressBar Value="{Binding GpuTemp, Mode=OneWay}" Maximum="100" Height="8" 
                                                  Background="#1A1A1E" Foreground="{StaticResource AccentBlueBrush}">
@@ -629,7 +630,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="50"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="LOAD" Style="{StaticResource GaugeLabel}"/>
+                                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.GeneralView_Load}" Style="{StaticResource GaugeLabel}"/>
                                 <Grid Grid.Column="1">
                                     <ProgressBar Value="{Binding GpuLoad, Mode=OneWay}" Maximum="100" Height="8" 
                                                  Background="#1A1A1E" Foreground="{StaticResource WarningBrush}">
@@ -652,7 +653,7 @@
                                     
                                     <!-- Power -->
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="POWER" Style="{StaticResource GaugeLabel}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" Style="{StaticResource GaugeLabel}" HorizontalAlignment="Center"/>
                                         <TextBlock Text="{Binding GpuPowerDisplay}"
                                                    ToolTip="{Binding GpuPowerTooltip}"
                                                    FontSize="18" FontWeight="Bold"
@@ -662,7 +663,7 @@
                                     
                                     <!-- Fan -->
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="🌀 FAN" Style="{StaticResource GaugeLabel}" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_Fan}" Style="{StaticResource GaugeLabel}" HorizontalAlignment="Center"/>
                                         <TextBlock Text="{Binding GpuFanRpm, StringFormat={}{0}}" FontSize="18" FontWeight="Bold" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}" Foreground="{StaticResource AccentBlueBrush}" 
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
@@ -693,7 +694,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Orientation="Horizontal">
                                     <TextBlock Text="💾" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="SYSTEM" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{x:Static loc:Strings.GeneralView_System}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <Border Grid.Column="2" Background="{StaticResource AccentPurpleBrush}" 
                                         CornerRadius="4" Padding="8,4" Opacity="0.9">
@@ -711,7 +712,7 @@
                                     <ColumnDefinition Width="50"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="RAM" Style="{StaticResource GaugeLabel}"/>
+                                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.GeneralView_Ram}" Style="{StaticResource GaugeLabel}"/>
                                 <Grid Grid.Column="1">
                                     <ProgressBar Value="{Binding RamPercent, Mode=OneWay}" Maximum="100" Height="8" 
                                                  Background="#1A1A1E" Foreground="{StaticResource AccentPurpleBrush}">
@@ -728,7 +729,7 @@
                                     <ColumnDefinition Width="50"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="USED" Style="{StaticResource GaugeLabel}"/>
+                                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.GeneralView_Used}" Style="{StaticResource GaugeLabel}"/>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                                     <TextBlock Text="{Binding RamUsedGb, StringFormat={}{0:F1}}" FontSize="14" FontWeight="Bold" 
                                                FontFamily="{StaticResource MonospaceFontFamily}" Foreground="{StaticResource AccentPurpleBrush}"/>
@@ -752,7 +753,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="⚡ MODE" Style="{StaticResource GaugeLabel}"/>
+                                        <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.GeneralView_Mode}" Style="{StaticResource GaugeLabel}"/>
                                         <TextBlock Grid.Column="1" Text="{Binding CurrentPerformanceModeDisplay}" 
                                                    Style="{StaticResource GaugeValue}" Foreground="{DynamicResource ModeAccentBrush}"/>
                                     </Grid>
@@ -763,8 +764,8 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="🌀 FANS" Style="{StaticResource GaugeLabel}"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding CurrentFanMode}" 
+                                        <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.GeneralView_Fans}" Style="{StaticResource GaugeLabel}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding CurrentFanModeDisplay}"
                                                    Style="{StaticResource GaugeValue}" Foreground="{StaticResource TextPrimaryBrush}"/>
                                     </Grid>
                                 </Grid>

@@ -1,4 +1,5 @@
 using System;
+using OmenCore.Localization;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -91,7 +92,7 @@ namespace OmenCore.ViewModels
             }
         }
 
-        public string ScanStatusText => IsScanning ? "Scanning game libraries..." : $"{FilteredGames.Count} games found";
+        public string ScanStatusText => IsScanning ? Strings.GameLibraryViewModel_Scanning : string.Format(Strings.GameLibraryViewModel_ScanStatus, FilteredGames.Count);
 
         public string SearchFilter
         {
@@ -234,7 +235,7 @@ namespace OmenCore.ViewModels
             {
                 var dialog = new OpenFileDialog
                 {
-                    Title = "Select game executable",
+                    Title = Strings.GameProfile_SelectExecutableTitle,
                     Filter = "Executable Files (*.exe)|*.exe|All Files (*.*)|*.*",
                     Multiselect = true,
                     CheckFileExists = true
@@ -524,7 +525,7 @@ namespace OmenCore.ViewModels
             }
         }
 
-        public string ProfileStatusText => HasProfile ? $"Profile: {ProfileName}" : "No profile";
+        public string ProfileStatusText => HasProfile ? string.Format(Strings.GameLibraryViewModel_ProfileStatusFormat, ProfileName) : Strings.GameLibraryViewModel_NoProfile;
         public string ProfileStatusIcon => HasProfile ? "✓" : "○";
 
         public string PlatformIcon => Platform switch

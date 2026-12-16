@@ -1,6 +1,7 @@
 <UserControl x:Class="OmenCore.Views.GameLibraryView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:OmenCore.Localization"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d" 
@@ -88,11 +89,11 @@
 
         <!-- Header -->
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock Text="🎮 Game Library" 
+            <TextBlock Text="{x:Static loc:Strings.GameLibraryView_GameLibrary}" 
                        FontSize="24" 
                        FontWeight="Bold" 
                        Foreground="White"/>
-            <TextBlock Text="Automatically detected games from Steam, Epic, GOG, and more" 
+            <TextBlock Text="{x:Static loc:Strings.GameLibraryView_AutomaticallyDetectedGamesFromSteamEpicGog}" 
                        FontSize="12" 
                        Foreground="#888" 
                        Margin="0,4,0,0"/>
@@ -142,7 +143,7 @@
                                             <Setter.Value>
                                                 <VisualBrush Stretch="None" AlignmentX="Left">
                                                     <VisualBrush.Visual>
-                                                        <TextBlock Text="Search games..." Foreground="#666" Margin="2,0,0,0"/>
+                                                        <TextBlock Text="{x:Static loc:Strings.GameLibraryView_SearchGames}" Foreground="#666" Margin="2,0,0,0"/>
                                                     </VisualBrush.Visual>
                                                 </VisualBrush>
                                             </Setter.Value>
@@ -159,6 +160,7 @@
             <ComboBox Grid.Column="1" 
                       ItemsSource="{Binding PlatformFilters}"
                       SelectedItem="{Binding PlatformFilter}"
+                      ItemTemplate="{StaticResource PlatformFilterItemTemplate}"
                       Width="120"
                       Margin="0,0,12,0"
                       Background="#252525"
@@ -169,11 +171,11 @@
             <Button Grid.Column="2" 
                     Command="{Binding ScanLibraryCommand}"
                     Style="{StaticResource ActionButtonStyle}"
-                    ToolTip="Rescan all game platforms"
+                    ToolTip="{x:Static loc:Strings.GameLibraryView_RescanAllGamePlatforms}"
                     Margin="0,0,8,0">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="🔄" Margin="0,0,6,0"/>
-                    <TextBlock Text="Scan"/>
+                    <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_Scan}"/>
                 </StackPanel>
             </Button>
 
@@ -181,10 +183,10 @@
             <Button Grid.Column="3"
                     Command="{Binding AddGameCommand}"
                     Style="{StaticResource SecondaryButtonStyle}"
-                    ToolTip="Manually add a game executable">
+                    ToolTip="{x:Static loc:Strings.GameLibraryView_ManuallyAddAGameExecutable}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="📌" Margin="0,0,6,0"/>
-                    <TextBlock Text="Add Game"/>
+                    <TextBlock Text="{x:Static loc:Strings.GameLibraryView_AddGame}"/>
                 </StackPanel>
             </Button>
         </Grid>
@@ -201,7 +203,7 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
                     <Path Data="{StaticResource IconSearch}" Fill="{StaticResource AccentBrush}" Width="48" Height="48" Stretch="Uniform" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Scanning game libraries..." 
+                    <TextBlock Text="{x:Static loc:Strings.GameLibraryView_ScanningGameLibraries}" 
                                Foreground="#888" 
                                FontSize="14"
                                Margin="0,12,0,0"/>
@@ -316,11 +318,11 @@
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Foreground" Value="#666"/>
-                                                            <Setter Property="Text" Value="No Profile"/>
+                                                            <Setter Property="Text" Value="{x:Static loc:Strings.Setter_NoProfile}"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding HasProfile}" Value="True">
                                                                     <Setter Property="Foreground" Value="#7ddf7d"/>
-                                                                    <Setter Property="Text" Value="Profile"/>
+                                                                    <Setter Property="Text" Value="{x:Static loc:Strings.Setter_Profile}"/>
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -366,29 +368,29 @@
                 <Button Command="{Binding LaunchGameCommand}"
                         Style="{StaticResource SecondaryButtonStyle}"
                         Margin="0,0,8,0"
-                        ToolTip="Launch selected game">
+                        ToolTip="{x:Static loc:Strings.GameLibraryView_LaunchSelectedGame}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="▶" Margin="0,0,6,0"/>
-                        <TextBlock Text="Launch"/>
+                        <TextBlock Text="{x:Static loc:Strings.GameLibraryView_Launch}"/>
                     </StackPanel>
                 </Button>
 
                 <Button Command="{Binding CreateProfileCommand}"
                         Style="{StaticResource ActionButtonStyle}"
                         Margin="0,0,8,0"
-                        ToolTip="Create performance profile for selected game">
+                        ToolTip="{x:Static loc:Strings.GameLibraryView_CreatePerformanceProfileForSelectedGame}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="➕" Margin="0,0,6,0"/>
-                        <TextBlock Text="Create Profile"/>
+                        <TextBlock Text="{x:Static loc:Strings.GameLibraryView_CreateProfile}"/>
                     </StackPanel>
                 </Button>
 
                 <Button Command="{Binding EditProfileCommand}"
                         Style="{StaticResource SecondaryButtonStyle}"
-                        ToolTip="Edit existing profile">
+                        ToolTip="{x:Static loc:Strings.GameLibraryView_EditExistingProfile}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="✏️" Margin="0,0,6,0"/>
-                        <TextBlock Text="Edit Profile"/>
+                        <TextBlock Text="{x:Static loc:Strings.GameLibraryView_EditProfile}"/>
                     </StackPanel>
                 </Button>
             </StackPanel>

@@ -8,6 +8,7 @@ using System.Windows.Input;
 using OmenCore.Models;
 using OmenCore.Services;
 using OmenCore.Utils;
+using OmenCore.Localization;
 
 namespace OmenCore.ViewModels
 {
@@ -157,7 +158,7 @@ namespace OmenCore.ViewModels
                 if (showStatus)
                 {
                     UpdateBannerVisible = true;
-                    UpdateBannerMessage = "Checking for updates...";
+                    UpdateBannerMessage = Strings.UpdateViewModel_CheckingForUpdates;
                 }
 
                 var result = await _autoUpdateService.CheckForUpdatesAsync();
@@ -180,7 +181,7 @@ namespace OmenCore.ViewModels
 
                     _availableUpdate = result.LatestVersion;
                     _updateInstallBlocked = false;
-                    UpdateBannerMessage = $"Update available: v{_availableUpdate.VersionString} (Current {AppVersionLabel})";
+                    UpdateBannerMessage = string.Format(Strings.UpdateViewModel_UpdateAvailableFormat, _availableUpdate.VersionString, AppVersionLabel);
                     UpdateBannerVisible = true;
                 }
                 else
@@ -189,7 +190,7 @@ namespace OmenCore.ViewModels
                     _updateInstallBlocked = false;
                     if (showStatus)
                     {
-                        UpdateBannerMessage = "You are running the latest version.";
+                        UpdateBannerMessage = Strings.UpdateViewModel_YouAreRunningLatest;
                         UpdateBannerVisible = true;
                         // Auto-hide after 3 seconds
                         _ = AutoHideLatestVersionBannerAsync();
@@ -216,7 +217,7 @@ namespace OmenCore.ViewModels
             try
             {
                 await Task.Delay(3000);
-                if (UpdateBannerMessage == "You are running the latest version.")
+                if (UpdateBannerMessage == Strings.UpdateViewModel_YouAreRunningLatest)
                 {
                     UpdateBannerVisible = false;
                     UpdateBannerMessage = string.Empty;
@@ -239,8 +240,8 @@ namespace OmenCore.ViewModels
             {
                 UpdateDownloadInProgress = true;
                 UpdateDownloadProgress = 0;
-                UpdateBannerMessage = $"Downloading v{_availableUpdate.VersionString} ({_availableUpdate.FileSizeFormatted})";
-                UpdateDownloadStatus = "Initializing download...";
+                UpdateBannerMessage = string.Format(Strings.UpdateViewModel_DownloadingFormat, _availableUpdate.VersionString, _availableUpdate.FileSizeFormatted);
+                UpdateDownloadStatus = Strings.UpdateViewModel_InitializingDownload;
 
                 _logging.Info($"Starting update download: v{_availableUpdate.VersionString}");
 
@@ -250,17 +251,17 @@ namespace OmenCore.ViewModels
                 {
                     var hashMissing = string.IsNullOrWhiteSpace(_availableUpdate?.Sha256Hash);
                     UpdateBannerMessage = hashMissing
-                        ? "Update requires manual download (missing SHA256 in release notes)."
-                        : "Download failed. Check Release Notes for manual download.";
-                    UpdateDownloadStatus = hashMissing ? "Install blocked until SHA256 is provided" : "Download failed";
+                        ? Strings.UpdateViewModel_ManualDownloadRequired
+                        : Strings.UpdateViewModel_DownloadFailedManual;
+                    UpdateDownloadStatus = hashMissing ? Strings.UpdateViewModel_InstallBlockedSha : Strings.UpdateViewModel_DownloadFailed;
                     _updateInstallBlocked = hashMissing;
                     _logging.Warn("Update download unavailable; missing hash or download error");
                     RefreshUpdateCommands();
                     return;
                 }
 
-                UpdateBannerMessage = "Installing update...";
-                UpdateDownloadStatus = "Launching installer...";
+                UpdateBannerMessage = Strings.UpdateViewModel_Installing;
+                UpdateDownloadStatus = Strings.UpdateViewModel_LaunchingInstaller;
 
                 _logging.Info($"Installing update from {System.IO.Path.GetFileName(installerPath)}");
 
@@ -269,11 +270,11 @@ namespace OmenCore.ViewModels
                 if (!installResult.Success)
                 {
                     UpdateBannerMessage = installResult.Message;
-                    UpdateDownloadStatus = "Installation failed";
+                    UpdateDownloadStatus = Strings.UpdateViewModel_InstallationFailed;
                     _logging.ErrorWithContext(
                         component: "UpdateViewModel",
                         operation: "InstallUpdateAsync",
-                        message: $"Update installation failed: {installResult.Message}");
+                        message: string.Format(Strings.U2_InstallFailedFormat, installResult.Message));
                 }
                 else
                 {
@@ -287,8 +288,8 @@ namespace OmenCore.ViewModels
                     operation: "InstallUpdateAsync.Security",
                     message: "Update security verification failed",
                     ex: ex);
-                UpdateBannerMessage = "Security verification failed";
-                UpdateDownloadStatus = "Hash verification failed - update rejected for security";
+                UpdateBannerMessage = Strings.Update_SecurityFailed;
+                UpdateDownloadStatus = Strings.Update_HashFailed;
             }
             catch (Exception ex)
             {
@@ -297,8 +298,8 @@ namespace OmenCore.ViewModels
                     operation: "InstallUpdateAsync",
                     message: "Update installation failed",
                     ex: ex);
-                UpdateBannerMessage = $"Update failed: {ex.Message}";
-                UpdateDownloadStatus = "Error occurred";
+                UpdateBannerMessage = string.Format(Strings.Update_FailedFormat, ex.Message);
+                UpdateDownloadStatus = Strings.Update_ErrorOccurred;
             }
             finally
             {
@@ -313,7 +314,7 @@ namespace OmenCore.ViewModels
             Application.Current?.Dispatcher?.BeginInvoke(() =>
             {
                 UpdateDownloadProgress = progress.ProgressPercent;
-                UpdateDownloadStatus = $"{progress.ProgressPercent:F1}% • {progress.DownloadSpeedMbps:F2} MB/s • {FormatTimeSpan(progress.EstimatedTimeRemaining)} remaining";
+                UpdateDownloadStatus = string.Format(Strings.Update_DownloadProgressFormat, progress.ProgressPercent.ToString("F1"), progress.DownloadSpeedMbps.ToString("F2"), FormatTimeSpan(progress.EstimatedTimeRemaining));
             });
         }
 
@@ -326,7 +327,7 @@ namespace OmenCore.ViewModels
                     _availableUpdate = result.LatestVersion;
                     _updateInstallBlocked = false;
                     UpdateBannerVisible = true;
-                    UpdateBannerMessage = $"v{result.LatestVersion.VersionString} is now available";
+                    UpdateBannerMessage = string.Format(Strings.Update_NowAvailableFormat, result.LatestVersion.VersionString);
                     _logging.Info($"Background check found update: v{result.LatestVersion.VersionString}");
                     RefreshUpdateCommands();
                 }

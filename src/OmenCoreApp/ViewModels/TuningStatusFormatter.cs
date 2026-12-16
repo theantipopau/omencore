@@ -1,5 +1,7 @@
 using System;
+using OmenCore.Localization;
 using OmenCore.Models;
+using OmenCore.Utils;
 
 namespace OmenCore.ViewModels
 {
@@ -24,29 +26,29 @@ namespace OmenCore.ViewModels
         {
             if (status == null)
             {
-                return "Requested: n/a | Applied: n/a | Verified: awaiting telemetry";
+                return Strings.TuningStatus_RequestedAppliedNa;
             }
 
             var requested = isAmdCpu
-                ? $"Requested: Core {requestedCoreMv:+0;-0;0} mV eq., iGPU {requestedCacheMv:+0;-0;0} mV eq."
-                : $"Requested: Core {requestedCoreMv:+0;-0;0} mV, Cache {requestedCacheMv:+0;-0;0} mV";
+                ? $"{Strings.TuningStatus_RequestedPrefix}" + string.Format(Strings.Tuning_CpuLineAmdFormat, $"{requestedCoreMv:+0;-0;0}", $"{requestedCacheMv:+0;-0;0}")
+                : $"{Strings.TuningStatus_RequestedPrefix}" + string.Format(Strings.Tuning_CpuLineIntelFormat, $"{requestedCoreMv:+0;-0;0}", $"{requestedCacheMv:+0;-0;0}");
 
             var applied = isAmdCpu
-                ? $"Applied: Core {status.CurrentCoreOffsetMv:+0;-0;0} mV eq., iGPU {status.CurrentCacheOffsetMv:+0;-0;0} mV eq."
-                : $"Applied: Core {status.CurrentCoreOffsetMv:+0;-0;0} mV, Cache {status.CurrentCacheOffsetMv:+0;-0;0} mV";
+                ? $"{Strings.TuningStatus_AppliedPrefix}" + string.Format(Strings.Tuning_CpuLineAmdFormat, $"{status.CurrentCoreOffsetMv:+0;-0;0}", $"{status.CurrentCacheOffsetMv:+0;-0;0}")
+                : $"{Strings.TuningStatus_AppliedPrefix}" + string.Format(Strings.Tuning_CpuLineIntelFormat, $"{status.CurrentCoreOffsetMv:+0;-0;0}", $"{status.CurrentCacheOffsetMv:+0;-0;0}");
 
             string verified;
             if (status.HasExternalController)
             {
-                verified = $"Verified: blocked by external controller ({status.ExternalController})";
+                verified = string.Format(Strings.TuningStatus_VerifiedBlocked, status.ExternalController);
             }
             else if (!string.IsNullOrWhiteSpace(status.Error))
             {
-                verified = $"Verified: failed ({status.Error})";
+                verified = string.Format(Strings.TuningStatus_VerifiedFailed, DisplayNames.UndervoltDiagnostic(status.Error));
             }
             else if (!string.IsNullOrWhiteSpace(status.Warning))
             {
-                verified = $"Verified: warning ({status.Warning})";
+                verified = string.Format(Strings.TuningStatus_VerifiedWarning, DisplayNames.UndervoltDiagnostic(status.Warning));
             }
             else
             {
@@ -56,13 +58,13 @@ namespace OmenCore.ViewModels
                               !UndervoltOffsetIsExact(status.CurrentCacheOffsetMv, requestedCacheMv);
                 verified = coreMatch && cacheMatch
                     ? (rounded
-                        ? $"Verified: applied at the nearest Curve Optimizer step ({AmdCoStepMv:0} mV eq. per step)"
+                        ? string.Format(Strings.TuningStatus_VerifiedNearestStep, AmdCoStepMv)
                         : status.HasIndependentReadback
-                        ? "Verified: readback matches requested"
-                        : "Verified: write acknowledged (no independent hardware readback on this path)")
+                        ? Strings.TuningStatus_VerifiedReadback
+                        : Strings.TuningStatus_VerifiedAcknowledged)
                     : status.ControlledByOmenCore
-                        ? "Verified: mismatch between requested and readback"
-                        : "Verified: not controlled by OmenCore";
+                        ? Strings.TuningStatus_VerifiedMismatch
+                        : Strings.TuningStatus_VerifiedNotControlled;
             }
 
             return $"{requested} | {applied} | {verified}";
@@ -82,24 +84,24 @@ namespace OmenCore.ViewModels
         {
             if (!backendAvailable)
             {
-                return "Requested: n/a | Applied: n/a | Verified: GPU tuning backend unavailable";
+                return Strings.TuningStatus_RequestedAppliedGpuNa;
             }
 
-            var requested = $"Requested: Core {FormatSigned(requestedCore, "MHz")}, Mem {FormatSigned(requestedMemory, "MHz")}, Power {requestedPower}%, Voltage {FormatSigned(requestedVoltage, "mV")}";
-            var applied = $"Applied: Core {FormatSigned(appliedCore, "MHz")}, Mem {FormatSigned(appliedMemory, "MHz")}, Power {appliedPower}%, Voltage {FormatSigned(appliedVoltage, "mV")}";
+            var requested = $"{Strings.TuningStatus_RequestedPrefix}" + string.Format(Strings.Tuning_GpuLineFormat, FormatSigned(requestedCore, "MHz"), FormatSigned(requestedMemory, "MHz"), requestedPower, FormatSigned(requestedVoltage, "mV"));
+            var applied = $"{Strings.TuningStatus_AppliedPrefix}" + string.Format(Strings.Tuning_GpuLineFormat, FormatSigned(appliedCore, "MHz"), FormatSigned(appliedMemory, "MHz"), appliedPower, FormatSigned(appliedVoltage, "mV"));
 
             string verified;
             if (!allWritesSucceeded)
             {
-                verified = "Verified: one or more writes failed";
+                verified = Strings.TuningStatus_VerifiedWritesFailed;
             }
             else if (requestedCore == appliedCore && requestedMemory == appliedMemory && requestedPower == appliedPower && requestedVoltage == appliedVoltage)
             {
-                verified = "Verified: readback matches requested";
+                verified = Strings.TuningStatus_VerifiedReadback;
             }
             else
             {
-                verified = "Verified: mismatch between requested and readback";
+                verified = Strings.TuningStatus_VerifiedMismatchReadback;
             }
 
             return $"{requested} | {applied} | {verified}";
