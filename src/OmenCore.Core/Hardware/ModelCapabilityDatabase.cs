@@ -130,6 +130,17 @@ namespace OmenCore.Hardware
         /// observed before reasserting SetFanMax(true). Null uses the controller default.
         /// </summary>
         public int? MaxModeDropChecksBeforeReapply { get; set; }
+
+        /// <summary>
+        /// True on boards where WMI <c>GetFanLevel</c> answers with the level (0-55) the firmware
+        /// is commanding right now and not with a tachometer reading. Under Max it ramps to a
+        /// ceiling, and it is the only observable evidence of whether a hand-off back to the
+        /// BIOS released the fans. The WMI controller therefore watches it after every
+        /// Auto/Quiet hand-off that started at the maximum: the release is re-asserted, and only
+        /// then reported, while the machine is cool - at running temperature the BIOS runs the
+        /// fans near maximum by itself. Off by default: the evidence is from one board (8F1C).
+        /// </summary>
+        public bool ConfirmFanHandoffByLevelReadback { get; set; } = false;
         
         /// <summary>Available performance mode names.</summary>
         public string[] PerformanceModes { get; set; } = new[] { "Default", "Performance", "Cool" };
@@ -1038,6 +1049,58 @@ namespace OmenCore.Hardware
                 AllowV1AutoModeFloorClear = true,
                 UserVerified = true,
                 Notes = "GitHub #111 / Discord 2026-05-20 and 2026-05-21; Discord 2026-06-02 follow-up - OMEN Gaming Laptop 16-am0xxx, ProductId 8D2F. Exact board identity confirmed; product ID has appeared across AMD and Intel Core Ultra variants, so direct EC fan writes and independent curves remain disabled. WMI V1 fan/profile control is retained, WMI thermal-policy fallback is enabled for performance modes when EC/MSR power-limit writes are unavailable, and V1 auto-mode floor clear is enabled to let fans ramp down after load.",
+            });
+
+            // OMEN 16-am2xxx (2025, HyperX OMEN 16) - board 8F1C.
+            // Field logs 2026-11-27 and 2026-12-03/04 (OmenCore 5.0.3, BIOS F.06): thermal
+            // policy V1, MaxFanLevel 55, 2 fans, WMI fan control, RPM readback null. The owner
+            // reports the fans staying at maximum after Max -> Auto/Quiet. What the logs show:
+            //  - every command is accepted (2026-12-04 04:45:51: SetFanMax(false), Default and
+            //    the level hint all succeeded within 0.2 s);
+            //  - GetFanLevel answers with the level the firmware commands now, not with a
+            //    tachometer: under Max it ramps 37 (7 s) -> 47 (11 s) -> 50 (15 s) and stays
+            //    there (2026-11-27 18:41:31), and the readback does not simply hold the last
+            //    write (33 written at 18:41:11, read back 28 after 7 s, then 16), so the UI
+            //    speed (level x 100) is an estimate;
+            //  - the level needs seconds to leave the maximum after an accepted hand-off: 43
+            //    was read 4.4 s after one (2026-12-04 04:46:26.4) and the level was below 40
+            //    seventeen seconds after another, so the fans are still audible right after the
+            //    mode changes;
+            //  - the one sustained wrong state on record was written by OmenCore itself: 16 s
+            //    after a 98 C emergency the thermal release restored a stale 40 % and the
+            //    keepalive repeated it every 20 s (2026-11-27 20:56:35). The release now
+            //    restores the selection that is current.
+            // No refused command is on record. The firmware Max flag (0x26) reads clear in
+            // auto, and EC[0x62] reads 0x07 in auto, so it is not the legacy BIOS-control
+            // toggle. Hand-offs are watched by level readback while the machine is cool
+            // (ConfirmFanHandoffByLevelReadback).
+            // The V1 floor clear (SetFanLevel(0, 0)) stays off, as it was in every field log:
+            // a level written without the countdown extension does not hold on this board (33
+            // written at 2026-11-27 18:41:11, read back 16 within 11 s), so the level-20 hint
+            // of the hand-off leaves nothing to clear, and the write itself has no record here.
+            // Everything else stays conservative until a field report confirms it: no direct EC
+            // fan writes, no custom curves, no undervolt, no per-key RGB, no MUX.
+            AddModel(new ModelCapabilities
+            {
+                ProductId = "8F1C",
+                ModelName = "OMEN 16-am2xxx (8F1C)",
+                ModelYear = 2025,
+                Family = OmenModelFamily.OMEN2024Plus,
+                SupportsFanControlWmi = true,
+                SupportsFanControlEc = false,
+                SupportsFanCurves = false,
+                SupportsIndependentFanCurves = false,
+                FanZoneCount = 2,
+                SupportsPerformanceModes = true,
+                HasMuxSwitch = false,
+                SupportsGpuPowerBoost = true,
+                HasFourZoneRgb = false,
+                SupportsUndervolt = false,
+                SupportsTccOffset = false,
+                SupportsPowerLimits = false,
+                ConfirmFanHandoffByLevelReadback = true,
+                UserVerified = false,
+                Notes = "Field logs 2026-11-27 and 2026-12-03/04 (board 8F1C, 5.0.3, BIOS F.06, HyperX OMEN Gaming Laptop 16-am2xxx): WMI V1 fan control, MaxFanLevel 55, 2 fans, RPM readback null, 4-zone ColorTable keyboard, GPU Power Boost available via EC. The owner reports the fans staying at maximum after Max -> Auto/Quiet. Every command in the logs was accepted. GetFanLevel answers with the level the firmware commands now (it ramps to 50-52 under Max), so the displayed speed (level x 100) is an estimate, and the level needs several seconds to leave the maximum after a hand-off. The thermal release used to restore a stale manual 40% after an emergency; it now restores the current selection. Hand-offs back to the BIOS are watched by level readback while the machine is cool (ConfirmFanHandoffByLevelReadback). EC[0x62] reads 0x07 in auto, so it is not the legacy BIOS-control toggle here; no EC register writes are made. Performance modes still report 'nothing was applied (Direct EC writes disabled)' and the decoupled WMI thermal-policy fallback stays off (unverified). Direct EC fan writes, curves, undervolt and per-key RGB remain disabled pending a field report.",
             });
 
             // OMEN 16-ae0xxx (2025 Intel HX) - board 8CC0. GitHub Issue #204: OMEN Gaming Laptop

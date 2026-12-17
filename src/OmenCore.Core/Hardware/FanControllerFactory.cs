@@ -73,8 +73,8 @@ namespace OmenCore.Hardware
 
         // Quick profile methods
         bool ApplyMaxCooling();
-        void ApplyAutoMode();
-        void ApplyQuietMode();
+        bool ApplyAutoMode();
+        bool ApplyQuietMode();
 
         /// <summary>
         /// Reset EC (Embedded Controller) to factory defaults.
@@ -432,7 +432,8 @@ namespace OmenCore.Hardware
                     // still have a perfectly readable tachometer, and on the boards where
                     // GetFanRpmDirect is refused it is the only physical RPM source there is.
                     ecFanTachometerOffsets: _capabilities?.ModelConfig?.EcFanTachometerOffsets,
-                    skipV1LevelHint: _skipV1LevelHint);
+                    skipV1LevelHint: _skipV1LevelHint,
+                    confirmHandoffByLevel: _capabilities?.ModelConfig?.ConfirmFanHandoffByLevelReadback ?? false);
                 if (controller.IsAvailable)
                 {
                     if (conservativeWmiProfile)
@@ -748,8 +749,8 @@ namespace OmenCore.Hardware
         }
 
         public bool ApplyMaxCooling() => _proxy.SetMaxFan(true);
-        public void ApplyAutoMode() => _proxy.SetThermalPolicy(OghServiceProxy.ThermalPolicy.Default);
-        public void ApplyQuietMode() => _proxy.SetThermalPolicy(OghServiceProxy.ThermalPolicy.Cool);
+        public bool ApplyAutoMode() => _proxy.SetThermalPolicy(OghServiceProxy.ThermalPolicy.Default);
+        public bool ApplyQuietMode() => _proxy.SetThermalPolicy(OghServiceProxy.ThermalPolicy.Cool);
         
         public bool ResetEcToDefaults()
         {
@@ -819,6 +820,28 @@ namespace OmenCore.Hardware
         public string Backend => "WMI BIOS";
         public bool IsManualControlActive => _controller.IsManualControlActive;
         public void NoteExternalManualOverride() => _controller.NoteExternalManualOverride();
+
+        /// <summary>
+        /// A hand-off back to the BIOS (Auto/Quiet) left the fans at the maximum level on a cool
+        /// machine, also after the controller asserted the release once more (thread-pool
+        /// thread). Args: the canonical mode that was requested ("Auto"/"Quiet") and the last
+        /// level read. See <see cref="ModelCapabilities.ConfirmFanHandoffByLevelReadback"/>.
+        /// </summary>
+        internal event Action<string, int> HandoffUnconfirmed
+        {
+            add => _controller.HandoffUnconfirmed += value;
+            remove => _controller.HandoffUnconfirmed -= value;
+        }
+
+        /// <summary>
+        /// Hottest sensor in °C for the controller's post-hand-off watch (it has no sensors of
+        /// its own); a value below 0 means unknown.
+        /// </summary>
+        internal Func<double> HandoffTemperatureProvider
+        {
+            get => _controller.HandoffTemperatureProvider ?? (() => -1);
+            set => _controller.HandoffTemperatureProvider = value;
+        }
         public int VerifyFailCount => _controller.VerifyFailCount;
         public bool IsHoldActive => _controller.CountdownExtensionEnabled;
         public void StopCountdownExtension() => _controller.StopCountdownExtension();
@@ -848,8 +871,8 @@ namespace OmenCore.Hardware
         public IEnumerable<FanTelemetry> ReadFanSpeeds() => _controller.ReadFanSpeeds();
 
         public bool ApplyMaxCooling() => _controller.SetMaxFanSpeed(true);
-        public void ApplyAutoMode() => _controller.RestoreAutoControl();
-        public void ApplyQuietMode() => _controller.SetPerformanceMode("Cool");
+        public bool ApplyAutoMode() => _controller.RestoreAutoControl();
+        public bool ApplyQuietMode() => _controller.SetPerformanceMode("Cool");
         
         public bool ResetEcToDefaults()
         {
@@ -1047,13 +1070,13 @@ namespace OmenCore.Hardware
             return ok;
         }
         
-        public void ApplyAutoMode()
+        public bool ApplyAutoMode()
         {
             // Actually restore BIOS auto control instead of setting fixed 50%
             _logging?.Info("Applying Auto mode via EC (restoring BIOS control)...");
-            RestoreAutoControl();
+            return RestoreAutoControl();
         }
-        public void ApplyQuietMode() => SetFanSpeed(30);
+        public bool ApplyQuietMode() => SetFanSpeed(30);
         
         public bool ResetEcToDefaults()
         {
@@ -1208,8 +1231,16 @@ namespace OmenCore.Hardware
             _logging?.Warn("Fan control not available: Cannot apply max cooling");
             return false;
         }
-        public void ApplyAutoMode() => _logging?.Warn("Fan control not available: Cannot apply auto mode");
-        public void ApplyQuietMode() => _logging?.Warn("Fan control not available: Cannot apply quiet mode");
+        public bool ApplyAutoMode()
+        {
+            _logging?.Warn("Fan control not available: Cannot apply auto mode");
+            return false;
+        }
+        public bool ApplyQuietMode()
+        {
+            _logging?.Warn("Fan control not available: Cannot apply quiet mode");
+            return false;
+        }
         
         public bool ResetEcToDefaults()
         {

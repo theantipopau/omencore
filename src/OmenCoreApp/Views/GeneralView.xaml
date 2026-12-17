@@ -555,7 +555,7 @@
                                         <TextBlock Text="{Binding CpuFanRpm, StringFormat={}{0}}" FontSize="18" FontWeight="Bold" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}" Foreground="{StaticResource AccentBrush}" 
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                        <TextBlock Text="RPM" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}" 
+                                        <TextBlock Text="{Binding CpuFanRpmCaption}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}" 
                                                    HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Grid>
@@ -666,7 +666,7 @@
                                         <TextBlock Text="{Binding GpuFanRpm, StringFormat={}{0}}" FontSize="18" FontWeight="Bold" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}" Foreground="{StaticResource AccentBlueBrush}" 
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
-                                        <TextBlock Text="RPM" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}" 
+                                        <TextBlock Text="{Binding GpuFanRpmCaption}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}" 
                                                    HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Grid>

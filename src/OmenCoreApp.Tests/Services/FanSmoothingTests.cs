@@ -41,8 +41,8 @@ namespace OmenCoreApp.Tests.Services
             public bool RestoreAutoControl() => true;
             public IEnumerable<FanTelemetry> ReadFanSpeeds() => Enumerable.Empty<FanTelemetry>();
             public bool ApplyMaxCooling() { SetCalls.Add(100);  return true; }
-            public void ApplyAutoMode() { }
-            public void ApplyQuietMode() { }
+            public bool ApplyAutoMode() => true;
+            public bool ApplyQuietMode() => true;
             public bool ResetEcToDefaults() => true;
             public bool ApplyThrottlingMitigation() => true;
             public void Dispose() { }
@@ -480,8 +480,8 @@ namespace OmenCoreApp.Tests.Services
             public bool SetPerformanceMode(string modeName) => true;
             public bool RestoreAutoControl() => true;
             public bool ApplyMaxCooling() {  return true; }
-            public void ApplyAutoMode() { }
-            public void ApplyQuietMode() { }
+            public bool ApplyAutoMode() => true;
+            public bool ApplyQuietMode() => true;
             public bool ResetEcToDefaults() => true;
             public bool ApplyThrottlingMitigation() => true;
             public void Dispose() { }

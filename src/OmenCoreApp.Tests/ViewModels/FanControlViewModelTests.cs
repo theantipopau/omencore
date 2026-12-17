@@ -14,14 +14,24 @@ using Xunit;
 namespace OmenCoreApp.Tests.ViewModels
 {
     [Collection("Config Isolation")]
-    public class FanControlViewModelTests
+    public class FanControlViewModelTests : IDisposable
     {
+        private readonly System.Globalization.CultureInfo _originalUICulture = System.Globalization.CultureInfo.CurrentUICulture;
+
         public FanControlViewModelTests()
         {
+            // FanOwnershipSummary is localized; pin to en for canonical substring assertions.
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
             var tmp = Path.Combine(Path.GetTempPath(), "OmenCoreTests", Guid.NewGuid().ToString());
             Directory.CreateDirectory(tmp);
             Environment.SetEnvironmentVariable("OMENCORE_CONFIG_DIR", tmp);
         }
+
+        public void Dispose()
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = _originalUICulture;
+        }
+
         private class TestFanController : OmenCore.Hardware.IFanController
         {
             public bool IsAvailable => true;
@@ -32,10 +42,13 @@ namespace OmenCoreApp.Tests.ViewModels
             public int ApplyPresetCallCount { get; private set; }
             public int ApplyCustomCurveCallCount { get; private set; }
 
+            /// <summary>Decides what ApplyPreset answers; null means every preset is accepted.</summary>
+            public Func<FanPreset, bool>? ApplyPresetResult { get; set; }
+
             public bool ApplyPreset(FanPreset preset)
             {
                 ApplyPresetCallCount++;
-                return true;
+                return ApplyPresetResult?.Invoke(preset) ?? true;
             }
 
             public bool ApplyCustomCurve(System.Collections.Generic.IEnumerable<FanCurvePoint> curve)
@@ -50,8 +63,8 @@ namespace OmenCoreApp.Tests.ViewModels
             public bool RestoreAutoControl() => true;
             public System.Collections.Generic.IEnumerable<FanTelemetry> ReadFanSpeeds() => new System.Collections.Generic.List<FanTelemetry>();
             public bool ApplyMaxCooling() { LastSetPercent = 100; SetCallCount++;  return true; }
-            public void ApplyAutoMode() { }
-            public void ApplyQuietMode() { }
+            public bool ApplyAutoMode() => true;
+            public bool ApplyQuietMode() => true;
             public bool ResetEcToDefaults() => true;
             public bool ApplyThrottlingMitigation() => true;
             public void Dispose() { }
@@ -198,7 +211,13 @@ namespace OmenCoreApp.Tests.ViewModels
 
             vm.WillFanStateReapplyAtStartup.Should().BeFalse();
             vm.ShowStartupRestoreHint.Should().BeTrue();
-            vm.StartupRestoreHintText.Should().Contain("Startup Hardware Restore is off");
+            var culture1 = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+            try
+            {
+                vm.StartupRestoreHintText.Should().Contain("Startup Hardware Restore is off");
+            }
+            finally { System.Globalization.CultureInfo.CurrentUICulture = culture1; }
 
             logging.Dispose();
         }
@@ -237,7 +256,13 @@ namespace OmenCoreApp.Tests.ViewModels
 
             vm.WillFanStateReapplyAtStartup.Should().BeFalse();
             vm.ShowStartupRestoreHint.Should().BeTrue();
-            vm.StartupRestoreHintText.Should().Contain("Fans category");
+            var culture2 = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+            try
+            {
+                vm.StartupRestoreHintText.Should().Contain("Fans category");
+            }
+            finally { System.Globalization.CultureInfo.CurrentUICulture = culture2; }
 
             logging.Dispose();
         }
@@ -292,8 +317,14 @@ namespace OmenCoreApp.Tests.ViewModels
             vm.ShowConstantControl.Should().BeTrue();
             vm.CurrentFanModeName.Should().Be("Direct");
             vm.DirectPresetSubtitle.Should().Be("65%");
-            vm.DirectFanControlTooltip.Should().Contain("fixed");
-            vm.FanProfileHeaderHint.Should().Contain("direct fan level");
+            var culture3 = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+            try
+            {
+                vm.DirectFanControlTooltip.Should().Contain("fixed");
+                vm.FanProfileHeaderHint.Should().Contain("direct fan level");
+            }
+            finally { System.Globalization.CultureInfo.CurrentUICulture = culture3; }
         }
 
         [Fact]
@@ -574,6 +605,26 @@ namespace OmenCoreApp.Tests.ViewModels
 
             confirmedName.Should().NotBeNullOrEmpty();
             vm.SelectedPreset.Should().NotBeNull("a performance-alias mode name should resolve to a real preset, same as the sync ApplyFanMode path");
+        }
+
+        [Fact]
+        public async Task ApplyFanModeAsync_WhenThePresetIsNotConfirmed_ReturnsNull_AndKeepsTheCardOnTheModeTheFansHave()
+        {
+            // The preset's own name used to be returned whatever the fan service answered, and
+            // the card that was asked for stayed selected while the fans were still on the
+            // previous mode - the "Auto is shown, the fans did not follow" picture.
+            var vm = CreateViewModel();
+            var fanService = GetFanService(vm);
+            var controller = GetTestFanController(vm);
+            await vm.ApplyFanModeAsync("Quiet");
+            controller.ApplyPresetResult = preset => preset.Name != "Performance";
+
+            var confirmedName = await vm.ApplyFanModeAsync("Performance");
+
+            confirmedName.Should().BeNull("the fan service did not confirm the preset");
+            (fanService.GetCurrentFanMode() ?? fanService.ActivePresetName).Should().Be("Quiet", "the service keeps the mode the hardware still has");
+            vm.SelectedPreset?.Name.Should().Be("Quiet", "so the card that was clicked must not stay selected on its own");
+            controller.ApplyPresetCallCount.Should().Be(2, "the refused preset is applied once, not re-applied by the re-selection");
         }
 
         [Fact]

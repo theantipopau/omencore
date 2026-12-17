@@ -1230,7 +1230,8 @@
                                                                Margin="0,0,10,0"
                                                                VerticalAlignment="Center"/>
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding DisplayRpmText}" 
+                                                        <!-- Speed text; an estimate (no tachometer) is labelled as one. -->
+                                                        <TextBlock Text="{Binding Converter={StaticResource FanRpmTextDisplay}}" 
                                                                    FontSize="11" 
                                                                    Foreground="{StaticResource TextSecondaryBrush}"/>
                                                         <Border Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" Padding="6,2" Margin="6,0,0,0">

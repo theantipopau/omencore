@@ -139,8 +139,11 @@ namespace OmenCore.Services
                         {
                             StopMonitoring(); // Stop to prevent recursion
 
-                            _fanService.ApplyPreset(_lastKnownGoodPreset);
-                            _logging.Warn($"✓ Reverted to last known good preset: {_lastKnownGoodPreset.Name}");
+                            // "Reverted" was logged whatever the fan service answered.
+                            var reverted = _fanService.ApplyPreset(_lastKnownGoodPreset);
+                            _logging.Warn(reverted
+                                ? $"✓ Reverted to last known good preset: {_lastKnownGoodPreset.Name}"
+                                : $"Revert to last known good preset '{_lastKnownGoodPreset.Name}' was NOT confirmed; the fans stay on '{_fanService.GetCurrentFanMode() ?? "the previous mode"}'");
 
                             // Notify user
                             DispatcherHelper.RunOnUiThread(() =>

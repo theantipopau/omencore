@@ -1212,8 +1212,16 @@ namespace OmenCore.Services
                 if (_fanService != null)
                 {
                     _fanService.RestoreAutoControl();
-                    _logging.Info($"Fan calibration cleanup restored BIOS auto control after {target}");
-                    return true;
+                    var restored = string.Equals(_fanService.GetCurrentFanMode(), "Auto", StringComparison.OrdinalIgnoreCase);
+                    if (restored)
+                    {
+                        _logging.Info($"Fan calibration cleanup restored BIOS auto control after {target}");
+                    }
+                    else
+                    {
+                        _logging.Warn($"Fan calibration cleanup could not confirm BIOS auto control after {target}; keeping the previous fan mode");
+                    }
+                    return restored;
                 }
 
                 if (_wmiBios?.IsAvailable == true)

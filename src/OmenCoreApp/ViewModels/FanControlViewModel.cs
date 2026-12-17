@@ -972,8 +972,11 @@ namespace OmenCore.ViewModels
         private void RestoreOemAutoControl()
         {
             var success = _fanService.RestoreOemAutoControl();
-            ActiveFanMode = "Auto";
-            SelectPresetByNameNoApplyAndSave("Auto");
+            if (success)
+            {
+                ActiveFanMode = "Auto";
+                SelectPresetByNameNoApplyAndSave("Auto");
+            }
             CurveApplyStatus = success
                 ? "OEM auto restored"
                 : "OEM auto restore did not report success";
@@ -1514,7 +1517,13 @@ namespace OmenCore.ViewModels
             _ = ApplyPresetAsync(preset);
         }
 
-        private async Task ApplyPresetAsync(FanPreset preset)
+        /// <summary>
+        /// Applies a preset and reports whether the fan service confirmed it. On a refusal the
+        /// service keeps the mode the hardware still has, so the card that was clicked is not
+        /// left selected on its own: it used to be, which showed Auto while the fans were still
+        /// on the previous mode.
+        /// </summary>
+        private async Task<bool> ApplyPresetAsync(FanPreset preset)
         {
             await _fanApplySemaphore.WaitAsync();
             try
@@ -1522,17 +1531,32 @@ namespace OmenCore.ViewModels
                 CurveApplyStatus = $"Applying '{preset.Name}'… (transitioning)";
                 var immediateApply = ImmediateApplyOnApply || (preset.Curve?.Count > 0);
                 var applied = await Task.Run(() => _fanService.ApplyPreset(preset, immediate: immediateApply));
+                var dispatcher = App.Current?.Dispatcher;
                 if (!applied)
                 {
                     CurveApplyStatus = $"Preset '{preset.Name}' failed verification";
                     _logging.Warn($"Preset '{preset.Name}' was not saved because fan service reported apply failure");
-                    return;
+
+                    // The service did not move: select the mode the fans are still on.
+                    var keptMode = _fanService.GetCurrentFanMode() ?? _fanService.ActivePresetName;
+                    if (!string.IsNullOrEmpty(keptMode))
+                    {
+                        if (dispatcher != null)
+                        {
+                            await dispatcher.InvokeAsync(() => SelectPresetByNameNoApply(keptMode));
+                        }
+                        else
+                        {
+                            // No application object (shutdown): there is no UI thread left to marshal to.
+                            SelectPresetByNameNoApply(keptMode);
+                        }
+                    }
+                    return false;
                 }
 
-                var dispatcher = App.Current?.Dispatcher;
                 if (dispatcher == null)
                 {
-                    return;
+                    return true;
                 }
 
                 await dispatcher.InvokeAsync(() =>
@@ -1552,10 +1576,12 @@ namespace OmenCore.ViewModels
                         CurveApplyStatus = $"Preset '{preset.Name}' applied";
                     }
                 });
+                return true;
             }
             catch (Exception ex)
             {
                 _logging.Warn($"Failed to apply preset '{preset.Name}': {ex.Message}");
+                return false;
             }
             finally
             {
@@ -1608,19 +1634,21 @@ namespace OmenCore.ViewModels
             }
         }
 
-        private async Task ApplyCustomCurveAsync()
+        private async Task<bool> ApplyCustomCurveAsync()
         {
+            var succeeded = false;
+
             if (_fanService.IsDiagnosticModeActive)
             {
                 _logging.Warn("Skipped custom curve apply request because fan diagnostics mode is active");
-                return;
+                return false;
             }
 
             if (!FanCurvesAvailable)
             {
                 CurveApplyStatus = "Custom curves unavailable on this model";
                 _logging.Warn("Skipped custom curve apply request because this model is limited to OEM fan profiles");
-                return;
+                return false;
             }
 
             // Validate the curve before applying
@@ -1633,7 +1661,7 @@ namespace OmenCore.ViewModels
                     "Invalid Fan Curve",
                     System.Windows.MessageBoxButton.OK,
                     System.Windows.MessageBoxImage.Warning);
-                return;
+                return false;
             }
 
             var customPreset = new FanPreset
@@ -1653,7 +1681,7 @@ namespace OmenCore.ViewModels
                 {
                     CurveApplyStatus = "Custom curve failed verification";
                     _logging.Warn("Custom curve was not saved because fan service reported apply failure");
-                    return;
+                    return false;
                 }
 
                 PersistSelectedCustomCurveIfNeeded();
@@ -1664,6 +1692,7 @@ namespace OmenCore.ViewModels
                     sourceLabel: "Custom curve",
                     curvePoints: CustomFanCurve,
                     reapplyCurveAction: () => _fanService.ApplyPreset(customPreset, immediate: true));
+                succeeded = true;
             }
             catch (Exception ex)
             {
@@ -1678,7 +1707,12 @@ namespace OmenCore.ViewModels
             {
                 IsApplyingCustomCurve = false;
             }
+
+            return succeeded;
         }
+
+        /// <summary>Applies the curve currently in the editor (used by the tray quick panel's Curve button).</summary>
+        public Task<bool> ApplyWorkingCurveAsync() => ApplyCustomCurveAsync();
 
         private async Task RunCurveVerificationKickAsync(
             string sourceLabel,
@@ -2222,6 +2256,8 @@ namespace OmenCore.ViewModels
 
         /// <summary>
         /// Re-apply the last saved fan preset from config. Useful as a manual "force reapply" button.
+        /// Every branch reports whether the fan service confirmed the apply; the results used to be
+        /// dropped, so the log said "reapplied" and the card moved even when the fans had not followed.
         /// </summary>
         private async Task ReapplySavedPresetAsync()
         {
@@ -2239,8 +2275,12 @@ namespace OmenCore.ViewModels
             var preset = _configService.Config.FanPresets.FirstOrDefault(p => p.Name.Equals(saved, StringComparison.OrdinalIgnoreCase));
             if (preset != null)
             {
-                await Task.Run(() => _fanService.ApplyPreset(preset));
-                SelectedPreset = FanPresets.FirstOrDefault(p => p.Name == preset.Name) ?? SelectedPreset;
+                var applied = await Task.Run(() => _fanService.ApplyPreset(preset));
+                if (!ReportReapplyResult(applied, preset.Name))
+                {
+                    return;
+                }
+                SelectedPreset = FanPresets.FirstOrDefault(p => p.Name.Equals(preset.Name)) ?? SelectedPreset;
                 SaveLastPresetToConfig(preset.Name);
                 _logging.Info($"Manually reapplied saved preset: {preset.Name}");
                 return;
@@ -2251,28 +2291,65 @@ namespace OmenCore.ViewModels
             if (FanModeNameResolver.IsMaxAlias(nameLower))
             {
                 await Task.Run(() => _fanService.ApplyMaxCooling());
+                if (!ReportReapplyResult(string.Equals(_fanService.GetCurrentFanMode(), "Max", StringComparison.OrdinalIgnoreCase), saved + " (Max)", "Max"))
+                {
+                    return;
+                }
                 _logging.Info($"Manually reapplied saved preset: {saved} (Max)");
                 return;
             }
 
             if (FanModeNameResolver.IsAutoAlias(nameLower))
             {
-                await Task.Run(() => _fanService.ApplyAutoMode());
+                var autoApplied = await Task.Run(() => _fanService.ApplyAutoMode());
+                if (!ReportReapplyResult(autoApplied, saved + " (Auto)", "Auto"))
+                {
+                    return;
+                }
                 _logging.Info($"Manually reapplied saved preset: {saved} (Auto)");
                 return;
             }
 
             if (FanModeNameResolver.IsQuietAlias(nameLower))
             {
-                await Task.Run(() => _fanService.ApplyQuietMode());
+                var quietApplied = await Task.Run(() => _fanService.ApplyQuietMode());
+                if (!ReportReapplyResult(quietApplied, saved + " (Quiet)", "Quiet"))
+                {
+                    return;
+                }
                 _logging.Info($"Manually reapplied saved preset: {saved} (Quiet)");
                 return;
             }
 
             // Fallback - attempt to apply by name
             var fallback = new FanPreset { Name = saved, Mode = FanMode.Performance };
-            await Task.Run(() => _fanService.ApplyPreset(fallback));
+            var fallbackApplied = await Task.Run(() => _fanService.ApplyPreset(fallback));
+            if (!ReportReapplyResult(fallbackApplied, saved))
+            {
+                return;
+            }
             _logging.Info($"Manually reapplied saved preset via fallback: {saved}");
+        }
+
+        /// <summary>
+        /// False when the fan service did not confirm a re-apply. The fans then stay on the mode
+        /// the hardware still has, which is what the page selects instead of the requested name.
+        /// </summary>
+        private bool ReportReapplyResult(bool applied, string presetName, string? displayName = null)
+        {
+            if (applied)
+            {
+                return true;
+            }
+
+            var keptMode = _fanService.GetCurrentFanMode() ?? _fanService.ActivePresetName;
+            CurveApplyStatus = $"Preset '{displayName ?? presetName}' failed verification";
+            _logging.Warn($"Saved fan preset '{presetName}' was not confirmed by the fan service; the fans stay on '{keptMode ?? "the previous mode"}'");
+            if (!string.IsNullOrEmpty(keptMode))
+            {
+                SelectPresetByNameNoApply(keptMode);
+            }
+            return false;
         }
         
         private void ApplyQuietMode()
@@ -2357,10 +2434,11 @@ namespace OmenCore.ViewModels
         /// <see cref="SelectedPreset"/>'s setter calls <c>ApplyPreset</c>, which is deliberately
         /// fire-and-forget (<c>_ = ApplyPresetAsync(preset)</c>) so a UI-clicked preset card doesn't
         /// block the UI thread on the WMI round trip. GitHub #199: a hotkey caller that reads
-        /// <c>_fanService.GetCurrentFanMode()</c> right after <c>ApplyFanMode</c> returns was racing
+        /// <c>_fanService.GetCurrentFanMode()</c> right after <c>ApplyFanMode</c> returned was racing
         /// that background task, so the OSD showed the mode the fans were leaving, not the one they
         /// were headed to - "always one step behind". This awaits the real write and returns the
-        /// preset's own name, which needs no readback race to be correct.
+        /// preset's own name, which needs no readback race to be correct - or null when the fan
+        /// service did not confirm the preset, in which case the fans are still on the previous mode.
         /// </summary>
         public async Task<string?> ApplyFanModeAsync(string modeName)
         {
@@ -2383,8 +2461,8 @@ namespace OmenCore.ViewModels
                 _suppressApplyOnSelection = false;
             }
 
-            await ApplyPresetAsync(preset);
-            return preset.Name;
+            var applied = await ApplyPresetAsync(preset);
+            return applied ? preset.Name : null;
         }
 
         private FanPreset? ResolvePresetForModeName(string modeName)
