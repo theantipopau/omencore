@@ -1,4 +1,5 @@
 using System;
+using OmenCore.Localization;
 using System.Windows.Media;
 using OmenCore.Models;
 using OmenCore.Services;
@@ -164,7 +165,17 @@ namespace OmenCore.ViewModels
         }
 
         /// <summary>The mode as the profile cards name it ("Balanced", not the firmware's "Default").</summary>
-        public string CurrentPerformanceModeDisplay => OmenCore.Models.PerformanceModeNameResolver.ToDisplayName(_currentPerformanceMode);
+        public string CurrentPerformanceModeDisplay
+        {
+            get
+            {
+                var n = OmenCore.Models.PerformanceModeNameResolver.ToDisplayName(_currentPerformanceMode);
+                if (n == "Performance") return Strings.PerformanceMode_Performance;
+                if (n == "Quiet") return Strings.PerformanceMode_Quiet;
+                if (n == "Balanced") return Strings.PerformanceMode_Balanced;
+                return n;
+            }
+        }
 
         public string CurrentFanMode
         {
@@ -179,8 +190,16 @@ namespace OmenCore.ViewModels
                 OnPropertyChanged(nameof(FanQuickModeBorder_Max));
                 OnPropertyChanged(nameof(FanQuickModeBorder_Auto));
                 OnPropertyChanged(nameof(FanQuickModeBorder_Custom));
+                OnPropertyChanged(nameof(CurrentFanModeDisplay));
             }
         }
+
+        /// <summary>
+        /// Localized fan-mode label. The previous inline switch only knew Max/Custom/Auto and
+        /// therefore showed the raw English "Quiet" in the status badge and the system card while
+        /// the same value was translated elsewhere. FanPresetName covers every alias.
+        /// </summary>
+        public string CurrentFanModeDisplay => DisplayNames.FanPresetName(CurrentFanMode);
 
         public string SelectedProfile
         {
@@ -926,12 +945,12 @@ namespace OmenCore.ViewModels
 
             return state switch
             {
-                TelemetryDataState.Stale => $"{label} power telemetry is stale.",
-                TelemetryDataState.Invalid => $"{label} power telemetry returned an invalid value.",
-                TelemetryDataState.Unavailable => $"{label} power sensor is unavailable on this backend.",
-                TelemetryDataState.Inactive => $"{label} power telemetry is inactive.",
-                TelemetryDataState.Zero => $"{label} power sensor returned 0W; hiding it as unavailable.",
-                _ => $"{label} power telemetry is not available yet."
+                TelemetryDataState.Stale => string.Format(Strings.General_PowerStaleFormat, label),
+                TelemetryDataState.Invalid => string.Format(Strings.General_PowerInvalidFormat, label),
+                TelemetryDataState.Unavailable => string.Format(Strings.General_PowerUnavailableFormat, label),
+                TelemetryDataState.Inactive => string.Format(Strings.General_PowerInactiveFormat, label),
+                TelemetryDataState.Zero => string.Format(Strings.General_PowerZeroFormat, label),
+                _ => string.Format(Strings.General_PowerNotReadyFormat, label)
             };
         }
 

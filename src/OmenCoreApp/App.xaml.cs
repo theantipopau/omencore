@@ -1,3 +1,4 @@
+using OmenCore.Localization;
 using System;
 using System.Diagnostics;
 using System.Globalization;
@@ -118,6 +119,40 @@ namespace OmenCore
         /// - CultureInfo.CurrentCulture alone does not reach those. Must run before any window,
         /// timer, or background thread is created, so it's the first thing this constructor does.
         /// </summary>
+        /// <summary>
+        /// Hands the localized toast wording to the Core notification service, which cannot
+        /// reference the application's resource file itself.
+        /// </summary>
+        private static void ApplyNotificationText()
+        {
+            NotificationText.GameProfileActivatedTitle = Strings.Notify_GameProfileActivatedTitle;
+            NotificationText.GameProfileAppliedFormat = Strings.Notify_GameProfileAppliedFormat;
+            NotificationText.GameProfileInfoFormat = Strings.Notify_GameProfileInfoFormat;
+            NotificationText.GameClosedTitle = Strings.Notify_GameClosedTitle;
+            NotificationText.GameDefaultsRestored = Strings.Notify_GameDefaultsRestored;
+            NotificationText.GameClosedInfoFormat = Strings.Notify_GameClosedInfoFormat;
+            NotificationText.FanModeTitleFormat = Strings.Notify_FanModeTitleFormat;
+            NotificationText.PerfModeTitleFormat = Strings.Notify_PerfModeTitleFormat;
+            NotificationText.ChangedViaFormat = Strings.Notify_ChangedViaFormat;
+            NotificationText.MemoryFreedFormat = Strings.Notify_MemoryFreedFormat;
+            NotificationText.MemoryOpsFormat = Strings.Notify_MemoryOpsFormat;
+            NotificationText.HighTemperatureTitle = Strings.Notify_HighTemperatureTitle;
+            NotificationText.TemperatureFormat = Strings.Notify_TemperatureFormat;
+            NotificationText.HighTemperatureThresholdFormat = Strings.Notify_HighTemperatureThresholdFormat;
+            NotificationText.HighTemperatureInfoFormat = Strings.Notify_HighTemperatureInfoFormat;
+            NotificationText.ClampReturnedTitle = Strings.Notify_ClampReturnedTitle;
+            NotificationText.ClampReturnedBodyFormat = Strings.Notify_ClampReturnedBodyFormat;
+            NotificationText.ClampReturnedHint = Strings.Notify_ClampReturnedHint;
+            NotificationText.ClampReturnedInfoFormat = Strings.Notify_ClampReturnedInfoFormat;
+            NotificationText.CriticalTitleFormat = Strings.Notify_CriticalTitleFormat;
+            NotificationText.CriticalTemperatureFormat = Strings.Notify_CriticalTemperatureFormat;
+            NotificationText.CriticalBody = Strings.Notify_CriticalBody;
+            NotificationText.CriticalInfoFormat = Strings.Notify_CriticalInfoFormat;
+            NotificationText.ThermalProtectionTitleFormat = Strings.Notify_ThermalProtectionTitleFormat;
+            NotificationText.ThermalProtectionBodyFormat = Strings.Notify_ThermalProtectionBodyFormat;
+            NotificationText.ThermalProtectionInfoFormat = Strings.Notify_ThermalProtectionInfoFormat;
+        }
+
         private static void ForceInvariantNumberFormatting()
         {
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
@@ -127,6 +162,156 @@ namespace OmenCore
             FrameworkElement.LanguageProperty.OverrideMetadata(
                 typeof(FrameworkElement),
                 new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(CultureInfo.InvariantCulture.IetfLanguageTag)));
+        }
+
+        /// <summary>
+        /// The installer rewrites the language chosen on its first page into
+        /// <c>installer-language.txt</c> next to the exe on every install. Adopt it whenever it
+        /// is present: the file is the most recent explicit install-time choice, so "installed
+        /// with English" must start the app in English even when an older config (upgrade, or
+        /// residue after an uninstall) exists. Upgrades without a language change stay stable
+        /// because Setup preselects the app's current language, which
+        /// <see cref="InstallerLanguageSync"/> keeps current in the uninstall registry entry.
+        /// Canonical codes only; a missing or invalid seed leaves everything untouched.
+        /// </summary>
+        private static void ApplyInstallerLanguageSeed()
+        {
+            try
+            {
+                // Single-file publish: AppContext.BaseDirectory points at the runtime extraction
+                // folder (%TEMP%\.net\OmenCore\<hash>\), not at the exe. Environment.ProcessPath
+                // is the host exe itself, which is where setup drops the seed file.
+                var exeDirectory = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+                var seedPath = Path.Combine(exeDirectory, "installer-language.txt");
+                if (!File.Exists(seedPath))
+                {
+                    return;
+                }
+
+                var seed = OmenCore.Localization.Language.Normalize(File.ReadAllText(seedPath).Trim());
+                if (seed == OmenCore.Localization.Language.SystemDefault)
+                {
+                    return; // blank/garbage seed: nothing to adopt (setup never writes "auto")
+                }
+
+                var config = Configuration.Config;
+                config.Language = seed;
+                Configuration.Save(config);
+                Logging.Info($"Installer language seed adopted: {seed}");
+
+                // Consume the seed: it is a one-shot installer→app handoff. Leaving it in place
+                // would re-adopt the install language on every launch and silently undo the
+                // user's in-app language choice after the next restart.
+                try
+                {
+                    File.Delete(seedPath);
+                }
+                catch (Exception delEx)
+                {
+                    Logging.Warn($"Failed to consume installer language seed: {delEx.Message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logging.Warn($"Failed to apply installer language seed: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// The uninstaller exe to hand off to: the installer-written <c>uninstaller-path.txt</c>
+        /// (exact {uninstallexe}) wins; unins000.exe and then the highest unins00N.exe are the
+        /// fallbacks for copies installed before that file existed. Null when none exists.
+        /// </summary>
+        private static string? ResolveUninstallerPath(string exeDirectory)
+        {
+            var pathFile = Path.Combine(exeDirectory, "uninstaller-path.txt");
+            if (File.Exists(pathFile))
+            {
+                try
+                {
+                    var recorded = File.ReadAllText(pathFile).Trim();
+                    if (recorded.Length > 0 && File.Exists(recorded))
+                    {
+                        return recorded;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logging.Warn($"--uninstall: could not read uninstaller-path.txt: {ex.Message}");
+                }
+            }
+
+            var standard = Path.Combine(exeDirectory, "unins000.exe");
+            if (File.Exists(standard))
+            {
+                return standard;
+            }
+
+            return Directory.GetFiles(exeDirectory, "unins*.exe")
+                .Select(path => (Path: path, Name: Path.GetFileNameWithoutExtension(path)))
+                .Select(entry => (entry.Path, Number: int.TryParse(entry.Name.Length > 5 ? entry.Name.Substring(5) : string.Empty, out var n) ? n : -1))
+                .Where(entry => entry.Number >= 0)
+                .OrderByDescending(entry => entry.Number)
+                .Select(entry => entry.Path)
+                .FirstOrDefault();
+        }
+
+        /// <summary>
+        /// ARP-uninstall handoff. The Add/Remove-Programs entry points at "OmenCore.exe
+        /// --uninstall" (rewritten by the installer) because the Inno uninstaller can only
+        /// render its own prompt in the language of the LAST INSTALL - that choice is frozen
+        /// into unins000.dat when setup runs, so it can never follow a later in-app language
+        /// change. This path shows the confirmation fully in the app's current language (title,
+        /// body, and both buttons with their mnemonics are drawn by the app); confirming runs
+        /// unins000.exe /VERYSILENT, whose [UninstallRun] entries stop this process and the
+        /// hardware worker before any file is deleted, so there is nothing language-dependent
+        /// left on screen.
+        /// </summary>
+        private void RunUninstallHandoff()
+        {
+            try
+            {
+                OmenCore.Localization.Language.Apply(Configuration.Config.Language);
+
+                // The installer records the exact uninstaller path ({uninstallexe}) in
+                // uninstaller-path.txt at setup end - Inno renames unins00N.exe pairs when an
+                // old one is locked, so the file beats guessing unins000.exe.
+                var exeDirectory = Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+                var unins = ResolveUninstallerPath(exeDirectory);
+                if (unins == null)
+                {
+                    Logging.Info("--uninstall: no uninstaller found (portable or non-setup copy); nothing to do");
+                    Shutdown(0);
+                    return;
+                }
+
+                var dialog = new Views.UninstallConfirmWindow();
+                dialog.ShowDialog();
+                if (!dialog.Confirmed)
+                {
+                    Logging.Info("--uninstall: declined by the user");
+                    Shutdown(0);
+                    return;
+                }
+
+                Logging.Info("--uninstall: confirmed; launching the silent uninstaller");
+                var psi = new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = unins,
+                    Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+                    UseShellExecute = true,
+                };
+                System.Diagnostics.Process.Start(psi);
+                // The silent uninstaller stops this process and the hardware worker via its
+                // [UninstallRun] taskkill entries before deleting files; exiting here simply
+                // beats them to it.
+                Shutdown(0);
+            }
+            catch (Exception ex)
+            {
+                Logging.Warn($"--uninstall handoff failed: {ex.Message}");
+                Shutdown(1);
+            }
         }
 
         /// <summary>
@@ -204,6 +389,23 @@ namespace OmenCore
                     : "--restore-fans: nothing to hand back (WMI BIOS unavailable or the write was refused)");
 
                 Shutdown(restored ? 0 : 1);
+                return;
+            }
+
+            // ARP-uninstall handoff. Also before the single-instance check: the entry point must
+            // answer even while the main app is already running. See RunUninstallHandoff.
+            // base.OnStartup is kept (unlike --restore-fans) because the confirmation dialog
+            // below needs the message pump it starts. No StartupUri exists in App.xaml, so the
+            // shell window is never built here regardless.
+            if (e.Args.Any(a => string.Equals(a, "--uninstall", StringComparison.OrdinalIgnoreCase)))
+            {
+                base.OnStartup(e);
+                Logging.Initialize();
+                // RunUninstallHandoff shows a modal dialog: it must run ON the started message
+                // pump, not inside OnStartup (a ShowDialog issued there blocks before the pump
+                // ever starts and the window never appears - observed live). Shutdown comes
+                // from inside the handoff once the dialog closes.
+                Dispatcher.BeginInvoke(new Action(RunUninstallHandoff));
                 return;
             }
 
@@ -298,11 +500,23 @@ namespace OmenCore
             // Apply log level from configuration
             Logging.Level = Configuration.Config.LogLevel;
 
+            // Installer seed: setup rewrites the language chosen on its first page into
+            // {app}\installer-language.txt at every install, so the file's presence means "the
+            // most recent explicit install-time choice". Adopt it whenever it is there: a fresh
+            // install, an upgrade, or an uninstall-then-reinstall must all start the app in the
+            // language the user just picked (selected English → app in English). The upgrade
+            // path without a language change is stable because Setup preselects the app's
+            // current language (kept current in the registry by InstallerLanguageSync) and the
+            // user just confirms it. A portable run (no seed file next to the exe) is unaffected.
+            ApplyInstallerLanguageSeed();
+
             // WP-32: UI language before any window exists, because XAML resolves the localized
             // strings as it loads. This sets the UI culture only - number formatting stays
             // invariant (see ForceInvariantNumberFormatting), so a Russian window still shows
             // "95.0%".
             OmenCore.Localization.Language.Apply(Configuration.Config.Language);
+            InstallerLanguageSync.Sync(Configuration.Config.Language);
+            ApplyNotificationText();
             Logging.Info($"UI language: {Configuration.Config.Language} " +
                          $"(culture {CultureInfo.CurrentUICulture.Name})");
             
@@ -322,16 +536,8 @@ namespace OmenCore
             {
                 Logging.Warn("OMEN Desktop PC detected - desktop support is experimental");
                 var result = MessageBox.Show(
-                    "⚠️ OMEN Desktop PC Detected ⚠️\n\n" +
-                    "OmenCore has experimental support for OMEN Desktop systems (25L, 30L, 35L, 40L, 45L).\n\n" +
-                    "Desktop fan control uses different hardware interfaces than laptops. " +
-                    "Some features may not work correctly:\n\n" +
-                    "• Fan speed control may be limited or unavailable\n" +
-                    "• Temperature monitoring should work normally\n" +
-                    "• RGB control is supported\n\n" +
-                    "If you experience any issues, please report them on GitHub or Discord.\n\n" +
-                    "Do you want to continue?",
-                    "OMEN Desktop - Experimental Support",
+                    Strings.App_DesktopWarningBody,
+                    Strings.App_DesktopWarningTitle,
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
                 
@@ -653,7 +859,7 @@ namespace OmenCore
             {
                 IconSource = new System.Windows.Media.Imaging.BitmapImage(
                     new Uri("pack://application:,,,/Assets/OmenCore.ico")),
-                ToolTipText = "OmenCore - Gaming Laptop Control\n\nLeft-click: Quick Popup\nDouble-click: Open Dashboard\nRight-click: Menu"
+                ToolTipText = Strings.L2_TrayTooltip
             };
             
             // Retry tray icon visibility after boot (Windows sometimes fails to show icons during login)
@@ -1182,19 +1388,11 @@ namespace OmenCore
 
         private void PromptDriverInstallation()
         {
-            var recommendedBackend = "PawnIO (bundled with installer builds)";
+            var recommendedBackend = Strings.L2_PawnIoBundled;
 
             var result = MessageBox.Show(
-                "Some hardware-control features require a driver backend.\n\n" +
-                "Depending on your system, you can use:\n" +
-                "• PawnIO (Secure Boot compatible)\n" +
-                "• WMI-only mode (monitoring and many controls still work)\n\n" +
-                "Without a supported driver backend, these features may be disabled:\n" +
-                "• Direct EC fan control (some models)\n" +
-                "• CPU undervolting and TCC offset (Intel MSR)\n\n" +
-                $"Recommended: {recommendedBackend}\n\n" +
-                "Use the OmenCore installer to add PawnIO, or continue without driver-dependent features.",
-                "Optional Driver Backend - OmenCore",
+                string.Format(Strings.App_DriverPromptBody, recommendedBackend),
+                Strings.App_DriverPromptTitle,
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
 
@@ -1494,17 +1692,12 @@ namespace OmenCore
 
                 bool rtssRunning = IsRtssRunning();
                 string detail = rtssRunning
-                    ? "RivaTuner Statistics Server (RTSS) is running and its D3D hooks have corrupted OmenCore's render thread."
-                    : "A D3D/DXGI overlay hook (possibly RTSS, an overlay tool, or a game anti-cheat) has corrupted OmenCore's render thread.";
+                    ? Strings.L2_RtssDetected
+                    : Strings.L2_OverlayDetected;
 
                 MessageBox.Show(
-                    $"{detail}\n\n" +
-                    "OmenCore has switched to software rendering for this session to prevent further crashes.\n\n" +
-                    "To permanently fix this:\n" +
-                    "  • Close RTSS / MSI Afterburner overlay before starting OmenCore, OR\n" +
-                    "  • Enable 'Software Rendering' in OmenCore Settings → General\n\n" +
-                    "OmenCore will continue running. Restart the app for full GPU-accelerated rendering once the overlay is closed.",
-                    "OmenCore — Render Conflict Detected",
+                    string.Format(Strings.L2_SoftwareRenderingBodyFormat, detail),
+                    Strings.L2_RenderConflictTitle,
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;
@@ -1657,18 +1850,14 @@ namespace OmenCore
             string message;
             if (isNvmlCrash)
             {
-                message = $"OmenCore crashed due to an NVIDIA driver issue.\n\n" +
-                          $"This is a known issue with NVML (NVIDIA Management Library) during high GPU load " +
-                          $"such as gaming or benchmarks.\n\n" +
-                          $"Recommendation: Update your NVIDIA drivers to the latest version.\n\n" +
-                          $"Error: {ex.Message}";
+                message = string.Format(Strings.App_NvmlCrashBodyFormat, ex.Message);
             }
             else
             {
-                message = $"OmenCore hit an unexpected error:\n{ex.Message}\n\nSee %LOCALAPPDATA%\\OmenCore for full logs.";
+                message = string.Format(Strings.App_GenericCrashBodyFormat, ex.Message);
             }
             
-            MessageBox.Show(message, "OmenCore Crash", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(message, Strings.App_CrashTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             Current?.Shutdown();
         }
     }

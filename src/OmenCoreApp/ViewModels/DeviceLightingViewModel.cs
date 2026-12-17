@@ -1,3 +1,4 @@
+using OmenCore.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -223,13 +224,13 @@ namespace OmenCore.ViewModels
             get
             {
                 if (SelectedEffect?.Wire == DojoKeyboardMcu.Effect.Swipe && !UseCustomColors)
-                    return "Swipe has no preset palette — with a theme selected it renders black. Tick custom colours.";
+                    return Strings.DL2_SwipeNoPalette;
 
                 if (SelectedEffect?.Wire == DojoKeyboardMcu.Effect.AudioPulse)
                     return "Audio pulse is driven by live audio levels the host feeds it. Applied on its own it shows a steady colour rather than pulsing.";
 
                 if (SelectedEffect?.Wire is DojoKeyboardMcu.Effect.Confetti or DojoKeyboardMcu.Effect.Sun && UseCustomColors)
-                    return "Confetti and Sun take no custom colours — the theme is used regardless.";
+                    return Strings.DL2_ConfettiNoColours;
 
                 return string.Empty;
             }
@@ -243,9 +244,10 @@ namespace OmenCore.ViewModels
             if (_keyboard == null || SelectedEffect == null) return;
 
             bool ok = await _keyboard.SetDeviceEffectAsync(FnCyclePlan.ToRecord(CurrentSlot()));
+            var effectDisplayName = DisplayNames.Fx(SelectedEffect.Name);
             Status = ok
-                ? $"{SelectedEffect.Name} installed. It keeps running with OmenCore closed."
-                : $"The keyboard refused {SelectedEffect.Name}.";
+                ? string.Format(Strings.DL2_KeyboardInstalledFormat, effectDisplayName)
+                : string.Format(Strings.DL2_KeyboardRefusedFormat, effectDisplayName);
         }
 
         /// <summary>
@@ -272,16 +274,17 @@ namespace OmenCore.ViewModels
             var current = _keyboard?.ReadDeviceEffect();
             if (current == null)
             {
-                Status = "The keyboard did not answer a state read.";
+                Status = Strings.DeviceLighting_NoStateRead;
                 return;
             }
 
             var r = current.Value;
             string palette = r.ColorNumber == DojoKeyboardMcu.ColorNumberPreset
-                ? r.ShowMode.ToString()
-                : $"{r.ColorNumber + 1} custom colour(s)";
+                ? DisplayNames.Fx(r.ShowMode.ToString())
+                : string.Format(Strings.DeviceLighting_CustomColorsFormat, r.ColorNumber + 1);
 
-            Status = $"On the keyboard now: {r.Effect}, {palette}, {r.Speed.ToString().ToLowerInvariant()}.";
+            Status = string.Format(Strings.DeviceLighting_OnKeyboardNowFormat,
+                DisplayNames.Fx(r.Effect.ToString()), palette, DisplayNames.Fx(r.Speed.ToString()));
         }
 
         // ── The Fn+1 / Fn+2 cycle ──────────────────────────────────────────────────
@@ -316,7 +319,7 @@ namespace OmenCore.ViewModels
         /// than presenting a blank area and two buttons.</summary>
         public string FnCycleEmptyHint => FnCycleSlots.Count > 0
             ? string.Empty
-            : "Nothing staged yet. Set up an effect above, then choose \"Add to cycle\".";
+            : Strings.DeviceLighting_FnCycleEmptyHint;
 
         private string _fnCycleStatus = string.Empty;
         public string FnCycleStatus
@@ -331,10 +334,7 @@ namespace OmenCore.ViewModels
         /// and then presses Fn+1 will find four - and with no readback there is nothing in the UI
         /// that could have shown them the fourth.
         /// </summary>
-        public string FnCycleLimitation =>
-            "Writing adds to or updates what the keyboard already holds. There is no command to " +
-            "remove an entry, so a profile taken off this list stays on the keyboard until " +
-            "something overwrites that effect type.";
+        public string FnCycleLimitation => Strings.DeviceLighting_FnCycleLimitation;
 
         /// <summary>Live warning about the staged set, or empty. Same two black-by-design traps the
         /// effects card warns about, checked across the whole set before any frame goes out.</summary>
@@ -362,14 +362,14 @@ namespace OmenCore.ViewModels
             {
                 slot.IsActive = existing.Model.IsActive;
                 FnCycleSlots[FnCycleSlots.IndexOf(existing)] = new FnCycleSlotViewModel(slot);
-                FnCycleStatus = $"{slot.DisplayName} updated — the keyboard keeps one profile per effect.";
+                FnCycleStatus = string.Format(Strings.DeviceLighting_FnUpdatedFormat, slot.DisplayName);
             }
             else
             {
                 // First one staged is the one to leave showing, until the user says otherwise.
                 slot.IsActive = FnCycleSlots.Count == 0;
                 FnCycleSlots.Add(new FnCycleSlotViewModel(slot));
-                FnCycleStatus = $"{slot.DisplayName} added. Nothing is on the keyboard until you write the cycle.";
+                FnCycleStatus = string.Format(Strings.DeviceLighting_FnAddedFormat, slot.DisplayName);
             }
 
             FnCycleChanged();
@@ -384,7 +384,7 @@ namespace OmenCore.ViewModels
             if (slot.Model.IsActive && FnCycleSlots.Count > 0)
                 MakeFnSlotActive(FnCycleSlots[0]);
 
-            FnCycleStatus = $"{slot.Model.DisplayName} removed from the list. It is still on the keyboard.";
+            FnCycleStatus = string.Format(Strings.DeviceLighting_FnRemovedFormat, slot.Model.DisplayName);
             FnCycleChanged();
         }
 
@@ -403,11 +403,11 @@ namespace OmenCore.ViewModels
             var ordered = FnCyclePlan.Order(FnCycleSlots.Select(s => s.Model).ToList());
             if (ordered.Count == 0)
             {
-                FnCycleStatus = "Nothing staged to write.";
+                FnCycleStatus = Strings.DeviceLighting_NothingStaged;
                 return;
             }
 
-            FnCycleStatus = $"Writing {ordered.Count} profile(s)…";
+            FnCycleStatus = string.Format(Strings.DeviceLighting_FnWritingFormat, ordered.Count);
 
             var refused = new List<string>();
             foreach (var slot in ordered)
@@ -427,16 +427,17 @@ namespace OmenCore.ViewModels
             var active = ordered.LastOrDefault();
 
             if (refused.Count == ordered.Count)
-                FnCycleStatus = "The keyboard refused every profile. Nothing changed.";
+                FnCycleStatus = Strings.DeviceLightingViewModel_FnCycleAllRefused;
             else if (refused.Count > 0)
                 FnCycleStatus =
-                    $"{written} of {ordered.Count} written; the keyboard refused {string.Join(", ", refused)}. " +
-                    $"Press Fn+1 to step the cycle.";
+                    string.Format(Strings.DeviceLightingViewModel_FnCyclePartialFormat,
+                        written, ordered.Count, string.Join(", ", refused.Select(DisplayNames.Fx)));
             else
                 FnCycleStatus =
-                    $"{written} profile(s) written{(flashed ? "" : " (the keyboard refused the save-to-flash)")}. " +
-                    $"Showing {active?.DisplayName}. Press Fn+1 for the next, Fn+2 for the previous — " +
-                    $"this works with OmenCore closed.";
+                    string.Format(Strings.DeviceLightingViewModel_FnCycleWrittenFormat,
+                        written,
+                        flashed ? string.Empty : Strings.DeviceLightingViewModel_FnCycleRefusedFlash,
+                        active?.DisplayName ?? string.Empty);
 
             _logging.Info($"[FnCycle] Wrote {written}/{ordered.Count} profiles, flash={flashed}");
         }
@@ -481,7 +482,9 @@ namespace OmenCore.ViewModels
 
             public Models.FnCycleSlot Model { get; }
 
-            public string DisplayName => Model.DisplayName;
+            // The slot stores the canonical English effect name; the list must show the same label as
+            // the effect picker, so map at display time.
+            public string DisplayName => DisplayNames.Fx(Model.DisplayName);
 
             public bool IsActive
             {
@@ -499,7 +502,7 @@ namespace OmenCore.ViewModels
                         ? $"{Model.PrimaryColorHex} → {Model.SecondaryColorHex}"
                         : Model.Theme;
 
-                    return $"{palette} · {Model.Speed.ToLowerInvariant()} · {Model.Direction.ToLowerInvariant()}";
+                    return $"{DisplayNames.Fx(palette)} · {DisplayNames.Fx(Model.Speed).ToLowerInvariant()} · {DisplayNames.Fx(Model.Direction).ToLowerInvariant()}";
                 }
             }
 
@@ -560,8 +563,7 @@ namespace OmenCore.ViewModels
         /// <summary>Shown when unelevated, so the missing controls are explained rather than absent.</summary>
         public string LightBarLimitation => SupportsLightBarEffects
             ? string.Empty
-            : "Run OmenCore as administrator for light bar brightness and animations — those go through " +
-              "HP's BIOS interface, which Windows restricts. Colour works either way.";
+            : Strings.DeviceLighting_LightBarLimitation;
 
         public ICommand ApplyLightBarColorCommand { get; }
         public ICommand ApplyLightBarEffectCommand { get; }
@@ -572,7 +574,7 @@ namespace OmenCore.ViewModels
             if (_keyboard == null) return;
 
             bool ok = _keyboard.SetLightBarColors(new[] { ToRgb(BarColorHex) }, (byte)BarBrightness);
-            BarStatus = ok ? "Light bar updated." : "The light bar refused the update.";
+            BarStatus = ok ? Strings.DeviceLighting_BarUpdated : Strings.DeviceLighting_BarRefused;
             RefreshLightBar();
         }
 
@@ -591,15 +593,18 @@ namespace OmenCore.ViewModels
                 (byte)BarBrightness,
                 custom ? new[] { ToRgb(BarColorHex) } : null);
 
+            // The option keeps the canonical English name for the WMI wire value; the status line
+            // must show the same localized effect name the picker shows.
+            var effectDisplayName = DisplayNames.Fx(SelectedBarEffect.Name);
             BarStatus = ok
-                ? $"{SelectedBarEffect.Name} sent. There is no readback for animations — look at the bar."
-                : $"The light bar refused {SelectedBarEffect.Name}.";
+                ? string.Format(Strings.Lighting_BarAnimationStatusFormat, effectDisplayName)
+                : string.Format(Strings.DL2_BarRefusedFormat, effectDisplayName);
         }
 
         private void LightBarOff()
         {
             if (_keyboard == null) return;
-            BarStatus = _keyboard.SetLightBarOff() ? "Light bar off." : "The light bar refused the command.";
+            BarStatus = _keyboard.SetLightBarOff() ? Strings.DeviceLighting_BarOff : Strings.DeviceLighting_BarRefusedCmd;
         }
 
         private void RefreshLightBar()
@@ -607,7 +612,7 @@ namespace OmenCore.ViewModels
             var zones = _keyboard?.GetLightBarColors() ?? Array.Empty<(byte R, byte G, byte B)?>();
             if (zones.Length == 0) return;
 
-            BarStatus = "Now showing: " + string.Join("  ",
+            BarStatus = Strings.DL2_NowShowing + string.Join("  ",
                 zones.Select(z => z == null ? "??" : $"#{z.Value.R:X2}{z.Value.G:X2}{z.Value.B:X2}"));
         }
 
@@ -629,17 +634,17 @@ namespace OmenCore.ViewModels
 
         public record EffectOption(string Name, DojoKeyboardMcu.Effect Wire)
         {
-            public override string ToString() => Name;
+            public override string ToString() => DisplayNames.Fx(Name);
         }
 
         public record ThemeOption(string Name, DojoKeyboardMcu.ShowMode Wire)
         {
-            public override string ToString() => Name;
+            public override string ToString() => DisplayNames.Fx(Name);
         }
 
         public record LightBarEffectOption(string Name, HpWmiBios.LightBarEffect Wire)
         {
-            public override string ToString() => Name;
+            public override string ToString() => DisplayNames.Fx(Name);
         }
     }
 }

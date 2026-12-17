@@ -2,6 +2,7 @@
              x:Name="Root"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:OmenCore.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:controls="clr-namespace:OmenCore.Controls"
@@ -23,9 +24,9 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <Path Data="{StaticResource IconRam}" Width="24" Height="24" Fill="{StaticResource AccentBrush}" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="Memory Optimizer" Style="{StaticResource Heading1}" VerticalAlignment="Center" Margin="0"/>
+                        <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_MemoryOptimizer}" Style="{StaticResource Heading1}" VerticalAlignment="Center" Margin="0"/>
                     </StackPanel>
-                    <TextBlock Text="Monitor and optimize system memory in real-time" 
+                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_MonitorAndOptimizeSystemMemoryInRealTime}" 
                                Style="{StaticResource Caption}"
                                FontSize="14"
                                Margin="0,4,0,0"/>
@@ -74,7 +75,7 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="RAM Usage" 
+                            <TextBlock Text="{x:Static loc:Strings.HardwareMonitoringDashboard_RamUsage}" 
                                        FontSize="18" 
                                        FontWeight="SemiBold" 
                                        Foreground="White"
@@ -143,7 +144,7 @@
                         <!-- Available -->
                         <Border Grid.Column="0" Style="{StaticResource Omen.Card.Utility}" Margin="0,0,8,0">
                             <StackPanel>
-                                <TextBlock Text="Available" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_Available}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                                 <TextBlock Text="{Binding AvailablePhysicalGB}" 
                                            FontSize="16" FontWeight="Bold" Foreground="#00C8C8"/>
                             </StackPanel>
@@ -152,7 +153,7 @@
                         <!-- Cache -->
                         <Border Grid.Column="1" Style="{StaticResource Omen.Card.Utility}" Margin="4,0,4,0">
                             <StackPanel>
-                                <TextBlock Text="System Cache" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_SystemCache}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                                 <TextBlock FontSize="16" FontWeight="Bold" Foreground="#A78BFA">
                                     <Run Text="{Binding SystemCacheMB, Mode=OneWay}"/>
                                     <Run Text=" MB"/>
@@ -163,7 +164,7 @@
                         <!-- Commit -->
                         <Border Grid.Column="2" Style="{StaticResource Omen.Card.Utility}" Margin="4,0,4,0">
                             <StackPanel>
-                                <TextBlock Text="Commit" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_Commit}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                                 <TextBlock Text="{Binding CommitText}" 
                                            FontSize="16" FontWeight="Bold" Foreground="#F97316"/>
                             </StackPanel>
@@ -172,7 +173,7 @@
                         <!-- Page File -->
                         <Border Grid.Column="3" Style="{StaticResource Omen.Card.Utility}" Margin="8,0,0,0">
                             <StackPanel>
-                                <TextBlock Text="Page File" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_PageFile}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                                 <TextBlock Text="{Binding PageFileText}" 
                                            FontSize="16" FontWeight="Bold" Foreground="#38BDF8"/>
                             </StackPanel>
@@ -195,11 +196,11 @@
                                    TextWrapping="Wrap"
                                    VerticalAlignment="Center"
                                    Visibility="{Binding HasLastCleanResult, Converter={StaticResource BoolToVisibility}}"/>
-                        <Button Grid.Column="1" ToolTip="Copy last result" Command="{Binding CopyLastCleanCommand}" 
+                        <Button Grid.Column="1" ToolTip="{x:Static loc:Strings.MemoryOptimizerView_CopyLastResult}" Command="{Binding CopyLastCleanCommand}" 
                                 Visibility="{Binding HasLastCleanResult, Converter={StaticResource BoolToVisibility}}" 
                             Style="{StaticResource Omen.Button.Icon.Compact}"
-                                AutomationProperties.Name="Copy last memory clean result"
-                                AutomationProperties.HelpText="Copies the latest memory clean summary to the clipboard">
+                                AutomationProperties.Name="{x:Static loc:Strings.MemoryOptimizerView_CopyLastMemoryCleanResult}"
+                                AutomationProperties.HelpText="{x:Static loc:Strings.MemoryOptimizerView_CopiesTheLatestMemoryCleanSummaryToTheClip}">
                             <Path Data="{StaticResource IconCopy}" Width="12" Height="12" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform"/>
                         </Button>
 
@@ -208,11 +209,11 @@
                                     Foreground="#0F111C"
                                     Style="{StaticResource Omen.Button.Utility.Primary}"
                                     Command="{Binding CleanSafeCommand}"
-                                    ToolTip="Safe clean: trims working sets, purges low-priority standby, combines pages"
+                                    ToolTip="{x:Static loc:Strings.MemoryOptimizerView_SafeCleanTrimsWorkingSetsPurgesLowPriority}"
                                     Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Data="{StaticResource IconTune}" Width="14" Height="14" Fill="#0F111C" Stretch="Uniform" Margin="0,0,6,0"/>
-                                    <TextBlock Text="Smart Clean" Foreground="#0F111C" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_SmartClean}" Foreground="#0F111C" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
                             <Button 
@@ -220,10 +221,10 @@
                                     Foreground="White"
                                     Style="{StaticResource Omen.Button.Utility.Primary}"
                                     Command="{Binding CleanAllCommand}"
-                                    ToolTip="Aggressive clean: all operations including standby list purge and cache flush. May cause brief stutter.">
+                                    ToolTip="{x:Static loc:Strings.MemoryOptimizerView_AggressiveCleanAllOperationsIncludingStand}">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Data="{StaticResource IconPerformance}" Width="14" Height="14" Fill="White" Stretch="Uniform" Margin="0,0,6,0"/>
-                                    <TextBlock Text="Deep Clean" Foreground="White" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_DeepClean}" Foreground="White" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
                         </StackPanel>
@@ -240,7 +241,7 @@
 
                 <Border Grid.Column="0" Style="{StaticResource Omen.Card.Utility}" Padding="18">
                     <StackPanel>
-                        <TextBlock Text="30-Min Memory Trend" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0,0,0,10"/>
+                        <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_N30MinMemoryTrend}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0,0,0,10"/>
                         <controls:Sparkline Height="42"
                                             Values="{Binding RecentMemoryLoadHistory}"
                                             Stroke="#00C8C8"
@@ -258,7 +259,7 @@
 
                 <Border Grid.Column="2" Style="{StaticResource Omen.Card.Utility}" Padding="18">
                     <StackPanel>
-                        <TextBlock Text="Top Memory Hogs" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0,0,0,10"/>
+                        <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_TopMemoryHogs}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0,0,0,10"/>
                         <ListView ItemsSource="{Binding TopProcesses}"
                                   MinHeight="180"
                                   MaxHeight="220"
@@ -272,13 +273,13 @@
                                     <Setter Property="ContextMenu">
                                         <Setter.Value>
                                             <ContextMenu>
-                                                <MenuItem Header="Copy process name"
+                                                <MenuItem Header="{x:Static loc:Strings.MemoryOptimizerView_CopyProcessName}"
                                                           Command="{Binding PlacementTarget.Tag.CopyProcessNameCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                           CommandParameter="{Binding}"/>
-                                                <MenuItem Header="Open file location"
+                                                <MenuItem Header="{x:Static loc:Strings.MemoryOptimizerView_OpenFileLocation}"
                                                           Command="{Binding PlacementTarget.Tag.OpenProcessLocationCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                           CommandParameter="{Binding}"/>
-                                                <MenuItem Header="Add to working-set exclusions"
+                                                <MenuItem Header="{x:Static loc:Strings.MemoryOptimizerView_AddToWorkingSetExclusions}"
                                                           Command="{Binding PlacementTarget.Tag.AddTopProcessToExclusionsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                                           CommandParameter="{Binding}"/>
                                             </ContextMenu>
@@ -288,10 +289,10 @@
                             </ListView.ItemContainerStyle>
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="Process" Width="150" DisplayMemberBinding="{Binding ProcessName}"/>
-                                    <GridViewColumn Header="Working Set" Width="90" DisplayMemberBinding="{Binding WorkingSetText}"/>
-                                    <GridViewColumn Header="Private" Width="90" DisplayMemberBinding="{Binding PrivateMemoryText}"/>
-                                    <GridViewColumn Header="RAM %" Width="60" DisplayMemberBinding="{Binding MemoryPercentText}"/>
+                                    <GridViewColumn Header="{x:Static loc:Strings.MemoryOptimizerView_Process}" Width="150" DisplayMemberBinding="{Binding ProcessName}"/>
+                                    <GridViewColumn Header="{x:Static loc:Strings.MemoryOptimizerView_WorkingSet}" Width="90" DisplayMemberBinding="{Binding WorkingSetText}"/>
+                                    <GridViewColumn Header="{x:Static loc:Strings.MemoryOptimizerView_Private}" Width="90" DisplayMemberBinding="{Binding PrivateMemoryText}"/>
+                                    <GridViewColumn Header="{x:Static loc:Strings.MemoryOptimizerView_Ram}" Width="92" DisplayMemberBinding="{Binding MemoryPercentText}"/>
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -311,7 +312,7 @@
                 <StackPanel Grid.Column="0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                         <Path Data="{StaticResource IconTune}" Width="16" Height="16" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="Individual Operations" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_IndividualOperations}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0" VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <!-- Working Sets -->
@@ -322,14 +323,14 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Trim Working Sets" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
-                                <TextBlock Text="Releases unused memory from all processes" 
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_TrimWorkingSets}" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_ReleasesUnusedMemoryFromAllProcesses}" 
                                            FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 <Border Style="{StaticResource SuccessBadge}" Margin="0,4,0,0">
-                                    <TextBlock Text="Safe" FontSize="10" Foreground="{StaticResource SuccessBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_Safe}" FontSize="10" Foreground="{StaticResource SuccessBrush}"/>
                                 </Border>
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Clean" 
+                            <Button Grid.Column="1" Content="{x:Static loc:Strings.MemoryOptimizerView_Clean}" 
                                     Style="{StaticResource Omen.Button.Utility}"
                                     Command="{Binding CleanWorkingSetsCommand}"
                                     VerticalAlignment="Center" Margin="0"/>
@@ -344,14 +345,14 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Purge Standby List" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
-                                <TextBlock Text="Removes cached pages from standby memory" 
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_PurgeStandbyList}" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_RemovesCachedPagesFromStandbyMemory}" 
                                            FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 <Border Style="{StaticResource WarningBadge}" Margin="0,4,0,0">
-                                    <TextBlock Text="Medium — may cause brief stutter" FontSize="10" Foreground="{StaticResource WarningBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_MediumMayCauseBriefStutter}" FontSize="10" Foreground="{StaticResource WarningBrush}"/>
                                 </Border>
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Clean" 
+                            <Button Grid.Column="1" Content="{x:Static loc:Strings.MemoryOptimizerView_Clean}" 
                                     Style="{StaticResource Omen.Button.Utility}"
                                     Command="{Binding CleanStandbyCommand}"
                                     VerticalAlignment="Center" Margin="0"/>
@@ -366,14 +367,14 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Flush File Cache" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
-                                <TextBlock Text="Flushes the system file cache" 
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_FlushFileCache}" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_FlushesTheSystemFileCache}" 
                                            FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 <Border Style="{StaticResource WarningBadge}" Margin="0,4,0,0">
-                                    <TextBlock Text="Medium — may slow file access temporarily" FontSize="10" Foreground="{StaticResource WarningBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_MediumMaySlowFileAccessTemporarily}" FontSize="10" Foreground="{StaticResource WarningBrush}"/>
                                 </Border>
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Clean" 
+                            <Button Grid.Column="1" Content="{x:Static loc:Strings.MemoryOptimizerView_Clean}" 
                                     Style="{StaticResource Omen.Button.Utility}"
                                     Command="{Binding CleanFileCacheCommand}"
                                     VerticalAlignment="Center" Margin="0"/>
@@ -388,14 +389,14 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Flush Modified Pages" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
-                                <TextBlock Text="Writes modified pages to disk and frees memory" 
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_FlushModifiedPages}" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_WritesModifiedPagesToDiskAndFreesMemory}" 
                                            FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 <Border Style="{StaticResource WarningBadge}" Margin="0,4,0,0">
-                                    <TextBlock Text="Medium — disk I/O burst" FontSize="10" Foreground="{StaticResource WarningBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_MediumDiskIOBurst}" FontSize="10" Foreground="{StaticResource WarningBrush}"/>
                                 </Border>
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Clean" 
+                            <Button Grid.Column="1" Content="{x:Static loc:Strings.MemoryOptimizerView_Clean}" 
                                     Style="{StaticResource Omen.Button.Utility}"
                                     Command="{Binding CleanModifiedPagesCommand}"
                                     VerticalAlignment="Center" Margin="0"/>
@@ -410,14 +411,14 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Combine Memory Pages" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
-                                <TextBlock Text="Merges identical memory pages (Windows 10+)" 
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_CombineMemoryPages}" FontSize="14" FontWeight="SemiBold" Foreground="White"/>
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_MergesIdenticalMemoryPagesWindows10}" 
                                            FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 <Border Style="{StaticResource SuccessBadge}" Margin="0,4,0,0">
-                                    <TextBlock Text="Safe" FontSize="10" Foreground="{StaticResource SuccessBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_Safe}" FontSize="10" Foreground="{StaticResource SuccessBrush}"/>
                                 </Border>
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Clean" 
+                            <Button Grid.Column="1" Content="{x:Static loc:Strings.MemoryOptimizerView_Clean}" 
                                     Style="{StaticResource Omen.Button.Utility}"
                                     Command="{Binding CleanCombinePagesCommand}"
                                     VerticalAlignment="Center" Margin="0"/>
@@ -430,7 +431,7 @@
                     <!-- System Info -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                         <Path Data="{StaticResource IconMonitoring}" Width="16" Height="16" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="System Information" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_SystemInformation}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0" VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <Border Style="{StaticResource Omen.Card.Utility}" Margin="0,0,0,8">
@@ -450,46 +451,46 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Processes" 
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:Strings.MemoryOptimizerView_Processes}" 
                                        FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ProcessCount}" 
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8"/>
 
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Threads" 
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:Strings.MemoryOptimizerView_Threads}" 
                                        FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ThreadCount}" 
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8"/>
 
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Handles" 
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:Strings.MemoryOptimizerView_Handles}" 
                                        FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding HandleCount}" 
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8"/>
 
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Kernel Non-Paged" 
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="{x:Static loc:Strings.MemoryOptimizerView_KernelNonPaged}" 
                                        FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,0,8"/>
                             <TextBlock Grid.Row="3" Grid.Column="1" FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,8">
                                 <Run Text="{Binding KernelNonPagedMB, Mode=OneWay}"/>
                                 <Run Text=" MB"/>
                             </TextBlock>
 
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="System Cache" 
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:Strings.MemoryOptimizerView_SystemCache}" 
                                        FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}"/>
                             <TextBlock Grid.Row="4" Grid.Column="1" FontSize="13" FontWeight="SemiBold" Foreground="White">
                                 <Run Text="{Binding SystemCacheMB, Mode=OneWay}"/>
                                 <Run Text=" MB"/>
                             </TextBlock>
 
-                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Standby List" 
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="{x:Static loc:Strings.MemoryOptimizerView_StandbyList}" 
                                        FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,8,0,0"/>
                             <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding StandbyListText}"
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,8,0,0"/>
 
-                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Modified Pages" 
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="{x:Static loc:Strings.MemoryOptimizerView_ModifiedPages}" 
                                        FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,8,0,0"/>
                             <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding ModifiedPageListText}"
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,8,0,0"/>
 
-                            <TextBlock Grid.Row="7" Grid.Column="0" Text="Compressed Memory" 
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="{x:Static loc:Strings.MemoryOptimizerView_CompressedMemory}" 
                                        FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,8,0,0"/>
                             <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding CompressedMemoryText}"
                                        FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,8,0,0"/>
@@ -499,7 +500,7 @@
                     <!-- Auto Clean Section -->
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,12">
                         <Path Data="{StaticResource IconSettings}" Width="16" Height="16" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="Auto Clean" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_AutoClean}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0" VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <Border Style="{StaticResource Omen.Card.Utility}" Margin="0,0,0,8">
@@ -510,9 +511,9 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Automatic Memory Cleaning" 
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_AutomaticMemoryCleaning}" 
                                                FontSize="14" FontWeight="SemiBold" Foreground="White"/>
-                                    <TextBlock Text="Runs Smart Clean when RAM usage exceeds threshold" 
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_RunsSmartCleanWhenRamUsageExceedsThreshold}" 
                                                FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <ToggleButton Grid.Column="1" 
@@ -528,10 +529,11 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="150"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Adaptive Profile" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_AdaptiveProfile}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
                                     <ComboBox Grid.Column="1"
                                               ItemsSource="{Binding AutoCleanProfileOptions}"
                                               SelectedItem="{Binding SelectedAutoCleanProfile, Mode=TwoWay}"
+                                              ItemTemplate="{StaticResource CleanProfileItemTemplate}"
                                               MinWidth="140"/>
                                 </Grid>
 
@@ -540,7 +542,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Usage Threshold" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_UsageThreshold}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
                                     <TextBlock Grid.Column="1" Text="{Binding AutoCleanThresholdText}" 
                                                FontSize="12" FontWeight="SemiBold" Foreground="#00C8C8"/>
                                 </Grid>
@@ -554,7 +556,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Minimum Gap Between Cleans" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_MinimumGapBetweenCleans}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
                                     <TextBlock Grid.Column="1" Text="{Binding AutoCleanCooldownText}"
                                                FontSize="12" FontWeight="SemiBold" Foreground="#00C8C8"/>
                                 </Grid>
@@ -563,7 +565,7 @@
                                         TickFrequency="5"
                                         IsSnapToTickEnabled="True"
                                         Margin="0,4,0,0"/>
-                                <TextBlock Text="Set to 0 to use the selected profile default cooldown."
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_SetTo0ToUseTheSelectedProfileDefaultCooldo}"
                                            FontSize="11"
                                            Foreground="{DynamicResource TextMutedBrush}"
                                            TextWrapping="Wrap"
@@ -578,7 +580,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock Text="Game-aware quiet window"
+                                            <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_GameAwareQuietWindow}"
                                                        FontSize="12"
                                                        FontWeight="SemiBold"
                                                        Foreground="{StaticResource TextPrimaryBrush}"/>
@@ -604,9 +606,9 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Periodic Memory Cleaning" 
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_PeriodicMemoryCleaning}" 
                                                FontSize="14" FontWeight="SemiBold" Foreground="White"/>
-                                    <TextBlock Text="Runs Smart Clean automatically every N minutes" 
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_RunsSmartCleanAutomaticallyEveryNMinutes}" 
                                                FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <ToggleButton Grid.Column="1" 
@@ -621,7 +623,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Clean Interval" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_CleanInterval}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}"/>
                                     <TextBlock Grid.Column="1" Text="{Binding CleanEveryMinutesText}" 
                                                FontSize="12" FontWeight="SemiBold" Foreground="#00C8C8"/>
                                 </Grid>
@@ -640,11 +642,11 @@
 
                     <Border Style="{StaticResource Omen.Card.Utility}" Margin="0,0,0,8">
                         <StackPanel>
-                            <TextBlock Text="Working Set Exclusions"
+                            <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_WorkingSetExclusions}"
                                        FontSize="14" FontWeight="SemiBold" Foreground="White"/>
-                            <TextBlock Text="Excluded processes are skipped during working-set trimming (enter with or without .exe)."
+                            <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_ExcludedProcessesAreSkippedDuringWorkingSe}"
                                         FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                            <TextBlock Text="Tip: right-click a process in Top Memory Hogs to add games, capture tools, anti-cheat, or chat apps here before Smart Clean."
+                            <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_TipRightClickAProcessInTopMemoryHogsToAddG}"
                                        FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
                             <Grid Margin="0,0,0,10">
@@ -657,7 +659,7 @@
                                          MinWidth="180"
                                          Margin="0,0,8,0"/>
                                 <Button Grid.Column="1"
-                                        Content="Add"
+                                        Content="{x:Static loc:Strings.MemoryOptimizerView_Add}"
                                         Style="{StaticResource Omen.Button.Utility}"
                                         Command="{Binding AddExcludedProcessCommand}"
                                         Margin="0"/>
@@ -679,7 +681,7 @@
                                          BorderBrush="{StaticResource BorderBrush}"/>
 
                                 <Button Grid.Column="1"
-                                        Content="Remove"
+                                        Content="{x:Static loc:Strings.BloatwareManagerView_Remove}"
                                         Style="{StaticResource Omen.Button.Utility}"
                                         Command="{Binding RemoveExcludedProcessCommand}"
                                         Margin="10,0,0,0"
@@ -695,14 +697,14 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="Memory Compression"
+                                <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_MemoryCompression}"
                                            FontSize="14" FontWeight="SemiBold" Foreground="White"/>
                                 <TextBlock Text="{Binding MemoryCompressionStatusText}"
                                            FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
 
                             <Button Grid.Column="1"
-                                    Content="Toggle"
+                                    Content="{x:Static loc:Strings.MemoryOptimizerView_Toggle}"
                                     Style="{StaticResource Omen.Button.Utility}"
                                     Command="{Binding ToggleMemoryCompressionCommand}"
                                     Margin="10,0,0,0"
@@ -713,25 +715,22 @@
                     <!-- Info Box -->
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,12">
                         <Path Data="{StaticResource IconAbout}" Width="16" Height="16" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="How It Works" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static loc:Strings.MemoryOptimizerView_HowItWorks}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0" VerticalAlignment="Center"/>
                     </StackPanel>
 
                     <Border Style="{StaticResource Omen.Card.Utility}">
                         <StackPanel>
                             <TextBlock Foreground="{DynamicResource TextTertiaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="20">
-                                <Run FontWeight="SemiBold" Foreground="#00C8C8">Smart Clean</Run>
-                                <Run Text=" trims process working sets, purges low-priority standby pages, and combines identical memory pages. These operations are safe and won't cause application issues."/>
+                                <Run FontWeight="SemiBold" Foreground="#00C8C8" Text="{x:Static loc:Strings.MemoryOptimizerView_SmartClean}"/>
+                                <Run Text="{x:Static loc:Strings.MemoryOptimizerView_TrimsProcessWorkingSetsPurgesLowPrioritySt}"/>
                             </TextBlock>
 
                             <TextBlock Foreground="{DynamicResource TextTertiaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="20" Margin="0,8,0,0">
-                                <Run FontWeight="SemiBold" Foreground="#A78BFA">Deep Clean</Run>
-                                <Run Text=" additionally purges all standby pages, flushes the system file cache, and writes modified pages to disk. This may cause a brief stutter as data is re-cached."/>
+                                <Run FontWeight="SemiBold" Foreground="#A78BFA" Text="{x:Static loc:Strings.MemoryOptimizerView_DeepClean}"/>
+                                <Run Text="{x:Static loc:Strings.MemoryOptimizerView_AdditionallyPurgesAllStandbyPagesFlushesTh}"/>
                             </TextBlock>
 
-                            <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,12,0,0">
-                                Memory is cleaned using Windows Native API (NtSetSystemInformation). 
-                                Requires administrator privileges. Stats refresh every 2 seconds.
-                            </TextBlock>
+                            <TextBlock Foreground="{DynamicResource TextMutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,12,0,0" Text="{x:Static loc:Strings.MemoryOptimizerView_NativeApiNote}"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

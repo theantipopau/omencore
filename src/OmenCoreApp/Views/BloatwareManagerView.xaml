@@ -1,6 +1,7 @@
 <UserControl x:Class="OmenCore.Views.BloatwareManagerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:OmenCore.Localization"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:vm="clr-namespace:OmenCore.ViewModels"
@@ -28,9 +29,9 @@
                 <StackPanel Grid.Column="0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <Path Data="{StaticResource IconTrash}" Width="20" Height="20" Fill="{StaticResource AccentBrush}" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="Bloatware Manager" Style="{StaticResource Headline}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_BloatwareManager}" Style="{StaticResource Headline}" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <TextBlock Text="Remove pre-installed bloatware to improve system performance and reduce clutter. Low-risk items are safe to remove." 
+                    <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_RemovePreInstalledBloatwareToImproveSystem}" 
                                Style="{StaticResource Caption}" 
                                TextWrapping="Wrap"
                                MaxWidth="600"
@@ -42,19 +43,19 @@
                     <Border Style="{StaticResource Omen.Card.Utility}" Padding="12,8" Margin="0,0,8,0">
                         <StackPanel>
                             <TextBlock Text="{Binding TotalCount}" Style="{StaticResource UtilityMetricValue}"/>
-                            <TextBlock Text="Detected" Style="{StaticResource UtilityMetricLabel}"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_Detected}" Style="{StaticResource UtilityMetricLabel}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Omen.Card.Utility}" Padding="12,8" Margin="0,0,8,0">
                         <StackPanel>
                             <TextBlock Text="{Binding RemovedCount}" Style="{StaticResource UtilityMetricValue}" Foreground="{StaticResource AccentBrush}"/>
-                            <TextBlock Text="Removed" Style="{StaticResource UtilityMetricLabel}"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_Removed}" Style="{StaticResource UtilityMetricLabel}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Omen.Card.Utility}" Padding="12,8">
                         <StackPanel>
                             <TextBlock Text="{Binding LowRiskCount}" Style="{StaticResource UtilityMetricValue}" Foreground="{StaticResource SuccessBrush}"/>
-                            <TextBlock Text="Low Risk" Style="{StaticResource UtilityMetricLabel}"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_LowRisk}" Style="{StaticResource UtilityMetricLabel}"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -77,10 +78,10 @@
                             Style="{StaticResource PrimaryButton}" 
                             Margin="0,0,8,0"
                             Padding="12,6"
-                            AutomationProperties.Name="Scan for Bloatware">
+                            AutomationProperties.Name="{x:Static loc:Strings.BloatwareManagerView_ScanForBloatware}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconRefresh}" Width="14" Height="14" Fill="White" Stretch="Uniform" Margin="0,0,6,0"/>
-                            <TextBlock Text="Scan" FontSize="12"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_Scan}" FontSize="12"/>
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding RemoveAllLowRiskCommand}" 
@@ -88,30 +89,32 @@
                             Background="#2E7D32"
                             Margin="0,0,8,0"
                             Padding="10,6"
-                            AutomationProperties.Name="Remove All Low-Risk Items">
+                            ToolTip="{x:Static loc:Strings.Bloatware_LowRiskPreviewTooltip}"
+                            AutomationProperties.Name="{x:Static loc:Strings.BloatwareManagerView_RemoveAllLowRiskItems}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconTrash}" Width="12" Height="12" Fill="White" Stretch="Uniform" Margin="0,0,4,0"/>
-                            <TextBlock Text="Remove Low-Risk" FontSize="11"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_RemoveLowRisk}" FontSize="11"/>
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding ExportDryRunReportCommand}"
                             Style="{StaticResource SecondaryButton}"
                             Margin="0,0,8,0"
                             Padding="10,6"
-                            AutomationProperties.Name="Export Bloatware Dry Run Report">
+                            ToolTip="{x:Static loc:Strings.Bloatware_DryRunTooltip}"
+                            AutomationProperties.Name="{x:Static loc:Strings.BloatwareManagerView_ExportBloatwareDryRunReport}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconExport}" Width="12" Height="12" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,4,0"/>
-                            <TextBlock Text="Dry Run" FontSize="11"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_DryRun}" FontSize="11"/>
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding CancelBulkOperationCommand}"
                             Style="{StaticResource SecondaryButton}"
                             Padding="10,6"
                             Visibility="{Binding CanCancelBulkOperation, Converter={StaticResource BoolToVisibility}}"
-                            AutomationProperties.Name="Cancel Bulk Operation">
+                            AutomationProperties.Name="{x:Static loc:Strings.BloatwareManagerView_CancelBulkOperation}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconClose}" Width="12" Height="12" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,4,0"/>
-                            <TextBlock Text="Cancel" FontSize="11"/>
+                            <TextBlock Text="{x:Static loc:Strings.DiagnosticExportControl_Cancel}" FontSize="11"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -124,7 +127,7 @@
                             <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{StaticResource ModernTextBox}"
                                      Padding="8,5"/>
-                            <TextBlock Text="Search apps, publishers..."
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_SearchAppsPublishers}"
                                        IsHitTestVisible="False"
                                        VerticalAlignment="Center"
                                        Margin="10,0,0,0"
@@ -148,31 +151,31 @@
                                   Width="120">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding}"/>
+                                    <TextBlock Text="{Binding Converter={StaticResource BloatwareCategoryDisplay}}"/>
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                     </StackPanel>
                     <!-- Risk Level Filter -->
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Risk:" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <RadioButton Content="All"    IsChecked="{Binding IsRiskAll,    Mode=TwoWay}" GroupName="RiskFilter" Style="{StaticResource TimeRangeButton}" Margin="0,0,4,0"/>
+                        <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_Risk}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <RadioButton Content="{x:Static loc:Strings.BloatwareManagerView_All}"    IsChecked="{Binding IsRiskAll,    Mode=TwoWay}" GroupName="RiskFilter" Style="{StaticResource TimeRangeButton}" Margin="0,0,4,0"/>
                         <RadioButton IsChecked="{Binding IsRiskLow,    Mode=TwoWay}" GroupName="RiskFilter" Style="{StaticResource TimeRangeButton}" Margin="0,0,4,0">
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="6" Height="6" Fill="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBlock Text="Low"/>
+                                <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_Low}"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton IsChecked="{Binding IsRiskMedium, Mode=TwoWay}" GroupName="RiskFilter" Style="{StaticResource TimeRangeButton}" Margin="0,0,4,0">
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="6" Height="6" Fill="{StaticResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBlock Text="Med"/>
+                                <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_Med}"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton IsChecked="{Binding IsRiskHigh,   Mode=TwoWay}" GroupName="RiskFilter" Style="{StaticResource TimeRangeButton}">
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="6" Height="6" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                <TextBlock Text="High"/>
+                                <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_High}"/>
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
@@ -185,19 +188,19 @@
                             Background="#C62828"
                             Margin="0,0,8,0"
                             Padding="10,6"
-                            AutomationProperties.Name="Remove Selected Item">
+                            AutomationProperties.Name="{x:Static loc:Strings.BloatwareManagerView_RemoveSelectedItem}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconTrash}" Width="12" Height="12" Fill="White" Stretch="Uniform" Margin="0,0,4,0"/>
-                            <TextBlock Text="Remove" FontSize="11"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_Remove}" FontSize="11"/>
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding RestoreSelectedCommand}" 
                             Style="{StaticResource SecondaryButton}"
                             Padding="10,6"
-                            AutomationProperties.Name="Restore Selected Item">
+                            AutomationProperties.Name="{x:Static loc:Strings.BloatwareManagerView_RestoreSelectedItem}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconRestore}" Width="12" Height="12" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,4,0"/>
-                            <TextBlock Text="Restore" FontSize="11"/>
+                            <TextBlock Text="{x:Static loc:Strings.AdvancedView_Restore}" FontSize="11"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -251,7 +254,7 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                         <Path Data="{StaticResource IconWarning}" Width="14" Height="14" Fill="{StaticResource WarningBrush}" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding RemovalPreviewTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{Binding RemovalPreviewTitleDisplay}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                     </StackPanel>
 
                     <TextBlock Text="{Binding RemovalPreviewSummary}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
@@ -261,30 +264,30 @@
                               Background="{StaticResource SurfaceDarkBrush}" BorderBrush="{StaticResource BorderBrush}">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="Remove" Width="60">
+                                <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Remove}" Width="60">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="App" Width="220" DisplayMemberBinding="{Binding Name}"/>
-                                <GridViewColumn Header="Risk" Width="70" DisplayMemberBinding="{Binding Risk}"/>
-                                <GridViewColumn Header="Est." Width="60" DisplayMemberBinding="{Binding EstimatedText}"/>
-                                <GridViewColumn Header="Dependency Hint" Width="280" DisplayMemberBinding="{Binding DependencyHint}"/>
+                                <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_App}" Width="220" DisplayMemberBinding="{Binding Name}"/>
+                                <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Risk_X}" Width="70" DisplayMemberBinding="{Binding Risk}"/>
+                                <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Est}" Width="60" DisplayMemberBinding="{Binding EstimatedText}"/>
+                                <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_DependencyHint}" Width="280" DisplayMemberBinding="{Binding DependencyHint}"/>
                             </GridView>
                         </ListView.View>
                     </ListView>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Command="{Binding ToggleAllPreviewItemsCommand}" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,8,0">
-                            <TextBlock Text="Toggle All" FontSize="11"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_ToggleAll}" FontSize="11"/>
                         </Button>
                         <Button Command="{Binding CancelRemovalPreviewCommand}" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,8,0">
-                            <TextBlock Text="Cancel" FontSize="11"/>
+                            <TextBlock Text="{x:Static loc:Strings.DiagnosticExportControl_Cancel}" FontSize="11"/>
                         </Button>
                         <Button Command="{Binding ConfirmRemovalPreviewCommand}" Style="{StaticResource ModernButton}" Background="#C62828" Padding="10,6">
-                            <TextBlock Text="Remove Selected" FontSize="11" Foreground="White"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_RemoveSelected}" FontSize="11" Foreground="White"/>
                         </Button>
                     </StackPanel>
                 </StackPanel>
@@ -330,8 +333,8 @@
                         </Style>
                     </StackPanel.Style>
                     <Path Data="{StaticResource IconSearch}" Width="48" Height="48" Fill="{StaticResource TextTertiaryBrush}" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,16"/>
-                    <TextBlock Text="No bloatware detected" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Click 'Scan' to search for bloatware" FontSize="12" Foreground="{StaticResource TextTertiaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_NoBloatwareDetected}" FontSize="16" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_ClickScanToSearchForBloatware}" FontSize="12" Foreground="{StaticResource TextTertiaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                 </StackPanel>
 
                 <!-- App ListView -->
@@ -343,7 +346,7 @@
                           VirtualizingPanel.VirtualizationMode="Recycling">
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="Status" Width="70">
+                            <GridViewColumn Header="{x:Static loc:Strings.FanCalibrationControl_Status}" Width="70">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border HorizontalAlignment="Center" ToolTip="{Binding LastRemovalDetail}">
@@ -366,19 +369,19 @@
                                             <TextBlock FontSize="9" FontWeight="Bold">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
-                                                        <Setter Property="Text" Value="INSTALLED"/>
+                                                        <Setter Property="Text" Value="{x:Static loc:Strings.Setter_Installed}"/>
                                                         <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsRemoved}" Value="True">
-                                                                <Setter Property="Text" Value="REMOVED"/>
+                                                                <Setter Property="Text" Value="{x:Static loc:Strings.Setter_Removed}"/>
                                                                 <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding LastRemovalStatus}" Value="Failed">
-                                                                <Setter Property="Text" Value="FAILED"/>
+                                                                <Setter Property="Text" Value="{x:Static loc:Strings.Setter_Failed}"/>
                                                                 <Setter Property="Foreground" Value="#FF6B6B"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding LastRemovalStatus}" Value="Skipped">
-                                                                <Setter Property="Text" Value="SKIPPED"/>
+                                                                <Setter Property="Text" Value="{x:Static loc:Strings.Setter_Skipped}"/>
                                                                 <Setter Property="Foreground" Value="#FFD166"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
@@ -389,14 +392,14 @@
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            <GridViewColumn Header="Name" Width="200">
+                            <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Name}" Width="200">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}"/>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            <GridViewColumn Header="Result Detail" Width="320">
+                            <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_ResultDetail}" Width="320">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding LastRemovalDetail, TargetNullValue=-}"
@@ -416,23 +419,23 @@
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            <GridViewColumn Header="Category" Width="120">
+                            <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Category}" Width="120">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border Style="{StaticResource StatusBadge}" Background="{StaticResource SurfaceMediumBrush}">
-                                            <TextBlock Text="{Binding Category}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                            <TextBlock Text="{Binding Category, Converter={StaticResource BloatwareCategoryDisplay}}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
                                         </Border>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            <GridViewColumn Header="Type" Width="100">
+                            <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Type}" Width="100">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding Type}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                        <TextBlock Text="{Binding Type, Converter={StaticResource BloatwareTypeDisplay}}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}"/>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            <GridViewColumn Header="Risk" Width="80">
+                            <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Risk_X}" Width="80">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border HorizontalAlignment="Center">
@@ -452,19 +455,19 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{Binding RemovalRisk}" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                            <TextBlock Text="{Binding RemovalRisk, Converter={StaticResource RiskLevelDisplay}}" FontSize="9" FontWeight="Bold" Foreground="White"/>
                                         </Border>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            <GridViewColumn Header="Description" Width="260">
+                            <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Description}" Width="260">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextSecondaryBrush}" ToolTip="{Binding Description}"/>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
-                            <GridViewColumn Header="Publisher" Width="150">
+                            <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Publisher}" Width="150">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Publisher}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextTertiaryBrush}" ToolTip="{Binding Publisher}"/>
@@ -496,11 +499,11 @@
                             Style="{StaticResource SecondaryButton}"
                             Padding="10,4"
                             Margin="0,0,10,0"
-                            ToolTip="Export removal results to a log file"
-                            AutomationProperties.Name="Export Removal Log">
+                            ToolTip="{x:Static loc:Strings.BloatwareManagerView_ExportRemovalResultsToALogFile}"
+                            AutomationProperties.Name="{x:Static loc:Strings.BloatwareManagerView_ExportRemovalLog}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconExport}" Width="11" Height="11" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,4,0"/>
-                            <TextBlock Text="Export Log" FontSize="10"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_ExportLog}" FontSize="10"/>
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding ViewLastReportCommand}"
@@ -508,15 +511,15 @@
                             Padding="10,4"
                             Margin="0,0,10,0"
                             Visibility="{Binding HasLastReport, Converter={StaticResource BoolToVisibility}}"
-                            ToolTip="Open the most recent removal report"
-                            AutomationProperties.Name="View Last Removal Report">
+                            ToolTip="{x:Static loc:Strings.BloatwareManagerView_OpenTheMostRecentRemovalReport}"
+                            AutomationProperties.Name="{x:Static loc:Strings.BloatwareManagerView_ViewLastRemovalReport}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconExport}" Width="11" Height="11" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,4,0"/>
-                            <TextBlock Text="View Report" FontSize="10"/>
+                            <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_ViewReport}" FontSize="10"/>
                         </StackPanel>
                     </Button>
                     <Path Data="{StaticResource IconWarning}" Width="12" Height="12" Fill="{StaticResource WarningBrush}" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Some removals may require a restart" 
+                    <TextBlock Text="{x:Static loc:Strings.BloatwareManagerView_SomeRemovalsMayRequireARestart}" 
                                Foreground="{StaticResource TextTertiaryBrush}" 
                                FontSize="10"
                                VerticalAlignment="Center"/>

@@ -14,14 +14,24 @@ using Xunit;
 namespace OmenCoreApp.Tests.ViewModels
 {
     [Collection("Config Isolation")]
-    public class FanControlViewModelTests
+    public class FanControlViewModelTests : IDisposable
     {
+        private readonly System.Globalization.CultureInfo _originalUICulture = System.Globalization.CultureInfo.CurrentUICulture;
+
         public FanControlViewModelTests()
         {
+            // FanOwnershipSummary is localized; pin to en for canonical substring assertions.
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
             var tmp = Path.Combine(Path.GetTempPath(), "OmenCoreTests", Guid.NewGuid().ToString());
             Directory.CreateDirectory(tmp);
             Environment.SetEnvironmentVariable("OMENCORE_CONFIG_DIR", tmp);
         }
+
+        public void Dispose()
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = _originalUICulture;
+        }
+
         private class TestFanController : OmenCore.Hardware.IFanController
         {
             public bool IsAvailable => true;
@@ -198,7 +208,13 @@ namespace OmenCoreApp.Tests.ViewModels
 
             vm.WillFanStateReapplyAtStartup.Should().BeFalse();
             vm.ShowStartupRestoreHint.Should().BeTrue();
-            vm.StartupRestoreHintText.Should().Contain("Startup Hardware Restore is off");
+            var culture1 = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+            try
+            {
+                vm.StartupRestoreHintText.Should().Contain("Startup Hardware Restore is off");
+            }
+            finally { System.Globalization.CultureInfo.CurrentUICulture = culture1; }
 
             logging.Dispose();
         }
@@ -237,7 +253,13 @@ namespace OmenCoreApp.Tests.ViewModels
 
             vm.WillFanStateReapplyAtStartup.Should().BeFalse();
             vm.ShowStartupRestoreHint.Should().BeTrue();
-            vm.StartupRestoreHintText.Should().Contain("Fans category");
+            var culture2 = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+            try
+            {
+                vm.StartupRestoreHintText.Should().Contain("Fans category");
+            }
+            finally { System.Globalization.CultureInfo.CurrentUICulture = culture2; }
 
             logging.Dispose();
         }
@@ -292,8 +314,14 @@ namespace OmenCoreApp.Tests.ViewModels
             vm.ShowConstantControl.Should().BeTrue();
             vm.CurrentFanModeName.Should().Be("Direct");
             vm.DirectPresetSubtitle.Should().Be("65%");
-            vm.DirectFanControlTooltip.Should().Contain("fixed");
-            vm.FanProfileHeaderHint.Should().Contain("direct fan level");
+            var culture3 = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
+            try
+            {
+                vm.DirectFanControlTooltip.Should().Contain("fixed");
+                vm.FanProfileHeaderHint.Should().Contain("direct fan level");
+            }
+            finally { System.Globalization.CultureInfo.CurrentUICulture = culture3; }
         }
 
         [Fact]
