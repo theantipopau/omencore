@@ -53,6 +53,8 @@ namespace OmenCore.Hardware
         private int _consecutiveFailures = 0;
         private const int MaxConsecutiveFailures = 5;
         private bool _wmiCommandsDisabled = false;
+        private long _wmiRetryAtMs;
+        internal const long WmiRetryIntervalMs = 60_000;
         
         // BIOS Reliability Tracking (v2.7.0)
         private long _totalCommandAttempts = 0;
@@ -815,7 +817,8 @@ namespace OmenCore.Hardware
         /// </summary>
         private void HeartbeatCallback(object? state)
         {
-            if (!_isAvailable || _wmiCommandsDisabled) return;
+            // Not skipped while commands are disabled: this read is what notices that WMI is back.
+            if (!_isAvailable) return;
             
             try
             {
@@ -2823,7 +2826,8 @@ namespace OmenCore.Hardware
                 return SendBiosCommandLegacy(command, commandType, inData, outDataSize);
             }
             
-            if (_cimSession == null || _biosMethods == null || _wmiCommandsDisabled)
+            if (_cimSession == null || _biosMethods == null ||
+                !MayTryCommand(_wmiCommandsDisabled, ref _wmiRetryAtMs, Environment.TickCount64))
                 return null;
                 
             // Initialize the output variable
@@ -2884,6 +2888,11 @@ namespace OmenCore.Hardware
                     if (returnCode == 0)
                     {
                         _consecutiveFailures = 0; // Reset on success
+                        if (_wmiCommandsDisabled)
+                        {
+                            _wmiCommandsDisabled = false;
+                            _logging?.Info("WMI BIOS commands are answering again.");
+                        }
                         TrackCommandResult(true);
                         AddCommandToHistory(commandType, true);
                         return outData;
@@ -2929,8 +2938,9 @@ namespace OmenCore.Hardware
             // Check if we should disable WMI commands
             if (_consecutiveFailures >= MaxConsecutiveFailures && !_wmiCommandsDisabled)
             {
+                Interlocked.Exchange(ref _wmiRetryAtMs, Environment.TickCount64 + WmiRetryIntervalMs);
                 _wmiCommandsDisabled = true;
-                _logging?.Warn($"WMI BIOS commands disabled after {MaxConsecutiveFailures} consecutive failures.");
+                _logging?.Warn($"WMI BIOS commands paused after {MaxConsecutiveFailures} consecutive failures; trying again every {WmiRetryIntervalMs / 1000} s.");
             }
             
             // Try legacy WMI as fallback for BIOS F.15+ compatibility
@@ -2957,6 +2967,17 @@ namespace OmenCore.Hardware
             return null;
         }
         
+        /// <summary>
+        /// While commands are paused, lets one through per <see cref="WmiRetryIntervalMs"/>. The pause used to last until
+        /// OmenCore was restarted, so a restart of the Windows WMI service ended fan control for the session.
+        /// </summary>
+        internal static bool MayTryCommand(bool paused, ref long retryAtMs, long nowMs)
+        {
+            if (!paused) return true;
+            var due = Interlocked.Read(ref retryAtMs);
+            return nowMs >= due && Interlocked.CompareExchange(ref retryAtMs, nowMs + WmiRetryIntervalMs, due) == due;
+        }
+
         /// <summary>
         /// Legacy System.Management WMI fallback for BIOS F.15+ compatibility.
         /// Some newer BIOS versions don't work with Microsoft.Management.Infrastructure CIM.
