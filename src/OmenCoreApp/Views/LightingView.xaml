@@ -1319,7 +1319,7 @@
                                           AutomationProperties.Name="Enable HP OMEN Keyboard card"/>
                         </StackPanel>
                         
-                        <TextBlock Text="Your laptop's built-in 4-zone RGB keyboard" 
+                        <TextBlock Text="{Binding KeyboardCardDescription}" 
                                    FontSize="12" 
                                    Foreground="{StaticResource TextSecondaryBrush}"
                                    Margin="0,0,0,12"/>

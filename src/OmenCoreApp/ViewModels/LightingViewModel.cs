@@ -779,6 +779,11 @@ namespace OmenCore.ViewModels
         /// Backend type for keyboard lighting (WMI BIOS, WMI, EC, or None).
         /// </summary>
         public string KeyboardLightingBackend => _keyboardLightingService?.BackendType ?? "None";
+
+        /// <summary>The keyboard card's subtitle; single-zone keyboards were told they had four zones (#283).</summary>
+        public string KeyboardCardDescription => _keyboardLightingService?.ZoneCount == 1
+            ? "Your laptop's built-in single-zone RGB keyboard"
+            : "Your laptop's built-in 4-zone RGB keyboard";
         
         /// <summary>
         /// Helpful status/hint message for keyboard lighting.
@@ -792,6 +797,12 @@ namespace OmenCore.ViewModels
                     return "Keyboard RGB not detected on this system.";
                 
                 var backend = KeyboardLightingBackend;
+                // Never point at the EC setting on a board where EC writes are blocked: there it is the
+                // setting that turned the backlight off (#283).
+                if (backend.Contains("WMI") && _keyboardLightingService?.EcKeyboardWritesBlocked == true)
+                {
+                    return "Using HP's WMI keyboard interface, the supported path for this keyboard.";
+                }
                 if (backend.Contains("WMI"))
                 {
                     return "💡 If colors don't change, try enabling 'Experimental EC Keyboard' in Settings → Hardware.";
@@ -2413,7 +2424,8 @@ namespace OmenCore.ViewModels
                     // opening a log file most people never look at (Discord field reports kept
                     // asking "RGB isn't changing" for exactly this reason). Surfaced into the same
                     // status text the page already shows.
-                    if (telemetry.WmiSuccessCount == 0 && telemetry.WmiFailureCount > 0)
+                    if (telemetry.WmiSuccessCount == 0 && telemetry.WmiFailureCount > 0 &&
+                        !_keyboardLightingService.EcKeyboardWritesBlocked)
                     {
                         backendHint = " WMI keyboard commands aren't verifying on your model - try enabling 'Experimental EC Keyboard' in Settings if colors don't visibly change.";
                         _logging.Warn($"💡{backendHint}");

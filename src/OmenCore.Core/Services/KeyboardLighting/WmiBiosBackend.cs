@@ -150,7 +150,8 @@ namespace OmenCore.Services.KeyboardLighting
                     var verifyResult = await VerifyColorReadbackWithRetriesAsync(
                         zoneColors,
                         readBack,
-                        ReadZoneColorsAsync);
+                        ReadZoneColorsAsync,
+                        zoneCount: effectiveZoneCount);
                     var colorsMatch = verifyResult.ColorsMatch;
                     readBack = verifyResult.LastReadBack;
                     
@@ -223,18 +224,19 @@ namespace OmenCore.Services.KeyboardLighting
             Color[] expected,
             Color[] firstReadBack,
             Func<Task<Color[]?>> readZoneColorsAsync,
-            Func<int, Task>? delayAsync = null)
+            Func<int, Task>? delayAsync = null,
+            int zoneCount = 4)
         {
             delayAsync ??= Task.Delay;
 
             var readBack = firstReadBack;
-            var colorsMatch = ColorsMatch(readBack, expected);
+            var colorsMatch = ColorsMatch(readBack, expected, zoneCount);
 
             if (!colorsMatch)
             {
                 await delayAsync(150);
                 readBack = await readZoneColorsAsync();
-                colorsMatch = readBack != null && ColorsMatch(readBack, expected);
+                colorsMatch = readBack != null && ColorsMatch(readBack, expected, zoneCount);
             }
 
             if (!colorsMatch)
@@ -243,15 +245,17 @@ namespace OmenCore.Services.KeyboardLighting
                 // after accepting the write. Give them one more chance before restoring.
                 await delayAsync(500);
                 readBack = await readZoneColorsAsync();
-                colorsMatch = readBack != null && ColorsMatch(readBack, expected);
+                colorsMatch = readBack != null && ColorsMatch(readBack, expected, zoneCount);
             }
 
             return (colorsMatch, readBack);
         }
 
-        private static bool ColorsMatch(Color[] readBack, Color[] expected)
+        // Only the zones the write declared are compared: a one-zone ColorTable writes Z0 alone, and the
+        // other three slots keep whatever they held, so comparing them failed every apply on 8C9C (#283).
+        private static bool ColorsMatch(Color[] readBack, Color[] expected, int zoneCount = 4)
         {
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < Math.Clamp(zoneCount, 1, 4); i++)
             {
                 // Allow small tolerance (some models round values)
                 if (Math.Abs(readBack[i].R - expected[i].R) > 5 ||

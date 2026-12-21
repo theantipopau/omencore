@@ -2023,6 +2023,16 @@ namespace OmenCore.ViewModels
                 {
                     _logging.Warn($"Power automation startup profile apply failed: {ex.Message}");
                 }
+
+                // The saved keyboard colour is applied when the Lighting view-model is created, and that
+                // was lazy, so the restore waited until the RGB page was first opened (#283, 8C9C log:
+                // started 14:48, restored 14:55). When the restore is on, create it now. Its own checks
+                // (RGB category, backlight-was-on, service available) still decide whether anything is written.
+                if (_config.KeyboardLighting?.ApplyOnStartup == true &&
+                    StartupRestorePolicy.IsEnabled(_config, StartupRestoreCategory.Rgb))
+                {
+                    _ = EnsureLightingInitializedAsync();
+                }
             }
             catch (Exception ex)
             {
