@@ -27,6 +27,16 @@ namespace OmenCoreApp.Tests.Hardware
             WmiBiosMonitor.IsAcpiZoneFarTooCold(acpi, cpuSensor).Should().Be(expected);
         }
 
+        [Theory]
+        [InlineData(28.0, 80.0, true)]   // TZ00-style zone under real load
+        [InlineData(28.0, 10.0, false)]  // idle: a cool zone proves nothing
+        [InlineData(45.0, 90.0, false)]  // warm enough to be a CPU zone
+        [InlineData(0.0, 90.0, false)]   // no reading
+        public void ColdUnderLoadCheck_NeedsLoadAndAColdZone(double acpi, double cpuLoad, bool expected)
+        {
+            WmiBiosMonitor.IsAcpiZoneColdUnderLoad(acpi, cpuLoad).Should().Be(expected);
+        }
+
         [Fact]
         public void NoZones_ReturnsUnselected()
         {

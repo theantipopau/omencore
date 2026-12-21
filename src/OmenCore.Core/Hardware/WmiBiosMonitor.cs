@@ -974,6 +974,11 @@ namespace OmenCore.Hardware
                             {
                                 _logging?.Debug($"[WmiBiosMonitor] Ignoring ACPI CPU outlier {acpiTemp:F1}°C (current {_cachedCpuTemp:F1}°C){(isUnchangedFrozenValue ? " - still the frozen value" : "")}");
                             }
+                            else if (AcpiZoneStayedColdUnderLoad(acpiTemp, DateTime.UtcNow))
+                            {
+                                _acpiZoneExcludedForSession = true;
+                                _logging?.Warn($"[WmiBiosMonitor] ACPI thermal zone stayed below {AcpiUnderLoadColdC:F0}°C ({acpiTemp:F1}°C) through {AcpiUnderLoadWindow.TotalMinutes:F0} minutes at {_cachedCpuLoad:F0}% CPU load; it is not the CPU and stays out for this session");
+                            }
                             else
                             {
                                 _cachedCpuTemp = acpiTemp;
@@ -2541,6 +2546,28 @@ namespace OmenCore.Hardware
         internal const int AcpiColdRejectionsBeforeExclusion = 3;
         private int _acpiColdRejections;
         private bool _acpiZoneExcludedForSession;
+
+        // A zone that stays below 40 C through two minutes of real CPU load is not the CPU, even when no other
+        // sensor answered to compare it with (the cold-rejection rule above needs one). Same rule as Ohman 1.4.x.
+        internal const double AcpiUnderLoadColdC = 40.0;
+        internal const double AcpiUnderLoadMinCpuLoadPercent = 50.0;
+        internal static readonly TimeSpan AcpiUnderLoadWindow = TimeSpan.FromMinutes(2);
+        private DateTime _acpiColdUnderLoadSince = DateTime.MinValue;
+
+        internal static bool IsAcpiZoneColdUnderLoad(double acpiTempC, double cpuLoadPercent) =>
+            acpiTempC > 0 && acpiTempC < AcpiUnderLoadColdC && cpuLoadPercent >= AcpiUnderLoadMinCpuLoadPercent;
+
+        private bool AcpiZoneStayedColdUnderLoad(double acpiTempC, DateTime nowUtc)
+        {
+            if (!IsAcpiZoneColdUnderLoad(acpiTempC, _cachedCpuLoad))
+            {
+                _acpiColdUnderLoadSince = DateTime.MinValue;
+                return false;
+            }
+            if (_acpiColdUnderLoadSince == DateTime.MinValue)
+                _acpiColdUnderLoadSince = nowUtc;
+            return nowUtc - _acpiColdUnderLoadSince >= AcpiUnderLoadWindow;
+        }
 
         internal static bool IsAcpiZoneFarTooCold(double acpiTempC, double cpuSensorTempC) =>
             acpiTempC > 0 && cpuSensorTempC - acpiTempC >= AcpiColdRejectionMarginC;
