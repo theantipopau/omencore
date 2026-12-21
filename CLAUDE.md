@@ -23,7 +23,7 @@ diagnostics exports (zip/json attached to issues), Discord, forks and PRs.
 | `src/OmenCore.Cli/` | CLI |
 | `src/OmenCore.Linux/` + `.Linux.Tests/` | Linux daemon/CLI (hp-wmi sysfs), net8.0 |
 | `src/OmenCore.Avalonia/`, `src/OmenCore.Desktop/` | Cross-platform UI (Desktop csproj still on old 3.6.3 version — ignore on bumps unless asked) |
-| `src/OmenCoreApp.Tests/` | xUnit tests for Core + App (~1940 tests) |
+| `src/OmenCoreApp.Tests/` | xUnit tests for Core + App (~2290 tests) |
 | `installer/OmenCoreInstaller.iss` | Inno Setup installer |
 | `docs/` | Per-version CHANGELOG / ROADMAP, evidence docs, bug-report logs |
 | `website/` | GitHub Pages site (`pages.yml`) |
@@ -37,7 +37,7 @@ dotnet test OmenCore.sln                       # full suite, ~7 min; run in back
 dotnet test src/OmenCoreApp.Tests/OmenCoreApp.Tests.csproj --filter "FullyQualifiedName~DeviceCapabilitiesTests"
 ```
 
-- The full suite must stay green before every push (last known, 2026-10-17: 1943 App tests + 71 Linux tests).
+- The full suite must stay green before every push (last known, 2026-12-19: 2288 App tests + 95 Linux tests).
 - Build should be 0 warnings / 0 errors.
 - Tests that touch config use `[Collection("Config Isolation")]` and `OMENCORE_CONFIG_DIR` temp dirs.
 - Shell is Windows (Git Bash / PowerShell). Repo root is `E:\OmenCore\omencore`.
@@ -121,6 +121,8 @@ dotnet test src/OmenCoreApp.Tests/OmenCoreApp.Tests.csproj --filter "FullyQualif
   The 5.0.0 cycle is tracked in `docs/ROADMAP_v5.0.0.md`: section 5 is the definition of done (and what shipped short
   of it), section 6 the work packages, section 7 the open-issue index. The items it moved out (signing, privilege
   split, full translation) are the next cycle's starting list.
+- The 5.0.6 cycle (unreleased) is tracked in `docs/ROADMAP_v5.0.6.md` and `docs/CHANGELOG_v5.0.6.md`; section 5 of that roadmap lists
+  what waits on someone else (PRs #294/#295/#296, K.17 A/B, signing, the non-elevated UI).
 - Signing decision (WP-30): releases are unsigned until the SignPath Foundation OSS route is set up; `SHA256SUMS`
   and build provenance stand in. Don't add an updater refuse-unsigned rule before the first signed release.
 - Version lives in `VERSION.txt` only (from the 5.0.0 branch on): `Directory.Build.props` reads it for every project,
