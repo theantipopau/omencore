@@ -45,9 +45,13 @@ thermal protection) and results open their tab, 10 sidebar temperatures by thres
 
 ## 5. Open, needs someone else
 
-- **CPU temperature stuck near 82-83 °C** (Discord, 2026-12-20; 16-ap0053dx and 8DCD): cause unknown. Suspect the ACPI
-  zone path in `WmiBiosMonitor`, where an accepted reading is then compared against itself. Needs a diagnostics
-  export taken while it is stuck.
+- **CPU temperature stuck near 82-83 °C** (Discord, 2026-12-20; 16-ap0053dx and 8DCD): `HardwareWorkerClient` returned
+  its cached sample on every failure path with no age limit, and `LibreHardwareMonitorImpl` kept the values too, so a
+  silent worker looked like a constant reading. Fixed with a 10 s limit, replacement of a worker that is silent for 20 s,
+  and a pause that ends. Found by reading the code and the #297 worker log; neither reporter has sent a log. The earlier
+  suspicion of the ACPI zone path was wrong. Needs a confirmation from either owner.
+- **#284 and #234** (Linux animations, interface scale): implemented, waiting for the reporters.
+- **#272** (STT limit): a new SMU write, next minor version.
 - **K.17 / #291 / #226 / #227**: hand-back pins fans. `SkipV1FanLevelHint` opt-in exists; the default waits on an
   owner's A/B. Draft reply asks the #291 owner.
 - **#244** zone order: waiting on the reporter's guided RGB check.

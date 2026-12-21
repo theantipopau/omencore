@@ -2,7 +2,7 @@
 
 **Release Date:** 2026-12-22
 **Type:** Fix release: the Linux GUI crashing at startup, fan curves held at 1800 RPM on 8E35, false thermal
-emergencies from a brief reading, keyboard colour on single-zone keyboards reported as failed
+emergencies from a brief reading, CPU temperature that could stay stuck on an old value, keyboard colour on single-zone keyboards reported as failed
 and restored late, AMD power limits offered on CPUs OmenCore does not recognise; a fan watchdog task for killed or
 crashed sessions; and a readability and clean-up pass on the Windows UI.
 
@@ -41,9 +41,29 @@ crashed sessions; and a readability and clean-up pass on the Windows UI.
   consecutive polls. Custom fan curves, which forced 100% on a single reading, follow the same rule. Below the
   emergency, thermal protection still raises the fans from its ramp threshold (90 °C by default) after 5 seconds.
   *Implemented, pending confirmation.*
+- **CPU temperature could stay on an old value** (two Discord reports on 5.0.5: 82-83 °C shown while HWiNFO read
+  40-58 °C, on an OMEN 16-ap0053dx and a Victus 15 `8DCD`). When the background sensor process stopped answering,
+  OmenCore kept passing on its last reading as if it were new, with no time limit. A reading is now reused for at most
+  10 seconds, a sensor process that stays silent for 20 seconds is replaced, and the five-minute pause after failed
+  restarts now ends (before, it lasted until OmenCore was restarted). *Implemented, pending confirmation:* neither
+  report came with a log, so please export diagnostics if you still see it.
+- **Fan and power control could stop until OmenCore was restarted.** After five failed calls in a row, for example
+  while the Windows WMI service restarted, OmenCore stopped sending commands to the BIOS for the rest of the session.
+  It now tries again once a minute. *Implemented, pending confirmation.*
+- **Choosing a saved fan curve from the tray left the preset box on the Custom page blank**, and the choice was not
+  remembered (Discord, 5.0.5). The box also went blank whenever a built-in profile was active; it now says
+  "Choose a preset".
+- **Games page: the "Search games..." hint never appeared**, and the selected game was not highlighted.
+- **Linux GUI: an unreadable settings file could make loading repeat without end.** It now falls back to defaults.
 
 ## Added
 
+- **Linux: keyboard animations** (#284). `omencore-cli keyboard --animation wave --speed 5` sets the effects of the
+  `omen-rgb-keyboard` driver (breathing, rainbow, wave, pulse, chase, sparkle, candle, aurora, disco, spectrum), with
+  an optional colour. *Implemented, pending confirmation.*
+- **Linux GUI: interface scale setting** (#234), 100-250%, under Settings > Display. It applies at the next start. A
+  scale set through `AVALONIA_GLOBAL_SCALE_FACTOR` still wins. *Implemented, pending confirmation.*
+- **Ten-minute trend lines** for CPU temperature, GPU temperature and memory on the General page.
 - **Fan watchdog** (roadmap I.3). A new installer option, on by default, adds a scheduled task that runs every
   5 minutes. It does nothing unless the last OmenCore session ended without a clean exit (killed, crashed or cut off
   mid-shutdown) and no OmenCore is running. In that case it hands the fans back to the BIOS once, so a killed session
@@ -74,16 +94,15 @@ crashed sessions; and a readability and clean-up pass on the Windows UI.
   - Settings search lists the tab each setting is really on, now finds thermal protection, fan cleaning, EC reset
     and the OSD, and opens the tab when you click a result.
   - The title bar is shorter: Export and Import are icon buttons, and About moved to Settings > About.
+  - Text boxes, check boxes, radio buttons, sliders, scroll bars, expanders and table headers now follow the dark
+    theme everywhere. Many were still the white Windows defaults, most visibly in Settings > Advanced.
+  - The Games page uses the app's colours and buttons, and cards on the Lighting and Custom pages line up.
   - General shows the current mode and fan mode once, in the header badge, instead of twice.
 
 - **Dependency update:** Avalonia 11.3.24 for the Linux GUI (#296).
 
 ## Investigated, Not Fixed Yet
 
-- **CPU temperature stuck near 82-83 °C** (two Discord reports on 5.0.5: OMEN 16-ap0053dx and Victus 15 `8DCD`).
-  OmenCore keeps showing 82-83 °C while HWiNFO shows 40-58 °C. On the Victus the CPU load keeps updating, so only the
-  temperature is stuck. The cause is not known yet. If you see this, export diagnostics (Settings > Diagnostics)
-  while it is stuck, before restarting OmenCore.
 - **Victus 16-s0xxx (`8BD4`): fans ramp to 5000 RPM after a level write** (#291). This matches #226 and the
   hand-back work tracked in the 5.0.0 roadmap (K.17). The opt-in setting that skips the level-20 hint still needs an
   owner's before-and-after run before it can become the default.
