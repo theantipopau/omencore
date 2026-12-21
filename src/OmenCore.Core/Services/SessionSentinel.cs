@@ -74,6 +74,8 @@ namespace OmenCore.Services
             public bool CleanExit { get; set; }
             /// <summary>OnExit had begun but never finished: the exit was ordinary, the process was ended mid-shutdown.</summary>
             public bool ExitStarted { get; set; }
+            /// <summary>The watchdog task found this session dead without a clean exit and handed the fans back to the BIOS.</summary>
+            public bool FansHandedBack { get; set; }
         }
 
         public sealed class PreviousSessionReport
@@ -91,7 +93,8 @@ namespace OmenCore.Services
                     ? "It had begun its normal shutdown (fan restore) and was ended before finishing; " +
                       "Windows recorded no crash, so the session was ending or something stopped the process then."
                     : "Windows recorded no crash for it - it was most likely terminated from outside " +
-                      "(Task Manager, security software, or a restart/update), not a crash inside OmenCore.");
+                      "(Task Manager, security software, or a restart/update), not a crash inside OmenCore.") +
+                (Session.FansHandedBack ? " The watchdog task handed the fans back to the BIOS afterwards." : string.Empty);
         }
 
         /// <summary>
@@ -158,6 +161,38 @@ namespace OmenCore.Services
                 Write(_current);
             }
         }
+
+        /// <summary>
+        /// Roadmap I.3 watchdog. A scheduled task runs this every few minutes: if the last session died without
+        /// a clean exit (killed, crashed, ended mid-shutdown) and no OmenCore is running, the fans may still be on
+        /// the levels it set, so <paramref name="handBack"/> returns them to the BIOS, once per dead session.
+        /// A restart is not excluded here as it is for the report: nothing proves the firmware reset them.
+        /// Returns true only when it handed the fans back.
+        /// </summary>
+        public static bool HandBackFansIfOrphaned(string directory, Func<bool> handBack, Func<int, DateTime, bool>? isSameProcessAlive = null)
+        {
+            var path = Path.Combine(directory, FileName);
+            SessionRecord? record;
+            try
+            {
+                if (!File.Exists(path)) return false;
+                record = JsonSerializer.Deserialize<SessionRecord>(File.ReadAllText(path));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                return false;
+            }
+            if (record == null || !IsOrphaned(record, (isSameProcessAlive ?? IsSameProcessAlive)(record.Pid, record.StartedUtc)))
+                return false;
+            if (!handBack()) return false;
+            record.FansHandedBack = true;
+            try { File.WriteAllText(path, JsonSerializer.Serialize(record)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            return true;
+        }
+
+        internal static bool IsOrphaned(SessionRecord record, bool sameProcessStillAlive) =>
+            !record.CleanExit && !record.FansHandedBack && !sameProcessStillAlive && record.Pid > 0;
 
         /// <summary>The decision, separated from the file and process lookups so it can be tested.</summary>
         internal static bool ShouldReportUnclean(

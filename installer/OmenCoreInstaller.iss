@@ -44,6 +44,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "startmenu"; Description: "Create Start Menu shortcut"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "installpawnio"; Description: "Install PawnIO Driver (Recommended - Secure Boot compatible; enables MSR/EC access)"; GroupDescription: "Hardware Drivers:"
 Name: "autostart"; Description: "Start OmenCore with Windows"; GroupDescription: "Startup Options:"; Flags: unchecked
+Name: "fanwatchdog"; Description: "Hand the fans back to the BIOS if OmenCore is killed or crashes (checks every 5 minutes)"; GroupDescription: "Startup Options:"
 
 [Files]
 ; Self-contained app with embedded .NET runtime - no separate .NET installation needed
@@ -64,6 +65,8 @@ Name: "{autodesktop}\\{#MyAppName}"; Filename: "{app}\\{#MyAppExeName}"; Tasks: 
 Filename: "{tmp}\PawnIO_setup.exe"; Parameters: "-install -silent"; StatusMsg: "Installing PawnIO driver (Secure Boot compatible)..."; Flags: waituntilterminated runhidden; Tasks: installpawnio; Check: not IsPawnIOInstalled
 ; Create scheduled task for autostart if user selected it (runs with elevated privileges)
 Filename: "schtasks"; Parameters: "/create /tn ""OmenCore"" /tr ""\""{app}\\{#MyAppExeName}\"" --minimized"" /sc onlogon /rl highest /f"; Flags: runhidden; Tasks: autostart
+; Roadmap I.3 watchdog: silent unless the last session died without a clean exit, then hands the fans back once
+Filename: "schtasks"; Parameters: "/create /tn ""OmenCore Fan Watchdog"" /tr ""\""{app}\\{#MyAppExeName}\"" --watchdog"" /sc minute /mo 5 /rl highest /f"; Flags: runhidden; Tasks: fanwatchdog
 ; Launch OmenCore with elevation (shellexec verb=runas)
 Filename: "{app}\\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent shellexec runascurrentuser; Verb: runas
 ; In-app updater runs the installer silently and passes /RELAUNCH=1 so the new version opens again (skipifsilent above would otherwise leave the app closed)
@@ -80,6 +83,7 @@ Filename: "taskkill"; Parameters: "/F /IM OmenCore.HardwareWorker.exe"; Flags: r
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--restore-fans"; Flags: runhidden waituntilterminated; RunOnceId: "RestoreFanControl"
 ; Remove scheduled task for autostart
 Filename: "schtasks"; Parameters: "/delete /tn ""OmenCore"" /f"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveOmenCoreTask"
+Filename: "schtasks"; Parameters: "/delete /tn ""OmenCore Fan Watchdog"" /f"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveWatchdogTask"
 
 [UninstallDelete]
 Type: dirifempty; Name: "{app}"

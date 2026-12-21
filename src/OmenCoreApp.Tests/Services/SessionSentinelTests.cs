@@ -27,6 +27,32 @@ namespace OmenCoreApp.Tests.Services
             SessionSentinel.ShouldReportUnclean(Record(false), sameProcessStillAlive: false).Should().BeTrue();
         }
 
+        [Theory]
+        [InlineData(false, false, true)]  // killed: hand back
+        [InlineData(true, false, false)]  // clean exit already restored the fans
+        [InlineData(false, true, false)]  // still running
+        public void Watchdog_HandsBackOnlyForADeadUncleanSession(bool clean, bool alive, bool expectHandBack)
+        {
+            File.WriteAllText(Path.Combine(_dir, SessionSentinel.FileName), JsonSerializer.Serialize(Record(clean)));
+            var calls = 0;
+
+            var acted = SessionSentinel.HandBackFansIfOrphaned(_dir, () => { calls++; return true; }, (_, _) => alive);
+            var again = SessionSentinel.HandBackFansIfOrphaned(_dir, () => { calls++; return true; }, (_, _) => alive);
+
+            acted.Should().Be(expectHandBack);
+            again.Should().BeFalse("one hand-back per dead session");
+            calls.Should().Be(expectHandBack ? 1 : 0);
+        }
+
+        [Fact]
+        public void Watchdog_RetriesWhenTheHandBackFailed()
+        {
+            File.WriteAllText(Path.Combine(_dir, SessionSentinel.FileName), JsonSerializer.Serialize(Record(false)));
+
+            SessionSentinel.HandBackFansIfOrphaned(_dir, () => false, (_, _) => false).Should().BeFalse();
+            SessionSentinel.HandBackFansIfOrphaned(_dir, () => true, (_, _) => false).Should().BeTrue();
+        }
+
         [Fact]
         public void MachineRestartedSince_IsNotReported()
         {
