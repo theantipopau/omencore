@@ -1859,6 +1859,28 @@ namespace OmenCore.Hardware
         /// </remarks>
         internal const int WorkerSampleWaitMs = 500;
 
+        private DateTime _lastWorkerSampleUtc = DateTime.MinValue;
+
+        /// <summary>
+        /// Drops worker readings once they are too old to be true. Zero is what callers already treat as "no
+        /// reading", so they fall back to another sensor instead of showing the last value as a live one.
+        /// </summary>
+        private void ClearExpiredWorkerReadings()
+        {
+            lock (_lock)
+            {
+                if (_lastWorkerSampleUtc == DateTime.MinValue ||
+                    DateTime.UtcNow - _lastWorkerSampleUtc <= HardwareWorkerClient.MaxReusableSampleAge)
+                {
+                    return;
+                }
+
+                _cachedCpuTemp = _cachedGpuTemp = 0;
+                _cachedCpuLoad = _cachedGpuLoad = 0;
+                _cachedCpuPower = _cachedGpuPower = 0;
+            }
+        }
+
         private void EnsureCacheFresh()
         {
             bool needsUpdate;
@@ -1891,6 +1913,7 @@ namespace OmenCore.Hardware
                                 _cachedCpuPower = sample.CpuPower;
                                 _cachedGpuPower = sample.GpuPower;
                                 _lastUpdate = DateTime.Now;
+                                _lastWorkerSampleUtc = DateTime.UtcNow;
                             }
                         }
                     }
@@ -1902,6 +1925,8 @@ namespace OmenCore.Hardware
                     {
                         // Error - use cached value
                     }
+
+                    ClearExpiredWorkerReadings();
                 }
                 else
                 {
