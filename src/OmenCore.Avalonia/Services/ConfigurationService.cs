@@ -140,8 +140,7 @@ public class ConfigurationService : IConfigurationService
         }
         catch
         {
-            // Use defaults on parse error
-            await LoadAsync();
+            // Unreadable file: keep the values already in memory. Loading again would fail the same way, forever.
         }
     }
 }

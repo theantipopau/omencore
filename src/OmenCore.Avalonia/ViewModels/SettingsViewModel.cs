@@ -12,6 +12,9 @@ namespace OmenCore.Avalonia.ViewModels;
 /// </summary>
 public partial class SettingsViewModel : ObservableObject
 {
+    /// <summary>Read by Program before Avalonia starts, so a change needs a restart of the GUI.</summary>
+    internal const string UiScaleKey = "ui_scale_percent";
+
     private readonly IConfigurationService _configService;
 
     [ObservableProperty]
@@ -47,6 +50,10 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private int _batterySpeedReduction = 20;
 
+    [ObservableProperty]
+    private int _uiScalePercent = 100;
+
+    public int[] UiScaleOptions { get; } = { 100, 125, 150, 160, 175, 200, 250 };
     public string[] PerformanceModes { get; } = { "Quiet", "Balanced", "Performance" };
     public int[] PollingIntervals { get; } = { 500, 1000, 2000, 5000 };
     public int[] BatteryReductionOptions { get; } = { 10, 15, 20, 25, 30 };
@@ -74,6 +81,9 @@ public partial class SettingsViewModel : ObservableObject
         BatteryAwareFans = _configService.Get<bool>("battery_aware_fans");
         BatterySpeedReduction = _configService.Get<int>("battery_speed_reduction");
         
+        UiScalePercent = _configService.Get<int>(UiScaleKey);
+        if (UiScalePercent == 0)
+            UiScalePercent = 100;
         if (PollingInterval == 0)
             PollingInterval = 1000;
         if (BatterySpeedReduction == 0)
@@ -94,6 +104,7 @@ public partial class SettingsViewModel : ObservableObject
             _configService.Set("show_notifications", ShowNotifications);
             _configService.Set("battery_aware_fans", BatteryAwareFans);
             _configService.Set("battery_speed_reduction", BatterySpeedReduction);
+            _configService.Set(UiScaleKey, UiScalePercent);
             
             await _configService.SaveAsync();
             StatusMessage = "Settings saved successfully";
@@ -116,6 +127,7 @@ public partial class SettingsViewModel : ObservableObject
         ShowNotifications = true;
         BatteryAwareFans = true;
         BatterySpeedReduction = 20;
+        UiScalePercent = 100;
         
         _ = SaveSettings();
         StatusMessage = "Settings reset to defaults";

@@ -9,6 +9,7 @@ namespace OmenCore.Linux.Commands;
 /// Examples:
 ///   omencore-cli keyboard --color FF0000
 ///   omencore-cli keyboard --zone 0 --color 00FF00
+///   omencore-cli keyboard --animation breathing --speed 3
 ///   omencore-cli keyboard --off
 /// </summary>
 public static class KeyboardCommand
@@ -33,20 +34,32 @@ public static class KeyboardCommand
             name: "--off",
             description: "Turn off keyboard lighting");
         
+        var animationOption = new Option<string?>(
+            aliases: new[] { "--animation", "-a" },
+            description: "Keyboard animation, on the omen-rgb-keyboard driver only")
+            .FromAmong(LinuxKeyboardController.AnimationModes);
+
+        var speedOption = new Option<int?>(
+            name: "--speed",
+            description: "Animation speed, 1 (slowest) to 10 (fastest). Used with --animation.");
+
         command.AddOption(colorOption);
         command.AddOption(zoneOption);
         command.AddOption(brightnessOption);
         command.AddOption(offOption);
+        command.AddOption(animationOption);
+        command.AddOption(speedOption);
         
-        command.SetHandler(async (color, zone, brightness, off) =>
+        command.SetHandler(async (color, zone, brightness, off, animation, speed) =>
         {
-            await HandleKeyboardCommandAsync(color, zone, brightness, off);
-        }, colorOption, zoneOption, brightnessOption, offOption);
+            await HandleKeyboardCommandAsync(color, zone, brightness, off, animation, speed);
+        }, colorOption, zoneOption, brightnessOption, offOption, animationOption, speedOption);
         
         return command;
     }
     
-    private static async Task HandleKeyboardCommandAsync(string? color, int? zone, int? brightness, bool off)
+    private static async Task HandleKeyboardCommandAsync(string? color, int? zone, int? brightness, bool off,
+        string? animation, int? speed)
     {
         var keyboard = new LinuxKeyboardController();
         
@@ -77,6 +90,21 @@ public static class KeyboardCommand
             return;
         }
         
+        // A colour given together with an animation is written first: breathing and wave animate the zone colours.
+        if (animation != null)
+        {
+            if (color != null)
+                await HandleKeyboardCommandAsync(color, zone, brightness: null, off: false, animation: null, speed: null);
+
+            var started = keyboard.SetAnimation(animation, speed);
+            Console.ForegroundColor = started ? ConsoleColor.Green : ConsoleColor.Red;
+            Console.WriteLine(started ? $"✓ Keyboard animation set to: {animation}" : "✗ Failed to set keyboard animation");
+            if (keyboard.LastError != null)
+                Console.WriteLine($"  {keyboard.LastError}");
+            Console.ResetColor();
+            return;
+        }
+
         // Handle color
         if (!string.IsNullOrEmpty(color))
         {

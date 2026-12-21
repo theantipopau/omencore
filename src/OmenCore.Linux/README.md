@@ -141,6 +141,9 @@ omencore-cli keyboard --zone 0 --color 00FF00
 # Set brightness
 omencore-cli keyboard --brightness 80
 
+# Animation, with the omen-rgb-keyboard driver (speed 1-10)
+omencore-cli keyboard --color FF0000 --animation breathing --speed 3
+
 # Turn off
 omencore-cli keyboard --off
 ```

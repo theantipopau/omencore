@@ -36,6 +36,7 @@ internal sealed class Program
             WriteStartupTrace("desktop-environment.prepared");
             ApplyPersistedLinuxRenderMode();
             WriteStartupTrace("render-mode.applied");
+            ApplySavedUiScale();
             StartWithLinuxFallback(args);
             WriteStartupTrace("main.exit");
         }
@@ -291,6 +292,35 @@ internal sealed class Program
         }
 
         return requested.Trim().ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// Applies the UI scale from Settings (GitHub #234: tiny text on Hyprland at 160%, where XWayland hides the
+    /// real scale). Avalonia reads this variable once at startup; one the user set themselves wins.
+    /// </summary>
+    private static void ApplySavedUiScale()
+    {
+        const string scaleVariable = "AVALONIA_GLOBAL_SCALE_FACTOR";
+        if (!OperatingSystem.IsLinux() || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(scaleVariable)))
+        {
+            return;
+        }
+
+        try
+        {
+            var config = new Services.ConfigurationService();
+            config.LoadAsync().GetAwaiter().GetResult();
+            var percent = config.Get<int>(ViewModels.SettingsViewModel.UiScaleKey);
+            if (percent is >= 50 and <= 300 and not 100)
+            {
+                Environment.SetEnvironmentVariable(scaleVariable,
+                    (percent / 100.0).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+        }
+        catch (Exception ex)
+        {
+            WriteStartupTrace("ui-scale.failed", ex);
+        }
     }
 
     private static void ApplyPersistedLinuxRenderMode()

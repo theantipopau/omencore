@@ -73,6 +73,23 @@
                 </StackPanel>
             </Border>
             
+            <!-- Display Card -->
+            <Border Classes="card">
+                <StackPanel>
+                    <TextBlock Classes="sectionHeader" Text="Display" Margin="0" />
+                    <TextBlock Classes="caption" Text="For displays where the text comes out too small. Takes effect the next time OmenCore starts." TextWrapping="Wrap" Margin="0,4,0,16" />
+                    <Border Background="#141414" CornerRadius="6" Padding="16,12">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Classes="label" Text="Interface scale:" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding UiScaleOptions}"
+                                      SelectedItem="{Binding UiScalePercent}"
+                                      MinWidth="100" />
+                            <TextBlock Classes="label" Text="%" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
             <!-- Power Management Card -->
             <Border Classes="card">
                 <StackPanel>
