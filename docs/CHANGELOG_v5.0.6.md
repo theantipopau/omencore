@@ -1,6 +1,6 @@
 # OmenCore v5.0.6
 
-**Release Date:** unreleased
+**Release Date:** 2026-12-22
 **Type:** Fix release: the Linux GUI crashing at startup, fan curves held at 1800 RPM on 8E35, false thermal
 emergencies from a brief reading, keyboard colour on single-zone keyboards reported as failed
 and restored late, AMD power limits offered on CPUs OmenCore does not recognise; a fan watchdog task for killed or
@@ -12,7 +12,8 @@ crashed sessions; and a readability and clean-up pass on the Windows UI.
   0.95, whose API the UI framework (Avalonia 11.3) does not use, so the GUI failed inside its X11 setup with a
   `TypeLoadException` before showing a window. OmenCore no longer references that package directly, so it gets the
   0.21.3 version Avalonia itself requires, which also carries the CVE-2026-39959 fix. A new CI job starts the
-  published GUI under X11 and fails if it exits within 20 seconds. *Implemented, pending confirmation.*
+  published GUI under X11 and fails if it exits within 20 seconds. catidegla traced the same cause
+  independently on #293. *Implemented, pending confirmation.*
 - **Victus 16-s1xxx (`8C9C`): Apply to Keyboard reported a failure although the keys changed colour** (#283). The
   readback check compared all four colour slots, but a single-zone keyboard is only sent the first one, so the other
   three never matched. Only the zones that were sent are compared now. Found and diagnosed by the reporter.
@@ -74,6 +75,8 @@ crashed sessions; and a readability and clean-up pass on the Windows UI.
     and the OSD, and opens the tab when you click a result.
   - The title bar is shorter: Export and Import are icon buttons, and About moved to Settings > About.
   - General shows the current mode and fan mode once, in the header badge, instead of twice.
+
+- **Dependency update:** Avalonia 11.3.24 for the Linux GUI (#296).
 
 ## Investigated, Not Fixed Yet
 

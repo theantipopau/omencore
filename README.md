@@ -7,13 +7,13 @@
 ### Lightweight local control for HP OMEN and Victus gaming laptops
 
 [![Website](https://img.shields.io/badge/omencore.info-Visit-0aa1dd.svg?style=for-the-badge)](https://omencore.info)
-[![Version](https://img.shields.io/badge/version-5.0.5-red.svg?style=for-the-badge)](docs/CHANGELOG_v5.0.5.md)
+[![Version](https://img.shields.io/badge/version-5.0.6-red.svg?style=for-the-badge)](docs/CHANGELOG_v5.0.6.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg?style=for-the-badge)](LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-purple.svg?style=for-the-badge)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![Discord](https://img.shields.io/badge/Discord-Join-5865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/9WhJdabGk8)
 
 **[Download](https://github.com/theantipopau/omencore/releases/latest)** ·
-**[What's new](docs/CHANGELOG_v5.0.5.md)** ·
+**[What's new](docs/CHANGELOG_v5.0.6.md)** ·
 **[Install guide](INSTALL.md)** ·
 **[Discord](https://discord.gg/9WhJdabGk8)**
 
@@ -36,7 +36,21 @@ No account, no ads, no cloud telemetry ([details](docs/TELEMETRY.md)), and OMEN 
 
 ## What's new
 
-**5.0.5** (2026-12-14) is a fix release. Update from inside the app (the update button in the header, or F5); settings carry over. Hardware-facing changes are marked as waiting for owner confirmation in the release notes.
+**5.0.6** (2026-12-22) is a fix release. Update from inside the app (the update button in the header, or F5); settings carry over. Hardware-facing changes are marked as waiting for owner confirmation in the release notes.
+
+- Linux: the GUI starts again. The 5.0.5 GUI crashed at startup (#292, #293).
+- Fan curves can go below about 1800 RPM again (#297), and one short high temperature reading no longer forces the fans to 100% (#286).
+- Victus 16-s1xxx: keyboard colour is no longer reported as failed when it changed, and saved colour is restored at startup (#283).
+- AMD power limits are hidden on CPUs OmenCore does not recognise; the Ryzen 7 7445HS is now recognised (#298).
+- Fan watchdog (installer option): hands the fans back to the BIOS if OmenCore is killed or crashes.
+- Easier-to-read pages, a shorter title bar, and a generated [supported-model table](docs/model-database/SUPPORTED_MODELS.md).
+
+Full notes: [docs/CHANGELOG_v5.0.6.md](docs/CHANGELOG_v5.0.6.md).
+
+<details>
+<summary>Earlier 5.0 updates (5.0.1 to 5.0.5)</summary>
+
+### 5.0.5
 
 - AMD laptops: a saved 25 W CPU power limit is no longer reapplied at every launch, and Reset to Defaults clears it instead of writing 25 W (#285). If your AMD laptop felt slower with OmenCore, press Reset to Defaults once on the Tuning page and restart.
 - GPU temperature on laptops without NVAPI (AMD Radeon discrete GPUs) comes from the GPU die instead of a BIOS sensor stuck near 27 °C (#285).
@@ -44,10 +58,7 @@ No account, no ads, no cloud telemetry ([details](docs/TELEMETRY.md)), and OMEN 
 - OpenRGB fixes and an OpenRGB scan button, per-interface network tweaks, and a fixed Quick Access layout (PRs #270 and #276 by Kenyi001).
 - Board updates: `8902`, `8BAC`, `8C9D`, fan curves on `8BBE`, and `8C77` treated as a white-only keyboard (#289). Less redrawing while the window is idle.
 
-Full notes: [docs/CHANGELOG_v5.0.5.md](docs/CHANGELOG_v5.0.5.md).
-
-<details>
-<summary>Earlier 5.0 updates (5.0.1 to 5.0.4)</summary>
+[Changelog](docs/CHANGELOG_v5.0.5.md).
 
 ### 5.0.4
 
@@ -140,13 +151,13 @@ Get the files from the [latest release](https://github.com/theantipopau/omencore
 
 | File | For |
 |---|---|
-| `OmenCoreSetup-5.0.5.exe` | Most Windows users. Installs the app and, optionally, the PawnIO driver. |
-| `OmenCore-5.0.5-win-x64.zip` | Portable Windows use. Extract and run `OmenCore.exe` as administrator. |
-| `OmenCore-5.0.5-linux-x64.zip` | Linux command-line tool and GUI, self-contained. |
+| `OmenCoreSetup-5.0.6.exe` | Most Windows users. Installs the app and, optionally, the PawnIO driver. |
+| `OmenCore-5.0.6-win-x64.zip` | Portable Windows use. Extract and run `OmenCore.exe` as administrator. |
+| `OmenCore-5.0.6-linux-x64.zip` | Linux command-line tool and GUI, self-contained. |
 
 ### Windows
 
-1. Download `OmenCoreSetup-5.0.5.exe`.
+1. Download `OmenCoreSetup-5.0.6.exe`.
 2. Run it. Windows may warn about an unknown publisher because the installer is not yet signed: choose **More info**, then **Run anyway**. You can verify the file first (see below).
 3. Keep **PawnIO** selected unless you only want monitoring and the WMI features.
 4. Start OmenCore from the Start menu.
@@ -156,7 +167,7 @@ Needs Windows 10 (19041 or later) or Windows 11, x64. The .NET 8 runtime is incl
 ### Linux
 
 ```bash
-VERSION=5.0.5
+VERSION=5.0.6
 wget "https://github.com/theantipopau/omencore/releases/download/v${VERSION}/OmenCore-${VERSION}-linux-x64.zip"
 unzip "OmenCore-${VERSION}-linux-x64.zip" -d OmenCore-linux-x64
 cd OmenCore-linux-x64
@@ -173,7 +184,7 @@ Needs x64 Linux with `hp-wmi`, `ec_sys` (`write_support=1`) or a compatible hwmo
 Every release publishes a `SHA256SUMS` file and a `.sha256` file next to each download, computed by the release workflow from the exact files it attached. Each file also carries GitHub build provenance, which proves it was built by this repository's workflow from the tagged commit:
 
 ```bash
-gh attestation verify OmenCoreSetup-5.0.5.exe --repo theantipopau/omencore
+gh attestation verify OmenCoreSetup-5.0.6.exe --repo theantipopau/omencore
 ```
 
 Antivirus warnings are covered in [docs/ANTIVIRUS_FAQ.md](docs/ANTIVIRUS_FAQ.md) and [docs/DEFENDER_FALSE_POSITIVE.md](docs/DEFENDER_FALSE_POSITIVE.md).
@@ -231,7 +242,8 @@ The most useful contributions are diagnostic exports from real boards, confirmat
 
 | Version | Date | Notes |
 |---|---|---|
-| **5.0.5** | 2026-12-14 | [Changelog](docs/CHANGELOG_v5.0.5.md): AMD CPUs held at 25 W, GPU temperature without NVAPI, desktop uninstaller fan writes, false stall trips on estimated fan speed, OpenRGB fixes, 8902, 8BAC, 8C9D, 8C77 and 8BBE updates |
+| **5.0.6** | 2026-12-22 | [Changelog](docs/CHANGELOG_v5.0.6.md): Linux GUI startup crash, fan curves below 1800 RPM, false thermal emergencies, single-zone keyboard colour, Ryzen 7 7445HS, fan watchdog, interface clean-up |
+| 5.0.5 | 2026-12-14 | [Changelog](docs/CHANGELOG_v5.0.5.md): AMD CPUs held at 25 W, GPU temperature without NVAPI, desktop uninstaller fan writes, false stall trips on estimated fan speed, OpenRGB fixes, 8902, 8BAC, 8C9D, 8C77 and 8BBE updates |
 | 5.0.4 | 2026-12-01 | [Changelog](docs/CHANGELOG_v5.0.4.md): keyboard repainted red by modes, fan floor and stopped-fan guard, no GPU polling with the display off, power gain, 88F4 and 8912 entries, Linux 8D40 and DKMS fixes |
 | 5.0.3 | 2026-11-26 | [Changelog](docs/CHANGELOG_v5.0.3.md): 88D2 thermal protection on a stuck CPU temperature, 8DD5 per-key keyboard, 8A4D, 8A3C and 88EB entries |
 | 5.0.2 | 2026-11-23 | [Changelog](docs/CHANGELOG_v5.0.2.md): fan hand-back after verification, GPU temperature on battery, NVIDIA power unlock on newer drivers, Simplified Chinese |

@@ -117,11 +117,11 @@ dotnet test src/OmenCoreApp.Tests/OmenCoreApp.Tests.csproj --filter "FullyQualif
 
 ## Versioning & docs
 
-- Current released: **5.0.5** (2026-12-14); 5.0.4 was released 2026-12-01, 5.0.3 on 2026-11-26, 5.0.2 on 2026-11-23, 5.0.1 on 2026-11-15 and 5.0.0 on 2026-11-13. Release notes are in `docs/CHANGELOG_v5.0.5.md`, `docs/CHANGELOG_v5.0.4.md`, `docs/CHANGELOG_v5.0.3.md`, `docs/CHANGELOG_v5.0.2.md`, `docs/CHANGELOG_v5.0.1.md` and `docs/CHANGELOG_v5.0.0.md`.
+- Current released: **5.0.6** (2026-12-22); 5.0.5 was released 2026-12-14, 5.0.4 on 2026-12-01, 5.0.3 on 2026-11-26, 5.0.2 on 2026-11-23, 5.0.1 on 2026-11-15 and 5.0.0 on 2026-11-13. Release notes are in `docs/CHANGELOG_v5.0.6.md`, `docs/CHANGELOG_v5.0.5.md`, `docs/CHANGELOG_v5.0.4.md`, `docs/CHANGELOG_v5.0.3.md`, `docs/CHANGELOG_v5.0.2.md`, `docs/CHANGELOG_v5.0.1.md` and `docs/CHANGELOG_v5.0.0.md`.
   The 5.0.0 cycle is tracked in `docs/ROADMAP_v5.0.0.md`: section 5 is the definition of done (and what shipped short
   of it), section 6 the work packages, section 7 the open-issue index. The items it moved out (signing, privilege
   split, full translation) are the next cycle's starting list.
-- The 5.0.6 cycle (unreleased) is tracked in `docs/ROADMAP_v5.0.6.md` and `docs/CHANGELOG_v5.0.6.md`; section 5 of that roadmap lists
+- The 5.0.6 cycle is tracked in `docs/ROADMAP_v5.0.6.md` and `docs/CHANGELOG_v5.0.6.md`; section 5 of that roadmap lists
   what waits on someone else (PRs #294/#295/#296, K.17 A/B, signing, the non-elevated UI).
 - Signing decision (WP-30): releases are unsigned until the SignPath Foundation OSS route is set up; `SHA256SUMS`
   and build provenance stand in. Don't add an updater refuse-unsigned rule before the first signed release.

@@ -8,7 +8,7 @@ unless it says otherwise.
 
 | Issue | Board | Cause | Change | Status |
 |---|---|---|---|---|
-| #292, #293 | Linux | `Tmds.DBus.Protocol` 0.95 pinned directly; Avalonia 11.3 needs the 0.21 API | direct reference removed; CI `gui-startup-smoke` job | pending; CI job not yet run |
+| #292, #293 | Linux | `Tmds.DBus.Protocol` 0.95 pinned directly; Avalonia 11.3 needs the 0.21 API | direct reference removed; CI `gui-startup-smoke` job | pending on real machines; the CI job passes |
 | #283 | 8C9C | `ColorsMatch` compared 4 slots, one-zone ColorTable writes only Z0; restore ran on first RGB tab open | compare declared zones only; restore at startup; Lighting text | reporter diagnosed; pending retest |
 | #298 | 8DD0 (7445HS) | `RyzenFamily.Unknown` still offered STAPM/Tctl | gated on known family; Model 124 mapped to Phoenix (RyzenAdj #409, reporter read PM table `0x4C0009`) | pending; limit writes unconfirmed |
 | #297 | 8E35 | 5.0.4 floor raised levels < 18 to 18 | floor removed; stalled-fan check stays | pending |
@@ -55,7 +55,7 @@ thermal protection) and results open their tab, 10 sidebar temperatures by thres
   8F1C plus one other V1 board before release.
 - **PR #294** (zh/ru/tr, 3,979 keys): completes the translation moved out of 5.0.0. Merge after the 5.0.6 commits;
   conflicts expected in Settings, Lighting, System Control and Main view models.
-- **PR #296** (Avalonia 11.3.24): CI green, merge after the 5.0.6 commits.
+- **PR #296** (Avalonia 11.3.24): merged 2026-12-22.
 - **ASSE03 fork** (display-off GPU pause): invite to open a PR (draft written).
 - **Code signing** (SignPath Foundation): needs the maintainer's application; `release.yml` signing step comes after
   approval.
