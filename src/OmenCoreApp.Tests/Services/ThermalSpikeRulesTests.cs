@@ -13,13 +13,15 @@ namespace OmenCoreApp.Tests.Services
     public class ThermalSpikeRulesTests
     {
         [Theory]
-        [InlineData(0, false)]
-        [InlineData(1, false)]   // one sample of a 2-3 s spike no longer forces 100 %
-        [InlineData(2, true)]
-        [InlineData(5, true)]
-        public void Emergency_NeedsConsecutiveSamples(int samples, bool trips)
+        [InlineData(0, 30, false)]
+        [InlineData(1, 30, false)]   // one sample of a 2-3 s spike does not force 100 %
+        [InlineData(2, 3, false)]    // #286, 8C77: two quick polls of a spike at idle no longer do either
+        [InlineData(5, 9, false)]
+        [InlineData(2, 10, true)]
+        [InlineData(5, 30, true)]
+        public void Emergency_NeedsConsecutiveSamplesHeldForTenSeconds(int samples, int heldSeconds, bool trips)
         {
-            FanService.ShouldTripThermalEmergency(samples).Should().Be(trips);
+            FanService.ShouldTripThermalEmergency(samples, TimeSpan.FromSeconds(heldSeconds)).Should().Be(trips);
         }
 
         [Fact]

@@ -9,20 +9,19 @@ using Xunit;
 namespace OmenCoreApp.Tests.Services
 {
     /// <summary>
-    /// Minimum non-zero fan level on hundreds-of-rpm boards, and the stalled-fan guard.
+    /// Low fan levels are written as asked on hundreds-of-rpm boards, and the stalled-fan guard.
     /// </summary>
     public class FanStallAndMinimumLevelTests
     {
         [Theory]
-        [InlineData(10, 55, 18)]   // 5 (500 rpm) raised to 18 (1800 rpm)
-        [InlineData(32, 55, 18)]   // 17 raised to 18
-        [InlineData(33, 55, 18)]   // already 18
-        [InlineData(50, 55, 27)]   // unchanged
+        [InlineData(25, 55, 13)]   // #297, 8E35: the curve's 25% is level 13 (about 1300 rpm), not 18
+        [InlineData(10, 55, 5)]
+        [InlineData(50, 55, 27)]
         [InlineData(0, 55, 0)]     // zero stays zero
-        [InlineData(1, 55, 0)]     // rounds to zero, stays zero
-        [InlineData(10, 100, 10)]  // percentage-scale boards are unchanged
-        [InlineData(10, 15, 15)]   // a board whose maximum is below 18 is capped at its maximum
-        public void LowLevels_AreRaisedToTheMinimumSpinningLevel(int percent, int maxFanLevel, int expectedLevel)
+        [InlineData(1, 55, 0)]     // rounds to zero
+        [InlineData(10, 100, 10)]  // percentage-scale boards
+        [InlineData(10, 15, 1)]
+        public void LowLevels_AreWrittenAsAsked(int percent, int maxFanLevel, int expectedLevel)
         {
             WmiFanController.MapFanPercentToWmiLevel(percent, maxFanLevel).Should().Be((byte)expectedLevel);
         }

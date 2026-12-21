@@ -196,7 +196,12 @@ namespace OmenCore.Services
         // each forced 100 % fans that the BIOS itself ignores. Two consecutive polls are required now; a
         // real runaway lasts far longer than one poll, and the firmware's own thermal shutdown stays below this.
         internal const int ThermalEmergencyConfirmSamples = 2;
+        // 5.0.6 (#286, 8C77): two polls were not enough. One 97 C reading at 2-5 % load, 40 s after startup, with
+        // the WMI sensor at 40 C, still forced 100 % fans. The reading must also stay at or above the threshold for
+        // this long. The ramp tier below the emergency (debounced 5 s) still raises the fans meanwhile.
+        internal static readonly TimeSpan ThermalEmergencyConfirmDuration = TimeSpan.FromSeconds(10);
         private int _thermalEmergencySamples;
+        private DateTime _thermalEmergencySince = DateTime.MinValue;
 
         // Stalled-fan guard: a fan whose tachometer has shown it spinning this session, and that then reads
         // 0 rpm for this long while the hottest sensor is at or above FanStallGuardTempC, trips the thermal
@@ -747,6 +752,7 @@ namespace OmenCore.Services
             _thermalAboveThresholdSince = DateTime.MinValue;
             _thermalBelowReleaseSince = DateTime.MinValue;
             _thermalEmergencySamples = 0;
+            _thermalEmergencySince = DateTime.MinValue;
             _thermalReleaseFloorSince = DateTime.MinValue;
 
             // Stop any backend-owned Max-mode keepalive/reassertion timer unconditionally and
@@ -1548,8 +1554,10 @@ namespace OmenCore.Services
 
             double clamped = fanPercent;
 
-            // Emergency thermal protection (configurable, default 95°C) - force 100%
-            if (temperatureC >= _thermalEmergencyThreshold)
+            // Emergency thermal protection (configurable, default 95°C) - force 100%, under the same confirmation
+            // as CheckThermalProtection (which runs first each poll); this path used to trip on one sample (#286).
+            if (temperatureC >= _thermalEmergencyThreshold &&
+                (_thermalProtectionActive || ThermalEmergencyConfirmed(DateTime.UtcNow)))
             {
                 if (fanPercent < 100.0)
                 {
@@ -2430,9 +2438,13 @@ namespace OmenCore.Services
         private FanPreset? _preThermalPreset;
         private int _preThermalFanPercent;
         
-        /// <summary>True once the emergency temperature has been seen on enough consecutive polls.</summary>
-        internal static bool ShouldTripThermalEmergency(int consecutiveSamples) =>
-            consecutiveSamples >= ThermalEmergencyConfirmSamples;
+        /// <summary>True once the emergency temperature has been seen on enough consecutive polls, for long enough.</summary>
+        internal static bool ShouldTripThermalEmergency(int consecutiveSamples, TimeSpan heldFor) =>
+            consecutiveSamples >= ThermalEmergencyConfirmSamples && heldFor >= ThermalEmergencyConfirmDuration;
+
+        private bool ThermalEmergencyConfirmed(DateTime now) =>
+            _thermalEmergencySince != DateTime.MinValue &&
+            ShouldTripThermalEmergency(_thermalEmergencySamples, now - _thermalEmergencySince);
 
         /// <summary>True when a release floor has run its course and the fans should go back to the BIOS.</summary>
         internal static bool ReleaseFloorExpired(DateTime floorSince, DateTime now, bool protectionActive) =>
@@ -2487,13 +2499,15 @@ namespace OmenCore.Services
             HandBackExpiredReleaseFloor(now, maxTemp);
 
             _thermalEmergencySamples = maxTemp >= _thermalEmergencyThreshold ? _thermalEmergencySamples + 1 : 0;
+            if (_thermalEmergencySamples == 0) _thermalEmergencySince = DateTime.MinValue;
+            else if (_thermalEmergencySince == DateTime.MinValue) _thermalEmergencySince = now;
             var fanStallTrip = ShouldTripFanStallGuard(_fanStallConfirmed, maxTemp);
 
             // Emergency: temps >= configurable threshold (default 95°C) on consecutive polls - max fans.
             // A fan stopped while warm counts too: the temperature would only reach the threshold later.
             if (fanStallTrip ||
                 (maxTemp >= _thermalEmergencyThreshold &&
-                 (_thermalProtectionActive || ShouldTripThermalEmergency(_thermalEmergencySamples))))
+                 (_thermalProtectionActive || ThermalEmergencyConfirmed(now))))
             {
                 if (fanStallTrip && !_thermalProtectionActive)
                 {

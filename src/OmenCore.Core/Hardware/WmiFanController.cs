@@ -232,14 +232,6 @@ namespace OmenCore.Hardware
         /// </summary>
         public int VerifyFailCount => _commandVerifyFailCount;
 
-        /// <summary>
-        /// Lowest non-zero level written on boards whose levels are in hundreds of rpm (MaxFanLevel below 100).
-        /// Firmware does not hold a fan reliably below about 1800 rpm, so a curve asking for less got a stopped
-        /// or unchanged fan instead of a slow one (the Ohman project refuses levels below 18 for this reason).
-        /// Zero still means zero; percentage-scale boards (MaxFanLevel 100) are unchanged.
-        /// </summary>
-        public const int MinSpinningKrpmLevel = 18;
-
         public static byte MapFanPercentToWmiLevel(int percent, int maxFanLevel)
         {
             percent = Math.Clamp(percent, 0, 100);
@@ -249,13 +241,10 @@ namespace OmenCore.Hardware
             }
 
             var max = Math.Clamp(maxFanLevel, 1, MaxFanLevelCeiling);
-            var level = percent * max / 100;
-            if (max < MaxFanLevelCeiling && level > 0 && level < MinSpinningKrpmLevel)
-            {
-                level = Math.Min(MinSpinningKrpmLevel, max);
-            }
-
-            return (byte)level;
+            // No minimum non-zero level. 5.0.4 raised anything below 18 (about 1800 rpm) to 18, which held an
+            // 8E35 that had run at 1300 rpm at 1800 rpm (#297). A fan the firmware actually stops is caught by
+            // FanService's stalled-fan check instead.
+            return (byte)(percent * max / 100);
         }
 
         public WmiFanController(
