@@ -79,6 +79,15 @@ namespace OmenCoreApp.Tests.Hardware
             family.Should().Be(RyzenFamily.RenoirLucienne);
         }
 
+        [Fact]
+        public void DetectFamily_Family25Model124_ResolvesToPhoenix()
+        {
+            // #298: Ryzen 7 7445HS reports Family 25 Model 124 and fell through to Unknown.
+            var family = InvokeDetectFamily("AMD Ryzen 7 7445HS w/ Radeon 740M Graphics", "AMD64 Family 25 Model 124 Stepping 0");
+
+            Assert.Equal(RyzenFamily.Phoenix, family);
+        }
+
         private static RyzenFamily InvokeDetectFamily(string cpuName, string cpuModel)
         {
             var nameProperty = typeof(RyzenControl).GetProperty(
