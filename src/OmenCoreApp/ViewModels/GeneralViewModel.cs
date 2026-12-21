@@ -153,6 +153,7 @@ namespace OmenCore.ViewModels
         public void SetTelemetryProjectionEnabled(bool enabled)
         {
             _telemetryProjectionEnabled = enabled;
+            if (enabled) RaiseTrendsChanged(); // recorded silently while the page was hidden
         }
 
         #region Properties
@@ -785,6 +786,52 @@ namespace OmenCore.ViewModels
             }
         }
         
+        // 120 points, one every 5 s: ten minutes behind each card on the General page.
+        internal const int TrendPoints = 120;
+        internal static readonly TimeSpan TrendInterval = TimeSpan.FromSeconds(5);
+        private DateTime _lastTrendUtc = DateTime.MinValue;
+
+        public double[] CpuTempTrend { get; private set; } = Array.Empty<double>();
+        public double[] GpuTempTrend { get; private set; } = Array.Empty<double>();
+        public double[] RamTrend { get; private set; } = Array.Empty<double>();
+
+        /// <summary>
+        /// Adds a sample to the General page trends. Only readings marked valid are plotted, so a sensor that
+        /// stopped answering leaves its line where it was instead of drawing a false flat one.
+        /// </summary>
+        internal void RecordTrend(MonitoringSample sample, DateTime nowUtc)
+        {
+            if (nowUtc - _lastTrendUtc < TrendInterval) return;
+            _lastTrendUtc = nowUtc;
+
+            if (sample.CpuTemperatureState == TelemetryDataState.Valid)
+            {
+                CpuTempTrend = AppendTrend(CpuTempTrend, sample.CpuTemperatureC);
+            }
+
+            if (sample.GpuTemperatureState == TelemetryDataState.Valid)
+            {
+                GpuTempTrend = AppendTrend(GpuTempTrend, sample.GpuTemperatureC);
+            }
+
+            if (sample.RamTotalGb > 0)
+            {
+                RamTrend = AppendTrend(RamTrend, sample.RamUsageGb / sample.RamTotalGb * 100);
+            }
+
+            if (_telemetryProjectionEnabled) RaiseTrendsChanged();
+        }
+
+        private void RaiseTrendsChanged()
+        {
+            OnPropertyChanged(nameof(CpuTempTrend));
+            OnPropertyChanged(nameof(GpuTempTrend));
+            OnPropertyChanged(nameof(RamTrend));
+        }
+
+        private static double[] AppendTrend(double[] trend, double value) =>
+            double.IsFinite(value) && value > 0 ? trend.TakeLast(TrendPoints - 1).Append(value).ToArray() : trend;
+
         /// <summary>
         /// v2.6.1: Update from MainViewModel's monitoring sample for enhanced telemetry
         /// </summary>
@@ -792,6 +839,7 @@ namespace OmenCore.ViewModels
         {
             if (sample == null) return;
             RuntimeUiPerformanceCounters.RecordGeneralSampleReceived();
+            RecordTrend(sample, DateTime.UtcNow); // also while another page is open, so the line has no gap
             if (!_telemetryProjectionEnabled)
             {
                 RuntimeUiPerformanceCounters.RecordGeneralSampleSkipped();

@@ -37,6 +37,34 @@ namespace OmenCoreApp.Tests.ViewModels
             public void Dispose() { }
         }
 
+        [Fact]
+        public void RecordTrend_KeepsTenMinutesOfValidReadings()
+        {
+            var vm = CreateViewModel(out var logging);
+            var start = new DateTime(2026, 12, 22, 12, 0, 0, DateTimeKind.Utc);
+            MonitoringSample Sample(double cpu, TelemetryDataState state) => new()
+            {
+                CpuTemperatureC = cpu,
+                CpuTemperatureState = state
+            };
+
+            for (var i = 0; i < GeneralViewModel.TrendPoints + 5; i++)
+            {
+                vm.RecordTrend(Sample(50 + i % 10, TelemetryDataState.Valid), start + i * GeneralViewModel.TrendInterval);
+            }
+
+            vm.CpuTempTrend.Should().HaveCount(GeneralViewModel.TrendPoints);
+
+            var later = start.AddHours(1);
+            vm.RecordTrend(Sample(83, TelemetryDataState.Stale), later);
+            vm.CpuTempTrend.Should().NotContain(83, "a stale reading is not a measurement");
+
+            vm.RecordTrend(Sample(70, TelemetryDataState.Valid), later + GeneralViewModel.TrendInterval);
+            vm.RecordTrend(Sample(71, TelemetryDataState.Valid), later + GeneralViewModel.TrendInterval);
+            vm.CpuTempTrend[^1].Should().Be(70, "samples closer together than the interval are skipped");
+            logging.Dispose();
+        }
+
         private static GeneralViewModel CreateViewModel(out LoggingService logging)
             => CreateViewModel(out logging, out _);
 

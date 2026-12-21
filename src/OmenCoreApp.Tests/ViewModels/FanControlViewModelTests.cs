@@ -155,6 +155,27 @@ namespace OmenCoreApp.Tests.ViewModels
                 .Should().BeAssignableTo<Task>().Subject;
         }
 
+        /// <summary>
+        /// Discord, 5.0.5: the Custom page showed a blank preset. The picker lists only saved presets but was bound to
+        /// the overall selection, and writes null each time its list is replaced.
+        /// </summary>
+        [Fact]
+        public void SelectedSavedPreset_FollowsSavedPresets_AndIgnoresThePickersNull()
+        {
+            var vm = CreateViewModel();
+            var saved = new FanPreset { Name = "normal load 1", Mode = FanMode.Manual, IsBuiltIn = false };
+            vm.FanPresets.Add(saved);
+
+            vm.SelectPresetByNameNoApply("Auto");
+            vm.SelectedSavedPreset.Should().BeNull("a built-in profile is active");
+
+            vm.SelectPresetByNameNoApply("normal load 1");
+            vm.SelectedSavedPreset.Should().BeSameAs(saved);
+
+            vm.SelectedSavedPreset = null;
+            vm.SelectedPreset.Should().BeSameAs(saved);
+        }
+
         [Fact]
         public void SettingTransitionProperties_PersistsToConfig_And_AppliesToService()
         {

@@ -242,6 +242,7 @@ namespace OmenCore.ViewModels
                     OnPropertyChanged();
                     OnPropertyChanged(nameof(CurrentFanModeName));
                     OnPropertyChanged(nameof(CanDeleteSelectedPreset));
+                    OnPropertyChanged(nameof(SelectedSavedPreset));
                     RaisePresetCommandStateChanged();
                     if (value != null)
                     {
@@ -543,6 +544,20 @@ namespace OmenCore.ViewModels
         public IEnumerable<FanPreset> SavedCustomPresets => FanCurvesAvailable
             ? FanPresets.Where(p => !p.IsBuiltIn)
             : Enumerable.Empty<FanPreset>();
+
+        /// <summary>
+        /// Selection of the saved-preset picker, which lists only the user's own presets. Null while a built-in
+        /// profile is active. The picker writes null whenever its list is replaced; that must not clear
+        /// <see cref="SelectedPreset"/>.
+        /// </summary>
+        public FanPreset? SelectedSavedPreset
+        {
+            get => SelectedPreset is { IsBuiltIn: false } ? SelectedPreset : null;
+            set
+            {
+                if (value != null) SelectedPreset = value;
+            }
+        }
 
         /// <summary>
         /// Ghost curve shown on the FanCurveEditor when a preset card is hovered.
@@ -1902,6 +1917,7 @@ namespace OmenCore.ViewModels
             // Notify UI that saved presets list changed
             OnPropertyChanged(nameof(SavedCustomPresets));
             OnPropertyChanged(nameof(HasSavedPresets));
+            OnPropertyChanged(nameof(SelectedSavedPreset)); // after the list, so the picker can find it
             OnPropertyChanged(nameof(CanDeleteSelectedPreset));
             RaisePresetCommandStateChanged();
 
@@ -1946,6 +1962,7 @@ namespace OmenCore.ViewModels
             SaveLastPresetToConfig(targetPreset.Name);
             OnPropertyChanged(nameof(SavedCustomPresets));
             OnPropertyChanged(nameof(HasSavedPresets));
+            OnPropertyChanged(nameof(SelectedSavedPreset)); // after the list, so the picker can find it
             OnPropertyChanged(nameof(CanDeleteSelectedPreset));
             RaisePresetCommandStateChanged();
             _logging.Info($"Updated saved fan preset '{targetPreset.Name}' with {targetPreset.Curve.Count} curve points");
@@ -1997,6 +2014,7 @@ namespace OmenCore.ViewModels
             // Notify UI that saved presets list changed
             OnPropertyChanged(nameof(SavedCustomPresets));
             OnPropertyChanged(nameof(HasSavedPresets));
+            OnPropertyChanged(nameof(SelectedSavedPreset)); // after the list, so the picker can find it
             OnPropertyChanged(nameof(CanDeleteSelectedPreset));
             RaisePresetCommandStateChanged();
 

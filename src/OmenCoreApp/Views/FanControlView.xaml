@@ -205,7 +205,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="Forces all fans to maximum RPM. Use for heavy gaming or stress tests."
-                                 Margin="0,0,6,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="Max fan preset: forces all fans to 100%">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -243,7 +243,7 @@
                                  Tag="Direct"
                                  IsEnabled="{Binding ManualFanControlAvailable}"
                                  ToolTip="{Binding DirectFanControlTooltip}"
-                                 Margin="3,0,3,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="Direct fixed fan level preset">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -268,7 +268,7 @@
 
                             <Border Grid.Row="3" Background="#2026C6DA" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center"
                                     Visibility="{Binding IsConstantSelected, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock Text="OK" FontSize="10" FontWeight="Bold" Foreground="#26C6DA"/>
+                                <Path Data="{StaticResource IconCheck}" Fill="#26C6DA" Width="11" Height="11" Stretch="Uniform"/>
                             </Border>
                         </Grid>
                     </RadioButton>
@@ -282,7 +282,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="Highest non-Max cooling curve. Reserves 100% fan duty for hotter operation; use Max for immediate full RPM."
-                                 Margin="3,0,3,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="Extreme fan preset: highest non-Max cooling curve">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -321,7 +321,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="Aggressive fan curve that ramps up quickly. Good for gaming sessions."
-                                 Margin="3,0,3,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="Gaming fan preset: aggressive ramp-up curve">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -360,7 +360,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="BIOS-controlled balanced curve. Recommended for everyday use."
-                                 Margin="3,0,3,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="Auto fan preset: BIOS-controlled balanced curve">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -399,7 +399,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="Prioritizes quiet operation. Fans stay low until temps rise significantly."
-                                 Margin="3,0,3,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="Silent fan preset: prioritizes quiet operation">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -439,7 +439,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="{Binding CustomCurveTooltip}"
-                                 Margin="6,0,0,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="Custom fan preset: user-defined curve">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -532,7 +532,7 @@
                 <StackPanel Grid.Row="3"
                             Visibility="{Binding ShowCurveEditor, Converter={StaticResource BoolToVisibility}}">
                     <!-- Save Custom Preset -->
-                    <WrapPanel>
+                    <WrapPanel Margin="0,14,0,0">
                         <TextBox Text="{Binding CustomPresetName, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
                                  Style="{StaticResource ModernTextBox}"
                                  Width="130" Height="28" FontSize="10" Padding="6,4"
@@ -555,28 +555,50 @@
                     <WrapPanel Margin="0,10,0,0">
                         <TextBlock Text="Saved:" FontSize="10" VerticalAlignment="Center" Margin="0,0,6,0"
                                    Foreground="{StaticResource TextSecondaryBrush}"/>
-                        <ComboBox ItemsSource="{Binding SavedCustomPresets}"
-                                  SelectedItem="{Binding SelectedPreset}"
-                                  DisplayMemberPath="Name"
-                                  Width="130" Height="28" FontSize="10"
-                                  ToolTip="Select a saved custom preset to load"
-                                  AutomationProperties.Name="Saved custom presets"/>
+                        <Grid Width="160" Height="28">
+                            <ComboBox x:Name="SavedPresetPicker"
+                                      ItemsSource="{Binding SavedCustomPresets}"
+                                      SelectedItem="{Binding SelectedSavedPreset, Mode=TwoWay}"
+                                      DisplayMemberPath="Name"
+                                      IsEnabled="{Binding HasSavedPresets}"
+                                      FontSize="11"
+                                      ToolTip="Select a saved custom preset to load"
+                                      AutomationProperties.Name="Saved custom presets"/>
+                            <!-- An empty box looked like a lost preset while a built-in profile is active -->
+                            <TextBlock IsHitTestVisible="False" FontSize="11" Margin="10,0,28,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextMutedBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="Choose a preset"/>
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedItem, ElementName=SavedPresetPicker}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding HasSavedPresets}" Value="False">
+                                                <Setter Property="Text" Value="None saved yet"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
                         <Button Command="{Binding DeleteSelectedPresetCommand}"
-                                Style="{StaticResource ModernButton}"
+                                Style="{StaticResource SecondaryButton}"
                                 Height="28" Padding="6,0" Margin="4,0,0,0"
                                 ToolTip="Delete the selected custom preset"
                                 AutomationProperties.Name="Delete selected preset">
                             <TextBlock Text="🗑️" FontSize="10"/>
                         </Button>
                         <Button Command="{Binding ImportPresetsCommand}"
-                                Style="{StaticResource ModernButton}"
+                                Style="{StaticResource SecondaryButton}"
                                 Height="28" Padding="6,0" Margin="8,0,0,0"
                                 ToolTip="Import presets from a JSON file"
                                 AutomationProperties.Name="Import presets from file">
                             <TextBlock Text="Import" FontSize="10"/>
                         </Button>
                         <Button Command="{Binding ExportPresetsCommand}"
-                                Style="{StaticResource ModernButton}"
+                                Style="{StaticResource SecondaryButton}"
                                 Height="28" Padding="6,0" Margin="4,0,0,0"
                                 ToolTip="Export presets to a JSON file"
                                 AutomationProperties.Name="Export presets to file">

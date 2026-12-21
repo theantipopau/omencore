@@ -459,6 +459,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         
                         <!-- Card Header -->
@@ -561,6 +562,18 @@
                                 </Grid>
                             </Border>
                         </StackPanel>
+                        <controls:Sparkline Grid.Row="2" Height="56" Margin="0,16,0,0" Values="{Binding CpuTempTrend}"
+                                            Stroke="{StaticResource AccentBrush}" StrokeThickness="1.5"
+                                            MinValue="30" MaxValue="100" EndDotRadius="2.5"
+                                            ToolTip="CPU temperature, last 10 minutes"
+                                            AutomationProperties.Name="CPU temperature, last 10 minutes">
+                            <controls:Sparkline.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#40FF005C" Offset="0"/>
+                                    <GradientStop Color="#00FF005C" Offset="1"/>
+                                </LinearGradientBrush>
+                            </controls:Sparkline.Fill>
+                        </controls:Sparkline>
                     </Grid>
                 </Border>
 
@@ -570,6 +583,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         
                         <!-- Card Header -->
@@ -672,6 +686,18 @@
                                 </Grid>
                             </Border>
                         </StackPanel>
+                        <controls:Sparkline Grid.Row="2" Height="56" Margin="0,16,0,0" Values="{Binding GpuTempTrend}"
+                                            Stroke="{StaticResource AccentBlueBrush}" StrokeThickness="1.5"
+                                            MinValue="30" MaxValue="100" EndDotRadius="2.5"
+                                            ToolTip="GPU temperature, last 10 minutes"
+                                            AutomationProperties.Name="GPU temperature, last 10 minutes">
+                            <controls:Sparkline.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#4045C7FF" Offset="0"/>
+                                    <GradientStop Color="#0045C7FF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </controls:Sparkline.Fill>
+                        </controls:Sparkline>
                     </Grid>
                 </Border>
 
@@ -681,6 +707,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         
                         <!-- Card Header -->
@@ -739,6 +766,18 @@
                             </Grid>
                             <!-- Mode and fan mode: shown once, in the header badge (audit item 7) -->
                         </StackPanel>
+                        <controls:Sparkline Grid.Row="2" Height="56" Margin="0,16,0,0" Values="{Binding RamTrend}"
+                                            Stroke="{StaticResource AccentPurpleBrush}" StrokeThickness="1.5"
+                                            MinValue="0" MaxValue="100" EndDotRadius="2.5"
+                                            ToolTip="Memory in use, last 10 minutes"
+                                            AutomationProperties.Name="Memory in use, last 10 minutes">
+                            <controls:Sparkline.Fill>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#408C6CFF" Offset="0"/>
+                                    <GradientStop Color="#008C6CFF" Offset="1"/>
+                                </LinearGradientBrush>
+                            </controls:Sparkline.Fill>
+                        </controls:Sparkline>
                     </Grid>
                 </Border>
             </Grid>

@@ -19,14 +19,19 @@
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="{DynamicResource SurfaceLightBrush}"/>
-                    <Setter Property="BorderBrush" Value="#C4002A"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource TextTertiaryBrush}"/>
                 </Trigger>
+                <!-- Launch and the profile buttons act on the selected game, so show which one that is -->
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource SurfaceLightBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                </DataTrigger>
             </Style.Triggers>
         </Style>
 
         <!-- Platform Badge Style -->
         <Style x:Key="PlatformBadgeStyle" TargetType="Border">
-            <Setter Property="Background" Value="#333"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceHighlightBrush}"/>
             <Setter Property="CornerRadius" Value="4"/>
             <Setter Property="Padding" Value="6,2"/>
             <Setter Property="Margin" Value="0,0,8,0"/>
@@ -38,43 +43,12 @@
             <Setter Property="Padding" Value="6,2"/>
         </Style>
 
-        <!-- Action Button Style -->
-        <Style x:Key="ActionButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#C4002A"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderThickness" Value="0"/>
+        <!-- Action Button Styles: the app's own buttons, slightly tighter -->
+        <Style x:Key="ActionButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
             <Setter Property="Padding" Value="12,6"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" 
-                                CornerRadius="4" 
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#E00030"/>
-                </Trigger>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Background" Value="#444"/>
-                    <Setter Property="Foreground" Value="#888"/>
-                </Trigger>
-            </Style.Triggers>
         </Style>
-
-        <!-- Secondary Button Style -->
-        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
-            <Setter Property="Background" Value="#333"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#444"/>
-                </Trigger>
-            </Style.Triggers>
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="Padding" Value="12,6"/>
         </Style>
     </UserControl.Resources>
 
@@ -91,10 +65,10 @@
             <TextBlock Text="🎮 Game Library" 
                        FontSize="24" 
                        FontWeight="Bold" 
-                       Foreground="White"/>
+                       Foreground="{DynamicResource TextPrimaryBrush}"/>
             <TextBlock Text="Automatically detected games from Steam, Epic, GOG, and more" 
                        FontSize="12" 
-                       Foreground="#888" 
+                       Foreground="{DynamicResource TextTertiaryBrush}" 
                        Margin="0,4,0,0"/>
         </StackPanel>
 
@@ -109,8 +83,8 @@
 
             <!-- Search Box -->
             <Border Grid.Column="0" 
-                    Background="#252525" 
-                    BorderBrush="#3a3a3a" 
+                    Background="{DynamicResource SurfaceMediumBrush}" 
+                    BorderBrush="{DynamicResource BorderBrush}" 
                     BorderThickness="1" 
                     CornerRadius="4" 
                     Padding="8,0"
@@ -121,7 +95,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Path Data="{StaticResource IconSearch}"
-                          Fill="#666"
+                          Fill="{DynamicResource TextMutedBrush}"
                           Width="14"
                           Height="14"
                           Stretch="Uniform"
@@ -129,20 +103,21 @@
                           Margin="0,0,8,0"/>
                     <TextBox Grid.Column="1" 
                              Text="{Binding SearchFilter, UpdateSourceTrigger=PropertyChanged}"
-                             Background="Transparent"
                              BorderThickness="0"
-                             Foreground="White"
+                             Foreground="{DynamicResource TextPrimaryBrush}"
                              VerticalAlignment="Center"
                              CaretBrush="White">
                         <TextBox.Style>
                             <Style TargetType="TextBox">
+                                <!-- Not set on the TextBox itself: a local value would hide the placeholder below -->
+                                <Setter Property="Background" Value="Transparent"/>
                                 <Style.Triggers>
                                     <Trigger Property="Text" Value="">
                                         <Setter Property="Background">
                                             <Setter.Value>
                                                 <VisualBrush Stretch="None" AlignmentX="Left">
                                                     <VisualBrush.Visual>
-                                                        <TextBlock Text="Search games..." Foreground="#666" Margin="2,0,0,0"/>
+                                                        <TextBlock Text="Search games..." Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,0"/>
                                                     </VisualBrush.Visual>
                                                 </VisualBrush>
                                             </Setter.Value>
@@ -161,9 +136,9 @@
                       SelectedItem="{Binding PlatformFilter}"
                       Width="120"
                       Margin="0,0,12,0"
-                      Background="#252525"
-                      Foreground="White"
-                      BorderBrush="#3a3a3a"/>
+                      Background="{DynamicResource SurfaceMediumBrush}"
+                      Foreground="{DynamicResource TextPrimaryBrush}"
+                      BorderBrush="{DynamicResource BorderBrush}"/>
 
             <!-- Scan Button -->
             <Button Grid.Column="2" 
@@ -191,8 +166,8 @@
 
         <!-- Game List -->
         <Border Grid.Row="2" 
-                Background="#1e1e1e" 
-                BorderBrush="#333" 
+                Background="{DynamicResource SurfaceDarkBrush}" 
+                BorderBrush="{DynamicResource BorderBrush}" 
                 BorderThickness="1" 
                 CornerRadius="8">
             <Grid>
@@ -202,7 +177,7 @@
                             VerticalAlignment="Center">
                     <Path Data="{StaticResource IconSearch}" Fill="{StaticResource AccentBrush}" Width="48" Height="48" Stretch="Uniform" HorizontalAlignment="Center"/>
                     <TextBlock Text="Scanning game libraries..." 
-                               Foreground="#888" 
+                               Foreground="{DynamicResource TextTertiaryBrush}" 
                                FontSize="14"
                                Margin="0,12,0,0"/>
                 </StackPanel>
@@ -260,7 +235,7 @@
                                     <!-- Game Name -->
                                     <TextBlock Grid.Column="0"
                                                Text="{Binding Name}"
-                                               Foreground="White"
+                                               Foreground="{DynamicResource TextPrimaryBrush}"
                                                FontSize="14"
                                                FontWeight="SemiBold"
                                                TextTrimming="CharacterEllipsis"
@@ -280,7 +255,7 @@
                                                            FontSize="10"
                                                            Margin="0,0,4,0"/>
                                                 <TextBlock Text="{Binding Platform}"
-                                                           Foreground="#aaa"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
                                                            FontSize="10"/>
                                             </StackPanel>
                                         </Border>
@@ -289,7 +264,7 @@
                                         <Border CornerRadius="4" Padding="6,2" Margin="6,0,0,0">
                                             <Border.Style>
                                                 <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="#333"/>
+                                                    <Setter Property="Background" Value="{DynamicResource SurfaceHighlightBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding HasProfile}" Value="True">
                                                             <Setter Property="Background" Value="#1a5c1a"/>
@@ -303,7 +278,7 @@
                                                            Margin="0,0,4,0">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="#666"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding HasProfile}" Value="True">
                                                                     <Setter Property="Foreground" Value="#4CAF50"/>
@@ -315,7 +290,7 @@
                                                 <TextBlock FontSize="10">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="#666"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
                                                             <Setter Property="Text" Value="No Profile"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding HasProfile}" Value="True">
@@ -333,7 +308,7 @@
                                     <!-- Executable Info -->
                                     <TextBlock Grid.Column="2"
                                                Text="{Binding ExecutableName}"
-                                               Foreground="#666"
+                                               Foreground="{DynamicResource TextMutedBrush}"
                                                FontSize="10"
                                                FontFamily="{StaticResource MonospaceFontFamily}"
                                                TextTrimming="CharacterEllipsis"
@@ -358,7 +333,7 @@
             <!-- Status -->
             <TextBlock Grid.Column="0" 
                        Text="{Binding ScanStatusText}" 
-                       Foreground="#888" 
+                       Foreground="{DynamicResource TextTertiaryBrush}" 
                        VerticalAlignment="Center"/>
 
             <!-- Action Buttons -->

@@ -166,7 +166,7 @@
             </Border>
         </Border>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer Style="{StaticResource SmoothScrollViewer}">
             <StackPanel Margin="24">
                 <!-- Header -->
                 <Border Style="{StaticResource CardBorder}" Margin="0,0,0,16">

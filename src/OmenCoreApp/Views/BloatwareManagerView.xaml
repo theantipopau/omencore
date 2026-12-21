@@ -261,7 +261,7 @@
                               Background="{StaticResource SurfaceDarkBrush}" BorderBrush="{StaticResource BorderBrush}">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="Remove" Width="60">
+                                <GridViewColumn Header="Remove" Width="84">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -270,7 +270,7 @@
                                 </GridViewColumn>
                                 <GridViewColumn Header="App" Width="220" DisplayMemberBinding="{Binding Name}"/>
                                 <GridViewColumn Header="Risk" Width="70" DisplayMemberBinding="{Binding Risk}"/>
-                                <GridViewColumn Header="Est." Width="60" DisplayMemberBinding="{Binding EstimatedText}"/>
+                                <GridViewColumn Header="Est." Width="70" DisplayMemberBinding="{Binding EstimatedText}"/>
                                 <GridViewColumn Header="Dependency Hint" Width="280" DisplayMemberBinding="{Binding DependencyHint}"/>
                             </GridView>
                         </ListView.View>

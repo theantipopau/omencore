@@ -395,6 +395,7 @@
                                              TextWrapping="Wrap"
                                              AcceptsReturn="True"
                                              MinHeight="96"
+                                             VerticalContentAlignment="Top"
                                              FontFamily="{StaticResource MonospaceFontFamily}"
                                              Background="{StaticResource SurfaceDarkBrush}"
                                              Foreground="{StaticResource TextSecondaryBrush}"

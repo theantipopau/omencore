@@ -3325,7 +3325,11 @@ namespace OmenCore.ViewModels
                             // tray-driven fan mode change applies directly through FanService and
                             // previously never wrote LastFanPresetName, so it silently reverted on
                             // relaunch.
-                            FanControl?.SelectPresetByNameNoApplyAndSave(confirmedModeName);
+                            // A saved curve is confirmed as "Custom" whatever it is called, so select it by its
+                            // own name: with no preset named "Custom" nothing matched, and the Custom page
+                            // showed a blank preset and forgot the choice.
+                            FanControl?.SelectPresetByNameNoApplyAndSave(
+                                targetPreset.IsBuiltIn ? confirmedModeName : targetPreset.Name);
                             CurrentFanMode = confirmedModeName;
                             PushEvent($"🌀 Fan mode: {confirmedModeName}");
                             _notificationService.ShowFanModeChanged(confirmedModeName, "Quick Access");

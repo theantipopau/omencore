@@ -51,7 +51,8 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             
-            <StackPanel Grid.Column="0">
+            <!-- Spans the button's column so the cards below the title are as wide as the rest of the page -->
+            <StackPanel Grid.ColumnSpan="2">
                 <TextBlock Text="RGB Lighting &amp; Peripherals" 
                            FontSize="28" FontWeight="Bold" 
                            Foreground="{StaticResource TextPrimaryBrush}"/>
@@ -107,7 +108,7 @@
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="12,8"
-                        Margin="0,12,24,0"
+                        Margin="0,12,0,0"
                         ToolTip="{Binding LastRgbSyncDetail}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -155,7 +156,7 @@
                         BorderThickness="1"
                         CornerRadius="10"
                         Padding="14,12"
-                        Margin="0,10,24,0">
+                        Margin="0,10,0,0">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
