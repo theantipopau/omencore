@@ -12,6 +12,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -63,7 +64,25 @@
                 <ItemsControl ItemsSource="{Binding SettingsSearchResults}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Padding="4,6" BorderThickness="0,0,0,1" BorderBrush="{StaticResource BorderBrush}">
+                            <Button Command="{Binding DataContext.OpenSearchResultCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" Cursor="Hand" Background="Transparent" BorderThickness="0"
+                                    HorizontalContentAlignment="Stretch" Padding="0" Focusable="True"
+                                    AutomationProperties.Name="{Binding Description}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd" Background="Transparent" Padding="4,6" BorderThickness="0,0,0,1" BorderBrush="{StaticResource BorderBrush}">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceLightBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceLightBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="80"/>
@@ -74,15 +93,39 @@
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="{Binding Description}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                 </Grid>
-                            </Border>
+                            </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
         </Border>
 
+        <!-- Inline result of the last action (audit item 5): replaces informational MessageBoxes -->
+        <Border Grid.Row="2" CornerRadius="6" Padding="12,8" Margin="0,0,0,8" BorderThickness="1"
+                Background="{StaticResource SurfaceMediumBrush}"
+                Visibility="{Binding HasSettingsStatus, Converter={StaticResource BooleanToVisibilityConverter}}"
+                AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{Binding SettingsStatus}">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SettingsStatusIsError}" Value="True">
+                            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Dismiss" Command="{Binding DismissSettingsStatusCommand}"
+                        Style="{StaticResource SecondaryButton}" Padding="10,2" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding SettingsStatus}" TextWrapping="Wrap" FontSize="12"
+                           Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
         <!-- Sub-tabs for easier navigation (GitHub #48 - kg290) -->
-        <TabControl Grid.Row="2" Style="{StaticResource ModernTabControl}" ItemContainerStyle="{StaticResource ModernTabItem}" Margin="0,8,0,0">
+        <TabControl Grid.Row="3" Style="{StaticResource ModernTabControl}" ItemContainerStyle="{StaticResource ModernTabItem}" Margin="0,8,0,0"
+                    SelectedIndex="{Binding SelectedSettingsTabIndex}">
             <!-- Status Tab -->
             <TabItem Header="Status">
                 <ScrollViewer Style="{StaticResource SmoothScrollViewer}" 

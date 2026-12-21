@@ -363,7 +363,7 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock FontSize="9" FontWeight="Bold">
+                                            <TextBlock FontSize="10" FontWeight="Bold">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Text" Value="INSTALLED"/>
@@ -452,7 +452,7 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{Binding RemovalRisk}" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                            <TextBlock Text="{Binding RemovalRisk}" FontSize="10" FontWeight="Bold" Foreground="White"/>
                                         </Border>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>

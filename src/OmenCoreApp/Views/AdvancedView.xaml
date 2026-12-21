@@ -57,7 +57,7 @@
                     </StackPanel>
                     
                     <!-- Active Mode Badge -->
-                    <Border Grid.Column="1" Background="#1A1A1E" CornerRadius="20" Padding="14,8" VerticalAlignment="Center">
+                    <Border Grid.Column="1" Background="{StaticResource SurfaceLightBrush}" CornerRadius="20" Padding="14,8" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
                             <Ellipse Width="8" Height="8" Fill="{StaticResource AccentGreenBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding SystemControl.CurrentPerformanceModeIndicator}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
@@ -76,7 +76,7 @@
                     </Grid.RowDefinitions>
                     
                     <!-- Section Header -->
-                    <Border Grid.Row="0" Background="#0D0D0F" CornerRadius="8" Padding="14,10" Margin="0,0,0,16">
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -119,21 +119,21 @@
                                             <GradientStop Color="#0000FF88" Offset="1"/>
                                         </RadialGradientBrush>
                                     </Border.Background>
-                                    <Path Data="{StaticResource IconVolumeMute}" Fill="#00FF88" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource IconVolumeMute}" Fill="{StaticResource ModeQuietBrush}" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 
                                 <TextBlock Grid.Row="1" Text="Quiet" FontSize="16" FontWeight="Bold" 
                                            Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Row="2" Text="SILENT OPERATION" FontSize="9" FontWeight="SemiBold" Foreground="#00FF88" 
+                                <TextBlock Grid.Row="2" Text="SILENT OPERATION" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource ModeQuietBrush}" 
                                            HorizontalAlignment="Center" Margin="0,4,0,10"/>
                                 
                                 <!-- Feature Tags -->
                                 <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
                                     <Border Background="#2000FF88" CornerRadius="4" Padding="8,4" Margin="0,0,4,0">
-                                        <TextBlock Text="Low Power" FontSize="9" Foreground="#00FF88"/>
+                                        <TextBlock Text="Low Power" FontSize="10" Foreground="{StaticResource ModeQuietBrush}"/>
                                     </Border>
                                     <Border Background="#2000FF88" CornerRadius="4" Padding="8,4">
-                                        <TextBlock Text="Silent Fans" FontSize="9" Foreground="#00FF88"/>
+                                        <TextBlock Text="Silent Fans" FontSize="10" Foreground="{StaticResource ModeQuietBrush}"/>
                                     </Border>
                                 </StackPanel>
                                 
@@ -174,20 +174,20 @@
                                             <GradientStop Color="#0000D4FF" Offset="1"/>
                                         </RadialGradientBrush>
                                     </Border.Background>
-                                    <Path Data="{StaticResource IconScale}" Fill="#00D4FF" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource IconScale}" Fill="{StaticResource ModeBalancedBrush}" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 
                                 <TextBlock Grid.Row="1" Text="Balanced" FontSize="16" FontWeight="Bold" 
                                            Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Row="2" Text="RECOMMENDED" FontSize="9" FontWeight="SemiBold" Foreground="#00D4FF" 
+                                <TextBlock Grid.Row="2" Text="RECOMMENDED" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource ModeBalancedBrush}" 
                                            HorizontalAlignment="Center" Margin="0,4,0,10"/>
                                 
                                 <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
                                     <Border Background="#2000D4FF" CornerRadius="4" Padding="8,4" Margin="0,0,4,0">
-                                        <TextBlock Text="Auto Power" FontSize="9" Foreground="#00D4FF"/>
+                                        <TextBlock Text="Auto Power" FontSize="10" Foreground="{StaticResource ModeBalancedBrush}"/>
                                     </Border>
                                     <Border Background="#2000D4FF" CornerRadius="4" Padding="8,4">
-                                        <TextBlock Text="Smart Fans" FontSize="9" Foreground="#00D4FF"/>
+                                        <TextBlock Text="Smart Fans" FontSize="10" Foreground="{StaticResource ModeBalancedBrush}"/>
                                     </Border>
                                 </StackPanel>
                                 
@@ -227,20 +227,20 @@
                                             <GradientStop Color="#00FF6B35" Offset="1"/>
                                         </RadialGradientBrush>
                                     </Border.Background>
-                                    <Path Data="{StaticResource IconPerformance}" Fill="#FF6B35" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path Data="{StaticResource IconPerformance}" Fill="{StaticResource ModePerformanceBrush}" Width="26" Height="26" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 
                                 <TextBlock Grid.Row="1" Text="Performance" FontSize="16" FontWeight="Bold" 
                                            Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                                <TextBlock Grid.Row="2" Text="MAXIMUM POWER" FontSize="9" FontWeight="SemiBold" Foreground="#FF6B35" 
+                                <TextBlock Grid.Row="2" Text="MAXIMUM POWER" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource ModePerformanceBrush}" 
                                            HorizontalAlignment="Center" Margin="0,4,0,10"/>
                                 
                                 <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,10">
                                     <Border Background="#20FF6B35" CornerRadius="4" Padding="8,4" Margin="0,0,4,0">
-                                        <TextBlock Text="Max Power" FontSize="9" Foreground="#FF6B35"/>
+                                        <TextBlock Text="Max Power" FontSize="10" Foreground="{StaticResource ModePerformanceBrush}"/>
                                     </Border>
                                     <Border Background="#20FF6B35" CornerRadius="4" Padding="8,4">
-                                        <TextBlock Text="High Fans" FontSize="9" Foreground="#FF6B35"/>
+                                        <TextBlock Text="High Fans" FontSize="10" Foreground="{StaticResource ModePerformanceBrush}"/>
                                     </Border>
                                 </StackPanel>
                                 
@@ -257,14 +257,14 @@
                     </UniformGrid>
 
                     <!-- Remembered settings (5.0.0): what switching to this mode changes beyond power limits -->
-                    <Border Grid.Row="2" Background="#0D0D0F" CornerRadius="8" Padding="14,10" Margin="0,16,0,0">
+                    <Border Grid.Row="2" Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="14,10" Margin="0,16,0,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="THIS MODE REMEMBERS" FontSize="9" FontWeight="Bold"
+                                <TextBlock Text="THIS MODE REMEMBERS" FontSize="10" FontWeight="Bold"
                                            Foreground="{StaticResource TextTertiaryBrush}" Margin="0,0,0,4"/>
                                 <TextBlock Text="{Binding SystemControl.SelectedPerformanceModeEffectsSummary}"
                                            FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"/>
@@ -304,7 +304,7 @@
                     <!-- Active Badge - Top Right Corner -->
                     <Border HorizontalAlignment="Right" VerticalAlignment="Top"
                             Margin="0,-8,-8,0"
-                            Background="#00D4FF"
+                            Background="{StaticResource ModeBalancedBrush}"
                             CornerRadius="0,8,0,8"
                             Padding="12,6"
                             Visibility="{Binding SystemControl.GpuPowerBoostActive, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Visible}">
@@ -385,7 +385,7 @@
                                                Margin="0,0,0,4"/>
                                     <TextBlock Text="{Binding SystemControl.GpuPowerBoostStatus}" 
                                                FontSize="18" FontWeight="Bold"
-                                               Foreground="#00D4FF"/>
+                                               Foreground="{StaticResource ModeBalancedBrush}"/>
                                 </StackPanel>
 
                                 <!-- Wattage Indicator -->
@@ -393,11 +393,11 @@
                                         Background="#2000D4FF" CornerRadius="6" Padding="12,8"
                                         Visibility="{Binding SystemControl.GpuPowerBoostActive, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Visible}">
                                     <StackPanel>
-                                        <TextBlock Text="EXTRA POWER" FontSize="9" FontWeight="SemiBold"
+                                        <TextBlock Text="EXTRA POWER" FontSize="10" FontWeight="SemiBold"
                                                    Foreground="{StaticResource TextSecondaryBrush}"
                                                    HorizontalAlignment="Center" Margin="0,0,0,2"/>
                                         <TextBlock Text="{Binding SystemControl.GpuPowerBoostWattageText}" FontSize="20" FontWeight="Bold"
-                                                   Foreground="#00FF88" HorizontalAlignment="Center"/>
+                                                   Foreground="{StaticResource ModeQuietBrush}" HorizontalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
                             </Grid>

@@ -256,7 +256,7 @@
                                     Visibility="{Binding PreflightHasHighRisk, Converter={StaticResource BoolToVisibility}}">
                                 <TextBlock Text="{Binding PreflightRiskBannerText}"
                                            FontSize="11"
-                                           Foreground="#FFD166"
+                                           Foreground="{StaticResource OverwrittenBrush}"
                                            TextWrapping="Wrap"/>
                             </Border>
                             <Border Background="#4A3A00"
@@ -268,11 +268,11 @@
                                 <StackPanel>
                                     <TextBlock Text="{Binding DriftSummaryText}"
                                                FontSize="11"
-                                               Foreground="#FFD166"
+                                               Foreground="{StaticResource OverwrittenBrush}"
                                                TextWrapping="Wrap"/>
                                     <TextBlock Text="{Binding DriftWarningRollup}"
                                                FontSize="10"
-                                               Foreground="#FFD166"
+                                               Foreground="{StaticResource OverwrittenBrush}"
                                                Margin="0,4,0,0"
                                                TextWrapping="Wrap"
                                                MaxWidth="520"/>

@@ -1262,8 +1262,7 @@ namespace OmenCore.ViewModels
                 var code = OmenCore.Utils.FanCurveShareCode.Generate(CustomFanCurve, SelectedPreset?.Name ?? "Custom Curve");
                 if (code == null)
                 {
-                    System.Windows.MessageBox.Show("Need at least 2 curve points to generate a share code.", "Cannot Copy Share Code",
-                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                    CurveApplyStatus = "Need at least 2 curve points to generate a share code.";
                     return;
                 }
 
@@ -1273,8 +1272,7 @@ namespace OmenCore.ViewModels
             catch (Exception ex)
             {
                 _logging.Error($"Failed to copy curve share code: {ex.Message}", ex);
-                System.Windows.MessageBox.Show($"Failed to copy share code: {ex.Message}", "Copy Failed",
-                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                CurveApplyStatus = $"Failed to copy share code: {ex.Message}";
             }
         }
 
@@ -1289,16 +1287,14 @@ namespace OmenCore.ViewModels
             {
                 if (!System.Windows.Clipboard.ContainsText())
                 {
-                    System.Windows.MessageBox.Show("Clipboard doesn't contain text.", "Import Failed",
-                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                    CurveApplyStatus = "Clipboard doesn't contain text.";
                     return;
                 }
 
                 var clipboardText = System.Windows.Clipboard.GetText();
                 if (!OmenCore.Utils.FanCurveShareCode.TryParse(clipboardText, out var points, out var name))
                 {
-                    System.Windows.MessageBox.Show("Clipboard doesn't contain a valid fan curve share code.", "Import Failed",
-                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                    CurveApplyStatus = "Clipboard doesn't contain a valid fan curve share code.";
                     return;
                 }
 
@@ -1309,14 +1305,12 @@ namespace OmenCore.ViewModels
                 }
 
                 _logging.Info($"📥 Imported fan curve '{name}' from share code ({points.Count} points)");
-                System.Windows.MessageBox.Show($"Imported curve \"{name}\" ({points.Count} points). Remember to apply/save it.", "Import Complete",
-                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                CurveApplyStatus = $"Imported curve \"{name}\" ({points.Count} points). Remember to apply/save it.";
             }
             catch (Exception ex)
             {
                 _logging.Error($"Failed to import curve from clipboard: {ex.Message}", ex);
-                System.Windows.MessageBox.Show($"Failed to import share code: {ex.Message}", "Import Error",
-                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                CurveApplyStatus = $"Failed to import share code: {ex.Message}";
             }
         }
 
@@ -1628,11 +1622,7 @@ namespace OmenCore.ViewModels
             if (validationError != null)
             {
                 _logging.Warn($"Invalid fan curve: {validationError}");
-                System.Windows.MessageBox.Show(
-                    $"{validationError}\n\nThe fan curve was not applied. Please fix the issues and try again.",
-                    "Invalid Fan Curve",
-                    System.Windows.MessageBoxButton.OK,
-                    System.Windows.MessageBoxImage.Warning);
+                CurveApplyStatus = $"{validationError} The fan curve was not applied. Please fix the issues and try again.";
                 return;
             }
 
@@ -1862,11 +1852,7 @@ namespace OmenCore.ViewModels
             if (!FanCurvesAvailable)
             {
                 _logging.Warn("Skipped custom fan preset save because this model is limited to OEM fan profiles");
-                System.Windows.MessageBox.Show(
-                    "Custom fan curves are unavailable for this model. Use the OEM fan profiles instead.",
-                    "Custom Curves Unavailable",
-                    System.Windows.MessageBoxButton.OK,
-                    System.Windows.MessageBoxImage.Information);
+                CurveApplyStatus = "Custom fan curves are unavailable for this model. Use the OEM fan profiles instead.";
                 return;
             }
 
@@ -1875,22 +1861,14 @@ namespace OmenCore.ViewModels
             if (validationError != null)
             {
                 _logging.Warn($"Cannot save invalid fan curve: {validationError}");
-                System.Windows.MessageBox.Show(
-                    $"{validationError}\n\nPlease fix the issues before saving.",
-                    "Invalid Fan Curve",
-                    System.Windows.MessageBoxButton.OK,
-                    System.Windows.MessageBoxImage.Warning);
+                CurveApplyStatus = $"{validationError} Please fix the issues before saving.";
                 return;
             }
             
             if (string.IsNullOrWhiteSpace(CustomPresetName))
             {
                 _logging.Warn("Cannot save preset with empty name");
-                System.Windows.MessageBox.Show(
-                    "Please enter a name for the preset.",
-                    "Name Required",
-                    System.Windows.MessageBoxButton.OK,
-                    System.Windows.MessageBoxImage.Information);
+                CurveApplyStatus = "Please enter a name for the preset.";
                 return;
             }
 
@@ -2228,8 +2206,7 @@ namespace OmenCore.ViewModels
             var saved = _configService.Config.LastFanPresetName;
             if (string.IsNullOrEmpty(saved))
             {
-                System.Windows.MessageBox.Show("No saved fan preset found in configuration.", "Reapply Saved Preset",
-                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                CurveApplyStatus = "No saved fan preset found in configuration.";
                 return;
             }
 
@@ -2451,8 +2428,7 @@ namespace OmenCore.ViewModels
 
                     if (imported?.Presets == null || imported.Presets.Count == 0)
                     {
-                        System.Windows.MessageBox.Show("No valid fan presets found in file.", "Import Failed",
-                            System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+                        CurveApplyStatus = "No valid fan presets found in file.";
                         return;
                     }
 
@@ -2478,15 +2454,13 @@ namespace OmenCore.ViewModels
                     SavePresetsToConfig();
                     
                     _logging.Info($"📥 Imported {count} fan preset(s) from {dialog.FileName}");
-                    System.Windows.MessageBox.Show($"Imported {count} fan preset(s)", "Import Complete",
-                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                    CurveApplyStatus = $"Imported {count} fan preset(s)";
                 }
             }
             catch (Exception ex)
             {
                 _logging.Error($"Failed to import fan presets: {ex.Message}", ex);
-                System.Windows.MessageBox.Show($"Failed to import presets: {ex.Message}", "Import Error",
-                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                CurveApplyStatus = $"Failed to import presets: {ex.Message}";
             }
         }
 
@@ -2521,15 +2495,13 @@ namespace OmenCore.ViewModels
                     File.WriteAllText(dialog.FileName, json);
                     
                     _logging.Info($"📤 Exported {export.Presets.Count} fan preset(s) to {dialog.FileName}");
-                    System.Windows.MessageBox.Show($"Exported {export.Presets.Count} fan preset(s)", "Export Complete",
-                        System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Information);
+                    CurveApplyStatus = $"Exported {export.Presets.Count} fan preset(s)";
                 }
             }
             catch (Exception ex)
             {
                 _logging.Error($"Failed to export fan presets: {ex.Message}", ex);
-                System.Windows.MessageBox.Show($"Failed to export presets: {ex.Message}", "Export Error",
-                    System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                CurveApplyStatus = $"Failed to export presets: {ex.Message}";
             }
         }
     }

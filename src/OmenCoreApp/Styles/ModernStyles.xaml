@@ -257,7 +257,7 @@
     <Color x:Key="TextPrimary">#F5F7FF</Color>
     <Color x:Key="TextSecondary">#C2C6D9</Color>
     <Color x:Key="TextTertiary">#9BA0B8</Color>
-    <Color x:Key="TextMuted">#6E728A</Color>
+    <Color x:Key="TextMuted">#858AA2</Color> <!-- 5.1:1 on SurfaceMedium, 4.5:1 on SurfaceLight -->
     <Color x:Key="BorderColor">#2F3448</Color>
     <Color x:Key="SuccessGreen">#4CAF50</Color>
     <Color x:Key="WarningOrange">#FF9800</Color>
@@ -293,6 +293,12 @@
     <!-- The active profile's colour, recoloured in place by Utils/ModeAccent.cs (unfrozen for that reason).
          Only chrome that marks "where am I / what mode" uses it; status text keeps AccentBrush. -->
     <SolidColorBrush x:Key="ModeAccentBrush" Color="{StaticResource AccentRed}" />
+    <!-- The fixed profile colours, the same values as Utils/ModeAccent.cs, for labels and markers that always
+         mean one profile (the General and Advanced profile cards, fan presets). -->
+    <SolidColorBrush x:Key="ModePerformanceBrush" Color="#FF6B35" />
+    <SolidColorBrush x:Key="ModeBalancedBrush" Color="#00D4FF" />
+    <SolidColorBrush x:Key="ModeQuietBrush" Color="#00FF88" />
+    <SolidColorBrush x:Key="ModeCustomBrush" Color="#A855F7" />
     <SolidColorBrush x:Key="AccentBlueBrush" Color="{StaticResource AccentBlue}" />
     <SolidColorBrush x:Key="AccentPurpleBrush" Color="{StaticResource AccentPurple}" />
     <SolidColorBrush x:Key="AccentGreenBrush" Color="{StaticResource SuccessGreen}" />

@@ -83,7 +83,7 @@
                 </Border>
                 <TextBlock Text="Hardware Control Suite" 
                            FontSize="13" 
-                           Foreground="#999999"
+                           Foreground="{StaticResource TextTertiaryBrush}"
                            HorizontalAlignment="Center"
                            Margin="0,6,0,0"/>
             </StackPanel>

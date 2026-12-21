@@ -208,6 +208,7 @@ namespace OmenCore.ViewModels
             StartFanCleaningCommand = new AsyncRelayCommand(async _ => await StartFanCleaningAsync(), _ => CanStartFanCleaning && !IsFanCleaningActive);
             CancelFanCleaningCommand = new RelayCommand(_ => _fanCleaningCts?.Cancel(), _ => IsFanCleaningActive);
             ResetToDefaultsCommand = new RelayCommand(_ => ResetToDefaults());
+            OpenSearchResultCommand = new RelayCommand(OpenSearchResult);
             InstallDriverCommand = new RelayCommand(_ => InstallDriver());
             RefreshDriverStatusCommand = new RelayCommand(_ => CheckDriverStatus());
             CheckBiosUpdatesCommand = new AsyncRelayCommand(async _ => await CheckBiosUpdatesAsync(), _ => !IsBiosCheckInProgress);
@@ -1718,12 +1719,8 @@ namespace OmenCore.ViewModels
                     _logging.Info($"Keyboard backend preference changed to: {value}");
                     
                     // Note: Service restart required for change to take effect
-                    MessageBox.Show(
-                        $"Keyboard backend set to: {value}\n\n" +
-                        "This change will take effect after restarting OmenCore.",
-                        "Backend Changed",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                    ShowStatus($"Keyboard backend set to: {value}\n\n" +
+                        "This change will take effect after restarting OmenCore.", isError: false);
                 }
             }
         }
@@ -2350,12 +2347,8 @@ namespace OmenCore.ViewModels
                 if (_wmiBios == null)
                 {
                     _logging.Warn("Cannot apply battery charge limit: WMI BIOS not available");
-                    System.Windows.MessageBox.Show(
-                        "Battery charge limit cannot be set - HP WMI BIOS interface not available.\n\n" +
-                        "This feature requires HP OMEN/Victus laptop with WMI BIOS support.",
-                        "Battery Care Unavailable",
-                        System.Windows.MessageBoxButton.OK,
-                        System.Windows.MessageBoxImage.Warning);
+                    ShowStatus("Battery charge limit cannot be set - HP WMI BIOS interface not available.\n\n" +
+                        "This feature requires HP OMEN/Victus laptop with WMI BIOS support.", isError: true);
                     return;
                 }
                 
@@ -2381,26 +2374,18 @@ namespace OmenCore.ViewModels
                 else
                 {
                     _logging.Warn("Battery charge limit WMI command returned failure");
-                    System.Windows.MessageBox.Show(
-                        "Battery charge limit command failed.\n\n" +
+                    ShowStatus("Battery charge limit command failed.\n\n" +
                         "This may indicate:\n" +
                         "• Your laptop model doesn't support this feature\n" +
                         "• The HP BIOS needs an update\n" +
                         "• AC adapter is not connected\n\n" +
-                        "Try toggling the setting in OMEN Gaming Hub to compare behavior.",
-                        "Battery Care Failed",
-                        System.Windows.MessageBoxButton.OK,
-                        System.Windows.MessageBoxImage.Warning);
+                        "Try toggling the setting in OMEN Gaming Hub to compare behavior.", isError: true);
                 }
             }
             catch (Exception ex)
             {
                 _logging.Error($"Failed to apply battery charge limit: {ex.Message}", ex);
-                System.Windows.MessageBox.Show(
-                    $"Failed to apply battery charge limit: {ex.Message}",
-                    "Battery Care Error",
-                    System.Windows.MessageBoxButton.OK,
-                    System.Windows.MessageBoxImage.Error);
+                ShowStatus($"Failed to apply battery charge limit: {ex.Message}", isError: true);
             }
         }
 
@@ -2658,6 +2643,53 @@ namespace OmenCore.ViewModels
 
         #endregion
 
+        #region Inline status
+
+        // Audit item 5: results of non-destructive actions show here instead of in a modal MessageBox.
+        // Yes/No confirmations for destructive actions stay dialogs.
+        private string _settingsStatus = string.Empty;
+        private bool _settingsStatusIsError;
+        private System.Windows.Threading.DispatcherTimer? _settingsStatusTimer;
+
+        public string SettingsStatus
+        {
+            get => _settingsStatus;
+            private set { if (SetProperty(ref _settingsStatus, value)) OnPropertyChanged(nameof(HasSettingsStatus)); }
+        }
+
+        public bool SettingsStatusIsError
+        {
+            get => _settingsStatusIsError;
+            private set => SetProperty(ref _settingsStatusIsError, value);
+        }
+
+        public bool HasSettingsStatus => !string.IsNullOrEmpty(_settingsStatus);
+
+        public ICommand DismissSettingsStatusCommand => new RelayCommand(_ => SettingsStatus = string.Empty);
+
+        private void ShowStatus(string message, bool isError)
+        {
+            DispatcherHelper.RunOnUiThread(() =>
+            {
+                SettingsStatusIsError = isError;
+                SettingsStatus = message;
+                _settingsStatusTimer ??= new System.Windows.Threading.DispatcherTimer();
+                _settingsStatusTimer.Stop();
+                _settingsStatusTimer.Interval = TimeSpan.FromSeconds(isError ? 20 : 8);
+                _settingsStatusTimer.Tick -= OnSettingsStatusTimeout;
+                _settingsStatusTimer.Tick += OnSettingsStatusTimeout;
+                _settingsStatusTimer.Start();
+            });
+        }
+
+        private void OnSettingsStatusTimeout(object? sender, EventArgs e)
+        {
+            _settingsStatusTimer?.Stop();
+            SettingsStatus = string.Empty;
+        }
+
+        #endregion
+
         #region Search
 
         public string SettingsSearchQuery
@@ -2677,31 +2709,58 @@ namespace OmenCore.ViewModels
 
         public bool SettingsSearchVisible => !string.IsNullOrWhiteSpace(_settingsSearchQuery);
 
-        private static readonly (string Term, string TabName, string Description)[] _searchCatalog = new[]
+        // Tab names must match the TabItem headers in SettingsView.xaml, in SettingsTabs order: a result opens its tab.
+        internal static readonly string[] SettingsTabs = { "Status", "General", "Advanced", "Appearance", "About", "Scheduler" };
+
+        internal static readonly (string Term, string TabName, string Description)[] _searchCatalog = new[]
         {
+            ("driver", "Status", "PawnIO driver status"),
+            ("bios", "Status", "BIOS WMI reliability"),
+            ("gaming hub", "Status", "OMEN Gaming Hub detection"),
             ("startup", "General", "Start with Windows"),
             ("tray", "General", "Minimize to tray on close"),
-            ("polling", "General", "Monitoring polling interval"),
-            ("update", "General", "Automatic update checks"),
-            ("theme", "Appearance", "Dark / light theme selection"),
-            ("color", "Appearance", "Accent colour customisation"),
-            ("fan", "Fan Control", "Fan presets and custom curve"),
-            ("temperature", "Fan Control", "Fan curve temperature points"),
-            ("performance", "Advanced", "Performance and power modes"),
-            ("undervolt", "Advanced", "CPU undervolting settings"),
-            ("gpu", "Advanced", "GPU overclocking and power boost"),
-            ("lighting", "Lighting", "Keyboard 4-zone RGB lighting"),
-            ("schedule", "Scheduler", "Time-of-day automation rules"),
-            ("automation", "Scheduler", "Battery and AC-based automation rules"),
+            ("language", "General", "Interface language"),
             ("lite", "General", "Beginner-friendly UI mode that hides advanced tabs"),
-            ("driver", "Status", "PawnIO driver status"),
-            ("bios", "Status", "BIOS version and update check"),
             ("log", "General", "Log verbosity and diagnostics"),
-            ("hotkey", "General", "Hotkey enable/focus settings"),
-            ("notification", "General", "System notifications"),
-            ("battery", "Advanced", "Battery charge limit"),
-            ("macro", "Advanced", "Keyboard macro profiles"),
+            ("thermal protection", "Advanced", "Thermal protection and emergency max-fan thresholds"),
+            ("emergency", "Advanced", "Emergency max-fan threshold"),
+            ("hysteresis", "Advanced", "Fan hysteresis"),
+            ("polling", "Advanced", "Monitoring cadence and low overhead mode"),
+            ("power", "Advanced", "Auto-switch modes on AC / battery"),
+            ("restore", "Advanced", "Restore last hardware settings on startup"),
+            ("update", "Advanced", "Automatic update checks"),
+            ("hotkey", "Advanced", "Global hotkeys"),
+            ("notification", "Advanced", "Notifications and temperature warnings"),
+            ("cleaning", "Advanced", "Fan cleaning (dust expulsion)"),
+            ("ec reset", "Advanced", "Reset EC to defaults"),
+            ("bloatware", "Advanced", "HP bloatware removal"),
+            ("theme", "Appearance", "Accent theme"),
+            ("osd", "Appearance", "On-screen display overlay"),
+            ("battery", "Appearance", "Battery care charge limit"),
+            ("profile", "Appearance", "Import / export settings profile"),
+            ("diagnostics", "Appearance", "Export diagnostics bundle"),
+            ("reset", "Appearance", "Reset all settings to defaults"),
+            ("schedule", "Scheduler", "Time-of-day automation rules"),
+            ("automation", "Scheduler", "Battery, AC, temperature and idle automation rules"),
         };
+
+        private int _selectedSettingsTabIndex;
+        public int SelectedSettingsTabIndex
+        {
+            get => _selectedSettingsTabIndex;
+            set => SetProperty(ref _selectedSettingsTabIndex, value);
+        }
+
+        public ICommand OpenSearchResultCommand { get; }
+
+        private void OpenSearchResult(object? parameter)
+        {
+            if (parameter is not SettingsSearchResult result) return;
+            var index = Array.IndexOf(SettingsTabs, result.TabName);
+            if (index < 0) return;
+            SelectedSettingsTabIndex = index;
+            SettingsSearchQuery = string.Empty;
+        }
 
         public IEnumerable<SettingsSearchResult> SettingsSearchResults
         {
@@ -3849,7 +3908,7 @@ namespace OmenCore.ViewModels
                     _fanCleaningCts.Token);
 
                 _logging.Info("Fan cleaning cycle completed successfully");
-                MessageBox.Show("Fan cleaning cycle completed successfully!", "Done", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowStatus("Fan cleaning cycle completed successfully!", isError: false);
             }
             catch (OperationCanceledException)
             {
@@ -3862,7 +3921,7 @@ namespace OmenCore.ViewModels
                     operation: "StartFanCleaningAsync",
                     message: "Fan cleaning failed",
                     ex: ex);
-                MessageBox.Show($"Fan cleaning failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus($"Fan cleaning failed: {ex.Message}", isError: true);
             }
             finally
             {
@@ -3942,8 +4001,7 @@ namespace OmenCore.ViewModels
                 SaveSettings();
                 
                 _logging.Info("Settings reset to defaults");
-                MessageBox.Show("All settings have been reset to their default values.", 
-                    "Settings Reset", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowStatus("All settings have been reset to their default values.", isError: false);
             }
             catch (Exception ex)
             {
@@ -3952,8 +4010,7 @@ namespace OmenCore.ViewModels
                     operation: "ResetToDefaults",
                     message: "Failed to reset settings",
                     ex: ex);
-                MessageBox.Show($"Failed to reset settings: {ex.Message}", 
-                    "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus($"Failed to reset settings: {ex.Message}", isError: true);
             }
         }
         
@@ -4134,11 +4191,7 @@ namespace OmenCore.ViewModels
                 
                 if (_fanService == null)
                 {
-                    MessageBox.Show(
-                        "Fan service is not available. EC reset cannot be performed.",
-                        "EC Reset Failed",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    ShowStatus("Fan service is not available. EC reset cannot be performed.", isError: true);
                     return;
                 }
                 
@@ -4146,26 +4199,18 @@ namespace OmenCore.ViewModels
                 
                 if (success)
                 {
-                    MessageBox.Show(
-                        "EC has been reset to factory defaults.\n\n" +
+                    ShowStatus("EC has been reset to factory defaults.\n\n" +
                         "BIOS should now have full control of fans.\n" +
                         "If your BIOS displays still show incorrect values,\n" +
-                        "try restarting your laptop.",
-                        "EC Reset Successful",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                        "try restarting your laptop.", isError: false);
                     
                     _logging.Info("EC reset to defaults completed successfully");
                 }
                 else
                 {
-                    MessageBox.Show(
-                        "EC reset may have partially completed.\n\n" +
+                    ShowStatus("EC reset may have partially completed.\n\n" +
                         "Some systems may require a full restart\n" +
-                        "for all changes to take effect.",
-                        "EC Reset Result",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
+                        "for all changes to take effect.", isError: true);
                     
                     _logging.Warn("EC reset returned false - may have partially succeeded");
                 }
@@ -4177,11 +4222,7 @@ namespace OmenCore.ViewModels
                     operation: "ResetEcToDefaults",
                     message: "EC reset failed",
                     ex: ex);
-                MessageBox.Show(
-                    $"Failed to reset EC: {ex.Message}",
-                    "EC Reset Failed",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                ShowStatus($"Failed to reset EC: {ex.Message}", isError: true);
             }
         }
         
@@ -4216,8 +4257,7 @@ namespace OmenCore.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to open browser: {ex.Message}", "Error", 
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus($"Failed to open browser: {ex.Message}", isError: true);
             }
         }
 
@@ -4611,7 +4651,7 @@ namespace OmenCore.ViewModels
         {
             if (BloatwareCount == 0)
             {
-                MessageBox.Show("No bloatware detected. Run a scan first.", "OmenCore", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowStatus("No bloatware detected. Run a scan first.", isError: false);
                 return;
             }
             
@@ -4778,10 +4818,7 @@ namespace OmenCore.ViewModels
                 }
                 msgText += "\n\nSome changes may require a system restart.";
                 
-                MessageBox.Show(msgText,
-                    "Bloatware Removal Complete",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                ShowStatus(msgText, isError: false);
             }
             catch (Exception ex)
             {
@@ -4791,7 +4828,7 @@ namespace OmenCore.ViewModels
                     message: "Failed to remove bloatware",
                     ex: ex);
                 BloatwareList = $"❌ Removal failed: {ex.Message}";
-                MessageBox.Show($"Failed to remove bloatware: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus($"Failed to remove bloatware: {ex.Message}", isError: true);
             }
             finally
             {
@@ -4824,11 +4861,7 @@ namespace OmenCore.ViewModels
                 var profile = await _profileExportService.ImportProfileAsync(fileName);
                 if (profile == null)
                 {
-                    MessageBox.Show(
-                        "Failed to import profile. The file may be corrupted or incompatible.",
-                        "Import Failed",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    ShowStatus("Failed to import profile. The file may be corrupted or incompatible.", isError: true);
                     return;
                 }
                 
@@ -4853,12 +4886,8 @@ namespace OmenCore.ViewModels
                 
                 _logging.Info($"Profile imported successfully from {fileName}");
                 
-                MessageBox.Show(
-                    "Profile imported successfully!\n\n" +
-                    "Settings have been applied. Some changes may require restarting the app.",
-                    "Import Complete",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                ShowStatus("Profile imported successfully!\n\n" +
+                    "Settings have been applied. Some changes may require restarting the app.", isError: false);
             }
             catch (Exception ex)
             {
@@ -4867,7 +4896,7 @@ namespace OmenCore.ViewModels
                     operation: "ImportProfileAsync",
                     message: "Failed to import profile",
                     ex: ex);
-                MessageBox.Show($"Failed to import profile: {ex.Message}", "Import Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus($"Failed to import profile: {ex.Message}", isError: true);
             }
         }
         
@@ -4890,13 +4919,7 @@ namespace OmenCore.ViewModels
                 
                 _logging.Info($"Profile exported successfully to {dialog.FileName}");
                 
-                MessageBox.Show(
-                    $"Profile exported successfully!\\n\\n" +
-                    $"File: {Path.GetFileName(dialog.FileName)}\\n" +
-                    $"Location: {Path.GetDirectoryName(dialog.FileName)}",
-                    "Export Complete",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                ShowStatus($"Profile exported to {dialog.FileName}", isError: false);
             }
             catch (Exception ex)
             {
@@ -4905,7 +4928,7 @@ namespace OmenCore.ViewModels
                     operation: "ExportProfileAsync",
                     message: "Failed to export profile",
                     ex: ex);
-                MessageBox.Show($"Failed to export profile: {ex.Message}", "Export Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus($"Failed to export profile: {ex.Message}", isError: true);
             }
         }
         
@@ -4942,14 +4965,7 @@ namespace OmenCore.ViewModels
                 
                 _logging.Info($"Diagnostics exported successfully to {dialog.FileName}");
                 
-                MessageBox.Show(
-                    $"Diagnostics bundle exported successfully!\\n\\n" +
-                    $"File: {Path.GetFileName(dialog.FileName)}\\n" +
-                    $"Location: {Path.GetDirectoryName(dialog.FileName)}\\n\\n" +
-                    "You can attach this ZIP file to GitHub issues for troubleshooting.",
-                    "Export Complete",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                ShowStatus($"Diagnostics exported to {dialog.FileName}. Attach this ZIP to a GitHub issue for troubleshooting.", isError: false);
             }
             catch (Exception ex)
             {
@@ -4958,7 +4974,7 @@ namespace OmenCore.ViewModels
                     operation: "ExportDiagnosticsAsync",
                     message: "Failed to export diagnostics",
                     ex: ex);
-                MessageBox.Show($"Failed to export diagnostics: {ex.Message}", "Export Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus($"Failed to export diagnostics: {ex.Message}", isError: true);
             }
         }
         
