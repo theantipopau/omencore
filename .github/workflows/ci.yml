@@ -19,6 +19,14 @@ jobs:
       - name: Restore
         run: dotnet restore "OmenCore.sln"
 
+      # Roadmap I.11: fail on any known-vulnerable package, direct or transitive.
+      - name: Check for vulnerable packages
+        shell: pwsh
+        run: |
+          $out = dotnet list "OmenCore.sln" package --vulnerable --include-transitive 2>&1 | Out-String
+          Write-Output $out
+          if ($out -match 'has the following vulnerable packages') { exit 1 }
+
       - name: Build
         run: dotnet build "OmenCore.sln" -c Debug --no-restore
 

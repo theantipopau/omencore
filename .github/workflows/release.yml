@@ -177,6 +177,16 @@ jobs:
             artifacts/OmenCoreSetup-${{ steps.version.outputs.value }}.exe
             artifacts/OmenCore-${{ steps.version.outputs.value }}-linux-x64.zip
 
+      - name: Write SBOM
+        # Roadmap I.11: an SPDX list of every package in the source tree, attached to the release.
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: artifacts/OmenCore-${{ steps.version.outputs.value }}-sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
       - name: Write release notes
         # The template, then this version's changelog (CRLF removed, title and roadmap line dropped), then the SHA256
         # table the updater reads. The changelog is skipped if the repo has none for this version.
@@ -226,6 +236,7 @@ jobs:
             artifacts/OmenCore-${{ steps.version.outputs.value }}-linux-x64.zip
             artifacts/OmenCore-${{ steps.version.outputs.value }}-linux-x64.zip.sha256
             artifacts/SHA256SUMS
+            artifacts/OmenCore-${{ steps.version.outputs.value }}-sbom.spdx.json
           body_path: ${{ runner.temp }}/release-notes.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
