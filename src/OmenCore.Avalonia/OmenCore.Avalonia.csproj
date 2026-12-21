@@ -56,10 +56,11 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.1" />
 
     <!-- Pinned for advisories that come in transitively: System.Text.Json 8.0.0 (two DoS CVEs,
-         patched in 8.0.5) and Tmds.DBus.Protocol 0.20.0 via Avalonia.FreeDesktop (CVE-2026-39959,
-         spoofed D-Bus signals / descriptor exhaustion, patched in 0.21.3). -->
+         patched in 8.0.5). Tmds.DBus.Protocol is deliberately not pinned: Avalonia.FreeDesktop 11.3.x
+         already requires 0.21.3 (the CVE-2026-39959 fix), and a direct reference let Dependabot move it
+         to 0.95.x, whose API Avalonia does not use, which broke the Linux GUI at startup in 5.0.5
+         (#292, #293). -->
     <PackageReference Include="System.Text.Json" Version="8.0.6" />
-    <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
     
     <!-- Unix interop (for Linux) -->
     <PackageReference Include="Mono.Posix.NETStandard" Version="1.0.0" Condition="$([MSBuild]::IsOSPlatform('Linux'))" />
