@@ -117,7 +117,7 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <ToggleButton Style="{StaticResource Omen.Toggle.Switch.Wide}"
+                        <ToggleButton AutomationProperties.Name="{Binding Name}" Style="{StaticResource Omen.Toggle.Switch.Wide}"
                                       IsChecked="{Binding IsEnabled, Mode=OneWay}"
                                       IsEnabled="{Binding IsApplying, Converter={StaticResource InverseBooleanConverter}}"
                                       Click="OnToggleClicked"
@@ -184,7 +184,7 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" Padding="12,6" VerticalAlignment="Center">
+                        <Button AutomationProperties.Name="Refresh optimizer status" Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" Padding="12,6" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconRefresh}" Width="12" Height="12" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,6,0"/>
                                 <TextBlock Text="Refresh" FontSize="12"/>
@@ -234,13 +234,13 @@
                                                TextWrapping="Wrap"
                                                MaxWidth="520"/>
                                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                        <Button Style="{StaticResource SecondaryButton}"
+                                        <Button AutomationProperties.Name="Open exported report" Style="{StaticResource SecondaryButton}"
                                                 Padding="8,4"
                                                 Margin="0,0,8,0"
                                                 Command="{Binding OpenExportedReportCommand}">
                                             <TextBlock Text="Open" FontSize="10"/>
                                         </Button>
-                                        <Button Style="{StaticResource SecondaryButton}"
+                                        <Button AutomationProperties.Name="Copy exported report path" Style="{StaticResource SecondaryButton}"
                                                 Padding="8,4"
                                                 Command="{Binding CopyExportedReportPathCommand}">
                                             <TextBlock Text="Copy Path" FontSize="10"/>
@@ -295,7 +295,7 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                <Button Style="{StaticResource Omen.Button.Toolbar.Accent}"
+                                <Button AutomationProperties.Name="Apply all gaming optimizations" Style="{StaticResource Omen.Button.Toolbar.Accent}"
                                     Command="{Binding ApplyGamingMaxCommand}"
                                     Margin="0,0,8,0"
                                     ToolTip="Apply all optimizations for maximum gaming performance">
@@ -304,7 +304,7 @@
                                     <TextBlock Text="Gaming Max" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
-                                <Button Style="{StaticResource Omen.Button.Toolbar}"
+                                <Button AutomationProperties.Name="Apply recommended optimizations" Style="{StaticResource Omen.Button.Toolbar}"
                                     Command="{Binding ApplyBalancedCommand}"
                                     Margin="0,0,8,0"
                                     ToolTip="Apply recommended optimizations only">
@@ -313,7 +313,7 @@
                                     <TextBlock Text="Balanced" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource Omen.Button.Toolbar}"
+                            <Button AutomationProperties.Name="Refresh risk summary" Style="{StaticResource Omen.Button.Toolbar}"
                                     Command="{Binding RefreshPreflightCommand}"
                                     Margin="0,0,8,0"
                                     ToolTip="Refresh risk-tier preflight summary">
@@ -322,7 +322,7 @@
                                     <TextBlock Text="Preflight" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource Omen.Button.Toolbar}"
+                            <Button AutomationProperties.Name="Export optimizer report" Style="{StaticResource Omen.Button.Toolbar}"
                                     Command="{Binding ExportOptimizationReportCommand}"
                                     Margin="0,0,8,0"
                                     ToolTip="Export optimizer state and drift diagnostics report">
@@ -331,7 +331,7 @@
                                     <TextBlock Text="Export Report" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
-                                <Button Style="{StaticResource Omen.Button.Toolbar.Danger}"
+                                <Button AutomationProperties.Name="Revert all optimizations" Style="{StaticResource Omen.Button.Toolbar.Danger}"
                                     Command="{Binding RevertAllCommand}"
                                     ToolTip="Restore all settings to Windows defaults">
                                 <StackPanel Orientation="Horizontal">
@@ -363,7 +363,7 @@
                                 <Path Data="{StaticResource IconPerformance}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBlock Text="Power &amp; Performance" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
-                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyPowerCommand}" Padding="8,4">
+                            <Button AutomationProperties.Name="Apply all power optimizations" Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyPowerCommand}" Padding="8,4">
                                 <TextBlock Text="Apply All" FontSize="10"/>
                             </Button>
                         </Grid>
@@ -380,7 +380,7 @@
                                 <Path Data="{StaticResource IconSettings}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBlock Text="Windows Services" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
-                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyServicesCommand}" Padding="8,4">
+                            <Button AutomationProperties.Name="Apply all service optimizations" Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyServicesCommand}" Padding="8,4">
                                 <TextBlock Text="Apply All" FontSize="10"/>
                             </Button>
                         </Grid>
@@ -397,7 +397,7 @@
                                 <Path Data="{StaticResource IconNetwork}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBlock Text="Network &amp; Latency" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
-                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyNetworkCommand}" Padding="8,4">
+                            <Button AutomationProperties.Name="Apply all network optimizations" Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyNetworkCommand}" Padding="8,4">
                                 <TextBlock Text="Apply All" FontSize="10"/>
                             </Button>
                         </Grid>
@@ -417,7 +417,7 @@
                                 <Path Data="{StaticResource IconMouse}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBlock Text="Input &amp; Gaming" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
-                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyInputCommand}" Padding="8,4">
+                            <Button AutomationProperties.Name="Apply all input optimizations" Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyInputCommand}" Padding="8,4">
                                 <TextBlock Text="Apply All" FontSize="10"/>
                             </Button>
                         </Grid>
@@ -434,7 +434,7 @@
                                 <Path Data="{StaticResource IconEye}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBlock Text="Visual Effects" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
-                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyVisualCommand}" Padding="8,4">
+                            <Button AutomationProperties.Name="Apply all visual optimizations" Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyVisualCommand}" Padding="8,4">
                                 <TextBlock Text="Apply All" FontSize="10"/>
                             </Button>
                         </Grid>
@@ -451,7 +451,7 @@
                                 <Path Data="{StaticResource IconStorage}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBlock Text="Storage &amp; Disk" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
-                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyStorageCommand}" Padding="8,4">
+                            <Button AutomationProperties.Name="Apply all storage optimizations" Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyStorageCommand}" Padding="8,4">
                                 <TextBlock Text="Apply All" FontSize="10"/>
                             </Button>
                         </Grid>

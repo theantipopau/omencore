@@ -150,7 +150,7 @@
                                TextTrimming="CharacterEllipsis"
                                Margin="0,2,0,0"/>
                 </StackPanel>
-                <Button Grid.Column="1" Content="✕" FontSize="14" Width="28" Height="28" 
+                <Button AutomationProperties.Name="Close" Grid.Column="1" Content="✕" FontSize="14" Width="28" Height="28" 
                         Style="{StaticResource QuickButtonStyle}" Click="CloseButton_Click"
                         Background="Transparent" BorderThickness="0" Padding="0"/>
             </Grid>
@@ -188,19 +188,19 @@
             <!-- Quick Profile Section -->
             <TextBlock Grid.Row="2" Text="Quick Profile" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
             <UniformGrid Grid.Row="3" Rows="1" Margin="0,0,0,12">
-                <Button x:Name="QuickQuietBtn" Style="{StaticResource ModeButtonStyle}" Click="QuickProfile_Click" Tag="Quiet">
+                <Button AutomationProperties.Name="Quick profile: Quiet" x:Name="QuickQuietBtn" Style="{StaticResource ModeButtonStyle}" Click="QuickProfile_Click" Tag="Quiet">
                     <StackPanel>
                         <TextBlock Text="🤫" FontSize="18" HorizontalAlignment="Center"/>
                         <TextBlock Text="Quiet" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="QuickBalancedBtn" Style="{StaticResource ModeButtonStyle}" Click="QuickProfile_Click" Tag="Balanced">
+                <Button AutomationProperties.Name="Quick profile: Balanced" x:Name="QuickBalancedBtn" Style="{StaticResource ModeButtonStyle}" Click="QuickProfile_Click" Tag="Balanced">
                     <StackPanel>
                         <TextBlock Text="⚖️" FontSize="18" HorizontalAlignment="Center"/>
                         <TextBlock Text="Balanced" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="QuickPerformanceBtn" Style="{StaticResource ModeButtonStyle}" Click="QuickProfile_Click" Tag="Performance">
+                <Button AutomationProperties.Name="Quick profile: Performance" x:Name="QuickPerformanceBtn" Style="{StaticResource ModeButtonStyle}" Click="QuickProfile_Click" Tag="Performance">
                     <StackPanel>
                         <TextBlock Text="🚀" FontSize="18" HorizontalAlignment="Center"/>
                         <TextBlock Text="Performance" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
@@ -211,20 +211,20 @@
             <!-- Fan Mode Section -->
             <TextBlock Grid.Row="4" Text="Fan Mode" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
             <UniformGrid Grid.Row="5" Rows="1" Margin="0,0,0,12" VerticalAlignment="Top">
-                <Button x:Name="FanAutoBtn" Style="{StaticResource ModeButtonStyle}" Click="FanMode_Click" Tag="Auto">
+                <Button AutomationProperties.Name="Fan mode: Auto" x:Name="FanAutoBtn" Style="{StaticResource ModeButtonStyle}" Click="FanMode_Click" Tag="Auto">
                     <StackPanel>
                         <TextBlock Text="⚡" FontSize="18" HorizontalAlignment="Center"/>
                         <TextBlock Text="Auto" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="FanCustomBtn" Style="{StaticResource ModeButtonStyle}" Click="FanMode_Click" Tag="Custom"
+                <Button AutomationProperties.Name="Fan mode: Curve" x:Name="FanCustomBtn" Style="{StaticResource ModeButtonStyle}" Click="FanMode_Click" Tag="Custom"
                         ToolTipService.ShowOnDisabled="True">
                     <StackPanel>
                         <TextBlock Text="🎛️" FontSize="18" HorizontalAlignment="Center"/>
                         <TextBlock Text="Curve" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="FanMaxBtn" Style="{StaticResource ModeButtonStyle}" Click="FanMode_Click" Tag="Max">
+                <Button AutomationProperties.Name="Fan mode: Max" x:Name="FanMaxBtn" Style="{StaticResource ModeButtonStyle}" Click="FanMode_Click" Tag="Max">
                     <StackPanel>
                         <TextBlock Text="🔥" FontSize="18" HorizontalAlignment="Center"/>
                         <TextBlock Text="Max" FontSize="11" HorizontalAlignment="Center" Margin="0,4,0,0"/>
@@ -235,25 +235,25 @@
             <!-- Quick Actions -->
             <StackPanel Grid.Row="6" VerticalAlignment="Bottom" Margin="0,12,0,0">
                 <UniformGrid Rows="1">
-                    <Button x:Name="OpenDashboardBtn" Style="{StaticResource QuickButtonStyle}" Click="OpenDashboard_Click" ToolTip="Open full dashboard">
+                    <Button AutomationProperties.Name="Open the dashboard" x:Name="OpenDashboardBtn" Style="{StaticResource QuickButtonStyle}" Click="OpenDashboard_Click" ToolTip="Open full dashboard">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <TextBlock Text="📊" FontSize="11" Margin="0,0,3,0"/>
                             <TextBlock Text="Dashboard" FontSize="11" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="DisplayOffBtn" Style="{StaticResource QuickButtonStyle}" Click="DisplayOff_Click" ToolTip="Turn off display">
+                    <Button AutomationProperties.Name="Turn off the display" x:Name="DisplayOffBtn" Style="{StaticResource QuickButtonStyle}" Click="DisplayOff_Click" ToolTip="Turn off display">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <TextBlock x:Name="QuickActionIcon" Text="🌙" FontSize="11" Margin="0,0,3,0"/>
                             <TextBlock x:Name="QuickActionText" Text="Display Off" FontSize="11" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="RefreshRateBtn" Style="{StaticResource QuickButtonStyle}" Click="RefreshRate_Click" ToolTip="Toggle refresh rate">
+                    <Button AutomationProperties.Name="Toggle the refresh rate" x:Name="RefreshRateBtn" Style="{StaticResource QuickButtonStyle}" Click="RefreshRate_Click" ToolTip="Toggle refresh rate">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <TextBlock Text="🖥️" FontSize="11" Margin="0,0,3,0"/>
                             <TextBlock x:Name="RefreshRateText" Text="165Hz" FontSize="11" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="MemoryCleanBtn" Style="{StaticResource QuickButtonStyle}" Click="MemoryClean_Click" ToolTip="Run a safe RAM clean">
+                    <Button AutomationProperties.Name="Clean memory" x:Name="MemoryCleanBtn" Style="{StaticResource QuickButtonStyle}" Click="MemoryClean_Click" ToolTip="Run a safe RAM clean">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <TextBlock Text="🧹" FontSize="11" Margin="0,0,3,0"/>
                             <TextBlock Text="Clean RAM" FontSize="11" TextTrimming="CharacterEllipsis"/>

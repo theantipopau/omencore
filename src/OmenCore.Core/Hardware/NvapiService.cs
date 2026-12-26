@@ -1261,7 +1261,7 @@ namespace OmenCore.Hardware
             if (!_initialized || _primaryGpu == null) return 0;
 
             // Reading a thermal sensor wakes the die. See GpuPowerStateProbe.
-            if (_powerStateProbe.IsAsleep()) return 0;
+            if (_powerStateProbe.IsAsleepOrJustWoke()) return 0;
 
             try
             {
@@ -1319,7 +1319,7 @@ namespace OmenCore.Hardware
 
             // Reading power topology wakes the GPU, so the figure it returns describes a
             // device that was asleep until it was asked. See GpuPowerStateProbe.
-            if (_powerStateProbe.IsAsleep()) return 0;
+            if (_powerStateProbe.IsAsleepOrJustWoke()) return 0;
 
             try
             {
@@ -1348,7 +1348,7 @@ namespace OmenCore.Hardware
             if (!_initialized || _primaryGpu == null) return sample;
 
             // Every read below wakes a sleeping dGPU. See GpuPowerStateProbe.
-            if (_powerStateProbe.IsAsleep())
+            if (_powerStateProbe.IsAsleepOrJustWoke())
             {
                 sample.GpuAsleep = true;
                 return sample;
@@ -1420,7 +1420,7 @@ namespace OmenCore.Hardware
             if (!_initialized || _primaryGpu == null) return sample;
 
             // Every read below wakes a sleeping dGPU. See GpuPowerStateProbe.
-            if (_powerStateProbe.IsAsleep())
+            if (_powerStateProbe.IsAsleepOrJustWoke())
             {
                 sample.GpuAsleep = true;
                 return sample;

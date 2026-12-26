@@ -33,6 +33,19 @@ namespace OmenCoreApp.Tests.Hardware
         }
 
         [Fact]
+        public void TelemetryWaits_UntilAWakeHasLasted()
+        {
+            var t0 = new DateTime(2026, 12, 26, 12, 0, 0, DateTimeKind.Utc);
+            var asleep = DateTime.MinValue;
+
+            GpuPowerStateProbe.ShouldLeaveAlone(GpuPowerState.D0, t0, ref asleep).Should().BeFalse("it was never asleep");
+            GpuPowerStateProbe.ShouldLeaveAlone(GpuPowerState.D3, t0, ref asleep).Should().BeTrue();
+            GpuPowerStateProbe.ShouldLeaveAlone(GpuPowerState.D0, t0.AddSeconds(0.7), ref asleep).Should().BeTrue("#299: a short wake");
+            GpuPowerStateProbe.ShouldLeaveAlone(GpuPowerState.Unknown, t0.AddSeconds(1), ref asleep).Should().BeFalse("an unreadable state must not stop telemetry");
+            GpuPowerStateProbe.ShouldLeaveAlone(GpuPowerState.D0, t0.AddSeconds(5), ref asleep).Should().BeFalse("the wake lasted");
+        }
+
+        [Fact]
         public void ParseMostRecentPowerState_ReadsOffsetFour_NotOffsetZero()
         {
             // PD_Size sits at offset 0 and is 56 on a real blob. Reading the wrong DWORD

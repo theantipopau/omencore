@@ -578,7 +578,9 @@ namespace OmenCore.ViewModels
             ? $"{StartupRestorePolicy.BuildSummary(BuildStartupRestorePreviewConfig())}. " +
               (AllowStartupRestoreOnOmen16OrVictus
                   ? "OMEN 16/Victus guardrail override is enabled."
-                  : "OMEN 16/Victus guardrail override is off.")
+                  : StartupRestorePolicy.IsSensitiveModel(_systemInfoService.GetSystemInfo().Model)
+                      ? "Not applied on this laptop until \"Allow startup restore on OMEN 16/Victus\" is on."
+                      : "OMEN 16/Victus guardrail override is off.")
             : "Disabled";
 
         private AppConfig BuildStartupRestorePreviewConfig() => new()

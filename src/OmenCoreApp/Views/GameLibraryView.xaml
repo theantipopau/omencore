@@ -101,7 +101,7 @@
                           Stretch="Uniform"
                           VerticalAlignment="Center"
                           Margin="0,0,8,0"/>
-                    <TextBox Grid.Column="1" 
+                    <TextBox AutomationProperties.Name="Search games" Grid.Column="1" 
                              Text="{Binding SearchFilter, UpdateSourceTrigger=PropertyChanged}"
                              BorderThickness="0"
                              Foreground="{DynamicResource TextPrimaryBrush}"
@@ -131,7 +131,7 @@
             </Border>
 
             <!-- Platform Filter -->
-            <ComboBox Grid.Column="1" 
+            <ComboBox AutomationProperties.Name="Platform filter" Grid.Column="1" 
                       ItemsSource="{Binding PlatformFilters}"
                       SelectedItem="{Binding PlatformFilter}"
                       Width="120"
@@ -141,7 +141,7 @@
                       BorderBrush="{DynamicResource BorderBrush}"/>
 
             <!-- Scan Button -->
-            <Button Grid.Column="2" 
+            <Button AutomationProperties.Name="Rescan game platforms" Grid.Column="2" 
                     Command="{Binding ScanLibraryCommand}"
                     Style="{StaticResource ActionButtonStyle}"
                     ToolTip="Rescan all game platforms"
@@ -153,7 +153,7 @@
             </Button>
 
             <!-- Add Manual Game Button -->
-            <Button Grid.Column="3"
+            <Button AutomationProperties.Name="Add a game" Grid.Column="3"
                     Command="{Binding AddGameCommand}"
                     Style="{StaticResource SecondaryButtonStyle}"
                     ToolTip="Manually add a game executable">
@@ -189,7 +189,7 @@
                      detected game got a full visual tree built and kept alive regardless of
                      scroll position. A large Steam/Epic/GOG library (100+ games isn't unusual)
                      paid for that on every visit to this tab. -->
-                <ListBox ItemsSource="{Binding FilteredGames}"
+                <ListBox AutomationProperties.Name="Games" ItemsSource="{Binding FilteredGames}"
                          SelectedItem="{Binding SelectedGame}"
                          Background="Transparent"
                          BorderThickness="0"
@@ -338,7 +338,7 @@
 
             <!-- Action Buttons -->
             <StackPanel Grid.Column="1" Orientation="Horizontal">
-                <Button Command="{Binding LaunchGameCommand}"
+                <Button AutomationProperties.Name="Launch the selected game" Command="{Binding LaunchGameCommand}"
                         Style="{StaticResource SecondaryButtonStyle}"
                         Margin="0,0,8,0"
                         ToolTip="Launch selected game">
@@ -348,7 +348,7 @@
                     </StackPanel>
                 </Button>
 
-                <Button Command="{Binding CreateProfileCommand}"
+                <Button AutomationProperties.Name="Create a profile for the selected game" Command="{Binding CreateProfileCommand}"
                         Style="{StaticResource ActionButtonStyle}"
                         Margin="0,0,8,0"
                         ToolTip="Create performance profile for selected game">
@@ -358,7 +358,7 @@
                     </StackPanel>
                 </Button>
 
-                <Button Command="{Binding EditProfileCommand}"
+                <Button AutomationProperties.Name="Edit the profile of the selected game" Command="{Binding EditProfileCommand}"
                         Style="{StaticResource SecondaryButtonStyle}"
                         ToolTip="Edit existing profile">
                     <StackPanel Orientation="Horizontal">

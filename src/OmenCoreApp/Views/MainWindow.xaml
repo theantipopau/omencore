@@ -715,6 +715,31 @@
                                 </StackPanel>
                             </DockPanel>
                         </Border>
+                        <Border Style="{StaticResource PremiumPanelCard}"
+                                BorderBrush="{StaticResource WarningBrush}"
+                                BorderThickness="1"
+                                Padding="14,8"
+                                Margin="24,12,24,12"
+                                AutomationProperties.Name="Startup restore notice"
+                                Visibility="{Binding ShowStartupRestoreBlockedBanner, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Open setting" VerticalAlignment="Center" Margin="12,0,0,0"
+                                        Padding="12,4"
+                                        Command="{Binding OpenStartupRestoreSettingCommand}"
+                                        AutomationProperties.Name="Open the startup restore setting" />
+                                <StackPanel>
+                                    <TextBlock Text="Your saved settings are not applied at startup on this laptop"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               FontSize="13" />
+                                    <TextBlock Text="Restore at startup is on, but OMEN 16 and Victus models also need &quot;Allow startup restore on OMEN 16/Victus&quot; under Settings &gt; Advanced. Turn that on, or turn the restore off to hide this notice."
+                                               TextWrapping="Wrap"
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               FontSize="12"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
                         <!-- 5.0.2: was an orange "Model Not Yet Field-Confirmed" warning on every page, which users read
                              as "my laptop isn't supported" (Reddit, 2026-11). Neutral, plain-language, dismissible per board. -->
                         <Border Style="{StaticResource PremiumPanelCard}"

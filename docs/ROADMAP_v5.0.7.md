@@ -16,6 +16,10 @@ unless it says otherwise.
 | #299 | Victus | the Victus boost rule was only checked when detecting the control | `ModelCapabilityDatabase.VictusBlocksGpuPowerBoost`, used by detection and both startup paths |
 | PR #303 | any | every new ramp-down target restarted `_lastFanChangeRequest`; holds skipped the due refresh | timer kept while still ramping down; holds re-send the current speed when a refresh is due |
 | #298 | 7445HS | PM table `0x4C0009` has no measured layout, and SmuProbe is not shipped | raw table dump in `tuning-safety.txt` |
+| #300 | 8C2F | `StartupRestorePolicy` guard was only logged | `IsBlockedByModelGuard`; notice in the main window, clearer status in Settings |
+| #300 | 8C2F | a listed font could not be opened; every layout pass threw, and the handler showed the crash dialog and shut down | `FontRecovery` switches broken text to a working font and logs the font |
+| #299 | 8DD0 | the worker polled the GPU on every short wake | `GpuPowerStateProbe.IsAsleepOrJustWoke`: telemetry waits for 5 s awake |
+| review | - | no accessible names on four views | names added; `AccessibleNamesTests` keeps them |
 
 ## 2. Open questions
 
@@ -23,14 +27,44 @@ unless it says otherwise.
   failing the step there would block saving a valid calibration.
 - **Victus GPU boost**: on 8DD0 the firmware accepted Maximum and read it back, although OmenCore treats the control as
   unsupported there. A before-and-after GPU power reading from an owner decides whether 8DD0 should opt in.
-- **GPU wake loop** (#299): the worker sees D0 and D3 on alternate polls. It skips NVML in D3, so either
-  another program wakes the GPU or the poll made in D0 is involved. Next step: wait until D0 has lasted a few seconds
-  before polling again. If the pattern stays, OmenCore's polling is not the cause.
+- **GPU wake loop** (#299): the 5 s wait is also the test. If the worker log still shows D0 and D3 on alternate polls,
+  telemetry polling is not what wakes the GPU.
+- **Font failure** (#300): the log line `Font cannot be used` in the next export names the font.
 
 ## 3. Not in this cycle
 
 - PR #303's other changes (storage sensors off, longer stale and connect timeouts, watchdog changes) and PR #302 (8A4D
   data is useful, but it also changes the Performance curve on every board and adds an ungated GPU boost write).
-- Review items: show when startup restore is blocked, accessibility names on four views, translations (PR #294), font
-  exceptions in the #300 log.
+- Translations: PR #294 (pkq66882) already covers the whole UI, with about 3,980 texts in English, Chinese, Russian and
+  Turkish. A second set of translations would only collide with it. Against this branch it conflicts in 19 files, about
+  130 places, mostly from the 5.0.6 UI pass. It should be merged at the start of a minor version, not in a fix release.
+- Repository settings: Dependabot alerts and protection of `main` are still off (owner's decision).
 - Carried: #272, `docs/DESIGN_FAN_WRITE_LEASE.md`, signing.
+
+## 4. Open issues, 2026-12-26
+
+53 issues were open. Closing or commenting needs the owner's go-ahead.
+
+**Ready to close**
+
+| Issue | Why |
+|---|---|
+| #234 | the reporter confirmed the interface scale works in 5.0.6 |
+| #215 | 88F7 verified 6/6 and recorded in the 5.0.1 changelog; the undervolt question can be its own issue |
+| #34 | the feature exists (Settings, Power Automation); no reply since October |
+| #192 | the updater's hash error was fixed in September; no reply since |
+
+**Can be merged into one tracking issue** (Linux: `hp-wmi` does not list the board, nothing OmenCore can write to):
+#219 (keep), #28, #76, #84, #99. #242 and #256 (languages) can follow PR #294.
+
+**Fix shipped, waiting for the reporter:** #143, #177, #181, #222, #225, #274, #282, #284, #285, #286, #291, #293.
+
+**Fix in 5.0.7, ask for a retest after release:** #297, #298, #299, #300.
+
+**Waiting for data from the reporter:** #142, #157, #217, #224, #226, #230, #240, #244, #246.
+
+**Our work to do:** #14 (Primax per-key keyboard), #130 (17-db1180ng keyboard backlight), #179 and #189 (8D87 on
+Linux), #227 (one-zone keyboard, 2000 RPM), #231 (fan speed register), #243 (Battery Care through `0x2B`), #269 (60 %
+step), #272 (skin temperature limit), #118 (blank window on Linux).
+
+**Answered, limited by firmware or out of scope:** #26, #122, #131, #236, #239, #245, #277.

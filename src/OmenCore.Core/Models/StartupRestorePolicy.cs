@@ -76,6 +76,15 @@ namespace OmenCore.Models
         }
 
         /// <summary>
+        /// Startup restore is switched on, but this model needs the extra override and does not have it, so nothing is
+        /// restored. The app has to say so: in #300 it was only in the log.
+        /// </summary>
+        public static bool IsBlockedByModelGuard(AppConfig config, string? model) =>
+            config.EnableStartupHardwareRestore &&
+            !config.AllowStartupRestoreOnOmen16OrVictus &&
+            IsSensitiveModel(model);
+
+        /// <summary>
         /// Whether a confirmed tuning value may reapply itself unattended, given how the last
         /// Windows session ended.
         ///

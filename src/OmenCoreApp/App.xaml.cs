@@ -1528,6 +1528,12 @@ namespace OmenCore
                 return;
             }
 
+            if (FontRecovery.TryRecover(e.Exception, Logging))
+            {
+                e.Handled = true;
+                return;
+            }
+
             Logging.ErrorWithContext(
                 component: "App",
                 operation: "DispatcherUnhandledException",

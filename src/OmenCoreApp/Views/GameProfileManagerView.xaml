@@ -123,7 +123,7 @@
                     <Path Data="{StaticResource IconGamepad}" Width="18" Height="18" Fill="{StaticResource AccentBrush}" Stretch="Uniform" Margin="0,0,10,0"/>
                     <TextBlock Text="Game Profile Manager" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
-                <Button Content="✕" HorizontalAlignment="Right" Margin="0,0,8,0" Click="CloseButton_Click" Style="{StaticResource WindowCloseButton}" Width="32" Height="32" FontSize="12"/>
+                <Button AutomationProperties.Name="Close" Content="✕" HorizontalAlignment="Right" Margin="0,0,8,0" Click="CloseButton_Click" Style="{StaticResource WindowCloseButton}" Width="32" Height="32" FontSize="12"/>
             </Grid>
         </Border>
 
@@ -162,14 +162,14 @@
                     </Grid.RowDefinitions>
 
                     <!-- Search Box -->
-                    <TextBox x:Name="SearchBox"
+                    <TextBox AutomationProperties.Name="Search profiles" x:Name="SearchBox"
                              Grid.Row="0"
                              Margin="0,0,0,8"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Search profiles..."/>
 
                     <!-- Profiles ListBox -->
-                    <ListBox x:Name="ProfilesList"
+                    <ListBox AutomationProperties.Name="Game profiles" x:Name="ProfilesList"
                              Grid.Row="1"
                              ItemsSource="{Binding FilteredProfiles}"
                              SelectedItem="{Binding SelectedProfile}"
@@ -199,32 +199,32 @@
 
                     <!-- Action Buttons -->
                     <StackPanel Grid.Row="2" Margin="0,8,0,0">
-                        <Button Command="{Binding CreateProfileCommand}" Margin="0,0,0,4">
+                        <Button AutomationProperties.Name="New profile" Command="{Binding CreateProfileCommand}" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="+" FontSize="14" FontWeight="Bold" Margin="0,0,6,0" Foreground="{DynamicResource SuccessBrush}"/>
                                 <TextBlock Text="New Profile"/>
                             </StackPanel>
                         </Button>
-                        <Button Command="{Binding DuplicateProfileCommand}" Margin="0,0,0,4">
+                        <Button AutomationProperties.Name="Duplicate profile" Command="{Binding DuplicateProfileCommand}" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="⊕" FontSize="12" Margin="0,0,6,0" Foreground="{DynamicResource AccentBlueBrush}"/>
                                 <TextBlock Text="Duplicate"/>
                             </StackPanel>
                         </Button>
-                        <Button Command="{Binding DeleteProfileCommand}" Margin="0,0,0,4">
+                        <Button AutomationProperties.Name="Delete profile" Command="{Binding DeleteProfileCommand}" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="×" FontSize="14" FontWeight="Bold" Margin="0,0,6,0" Foreground="{DynamicResource ErrorBrush}"/>
                                 <TextBlock Text="Delete"/>
                             </StackPanel>
                         </Button>
                         <Separator Margin="0,8"/>
-                        <Button Command="{Binding ImportProfilesCommand}" Margin="0,0,0,4">
+                        <Button AutomationProperties.Name="Import profiles" Command="{Binding ImportProfilesCommand}" Margin="0,0,0,4">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="↓" FontSize="14" FontWeight="Bold" Margin="0,0,6,0" Foreground="#8C6CFF"/>
                                 <TextBlock Text="Import Profiles"/>
                             </StackPanel>
                         </Button>
-                        <Button Command="{Binding ExportProfilesCommand}">
+                        <Button AutomationProperties.Name="Export profiles" Command="{Binding ExportProfilesCommand}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="↑" FontSize="14" FontWeight="Bold" Margin="0,0,6,0" Foreground="#8C6CFF"/>
                                 <TextBlock Text="Export Profiles"/>
@@ -269,12 +269,12 @@
 
                         <!-- Profile Name -->
                         <Label Content="Profile Name"/>
-                        <TextBox Text="{Binding SelectedProfile.Name, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox AutomationProperties.Name="Profile name" Text="{Binding SelectedProfile.Name, UpdateSourceTrigger=PropertyChanged}"
                                  Margin="0,0,0,12"/>
 
                         <!-- Executable Name -->
                         <Label Content="Executable Name (e.g., RocketLeague.exe)"/>
-                        <TextBox Text="{Binding SelectedProfile.ExecutableName, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox AutomationProperties.Name="Executable name" Text="{Binding SelectedProfile.ExecutableName, UpdateSourceTrigger=PropertyChanged}"
                                  Margin="0,0,0,12"/>
 
                         <!-- Executable Path (Optional) -->
@@ -284,9 +284,9 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBox Grid.Column="0"
+                            <TextBox AutomationProperties.Name="Executable path" Grid.Column="0"
                                      Text="{Binding SelectedProfile.ExecutablePath, UpdateSourceTrigger=PropertyChanged}"/>
-                            <Button Grid.Column="1"
+                            <Button AutomationProperties.Name="Browse for the executable" Grid.Column="1"
                                     Content="Browse..."
                                     Command="{Binding BrowseExecutableCommand}"
                                     Margin="8,0,0,0"/>
@@ -294,7 +294,7 @@
 
                         <!-- Additional Executable Names (shared/default profile) -->
                         <Label Content="Also Apply To (Optional - comma-separated .exe names)"/>
-                        <TextBox Text="{Binding SelectedProfile.AdditionalExecutableNamesText, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox AutomationProperties.Name="Additional executables" Text="{Binding SelectedProfile.AdditionalExecutableNamesText, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="Other games that should share this profile's settings, e.g. game2.exe, game3.exe. Lets one profile act as a default for a list of games."
                                  Margin="0,0,0,12"/>
 
@@ -314,24 +314,24 @@
 
                         <!-- Fan Preset -->
                         <Label Content="Fan Preset"/>
-                        <ComboBox ItemsSource="{Binding FanPresets}"
+                        <ComboBox AutomationProperties.Name="Fan preset" ItemsSource="{Binding FanPresets}"
                                   SelectedItem="{Binding SelectedProfile.FanPresetName}"
                                   Margin="0,0,0,12"/>
 
                         <!-- Performance Mode -->
                         <Label Content="Performance Mode"/>
-                        <ComboBox ItemsSource="{Binding PerformanceModes}"
+                        <ComboBox AutomationProperties.Name="Performance mode" ItemsSource="{Binding PerformanceModes}"
                                   SelectedItem="{Binding SelectedProfile.PerformanceModeName}"
                                   Margin="0,0,0,12"/>
 
                         <!-- CPU Undervolt -->
                         <Label Content="CPU Core Undervolt (mV)"/>
-                        <TextBox Text="{Binding SelectedProfile.CpuCoreOffsetMv, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox AutomationProperties.Name="CPU core offset in millivolts" Text="{Binding SelectedProfile.CpuCoreOffsetMv, UpdateSourceTrigger=PropertyChanged}"
                                  Margin="0,0,0,12"/>
 
                         <!-- GPU Mode -->
                         <Label Content="GPU Mode"/>
-                        <ComboBox ItemsSource="{Binding GpuModes}"
+                        <ComboBox AutomationProperties.Name="GPU mode" ItemsSource="{Binding GpuModes}"
                                   SelectedItem="{Binding SelectedProfile.GpuMode}"
                                   Margin="0,0,0,12"/>
 
@@ -346,13 +346,13 @@
 
                         <!-- Keyboard Lighting -->
                         <Label Content="Keyboard Lighting Profile"/>
-                        <ComboBox ItemsSource="{Binding KeyboardProfiles}"
+                        <ComboBox AutomationProperties.Name="Keyboard lighting profile" ItemsSource="{Binding KeyboardProfiles}"
                                   SelectedItem="{Binding SelectedProfile.KeyboardLightingProfileName}"
                                   Margin="0,0,0,12"/>
 
                         <!-- Peripheral Lighting -->
                         <Label Content="Peripheral Lighting Profile"/>
-                        <ComboBox ItemsSource="{Binding PeripheralProfiles}"
+                        <ComboBox AutomationProperties.Name="Peripheral lighting profile" ItemsSource="{Binding PeripheralProfiles}"
                                   SelectedItem="{Binding SelectedProfile.PeripheralLightingProfileName}"
                                   Margin="0,0,0,12"/>
 
@@ -367,7 +367,7 @@
 
                         <!-- Priority -->
                         <Label Content="Priority (exact executable paths win first; higher priority breaks ties)"/>
-                        <TextBox Text="{Binding SelectedProfile.Priority, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox AutomationProperties.Name="Priority" Text="{Binding SelectedProfile.Priority, UpdateSourceTrigger=PropertyChanged}"
                                  Margin="0,0,0,12"/>
 
                         <CheckBox Content="Restore default fan/performance settings when game exits"

@@ -253,10 +253,11 @@ namespace OmenCore.ViewModels
         private const int MemoryTabIndex = 6;
         private const int BloatwareTabIndex = 7;
         private const int RgbTabIndex = 8;
+        private const int SettingsTabIndex = 9;
 
         private static readonly string[] TabIndexNames =
         {
-            "General", "Omen", "Tuning", "Diagnostics", "Monitoring", "Optimizer", "Memory", "Bloatware", "Rgb"
+            "General", "Omen", "Tuning", "Diagnostics", "Monitoring", "Optimizer", "Memory", "Bloatware", "Rgb", "Settings"
         };
 
         private static string TabName(int index) =>
@@ -280,6 +281,7 @@ namespace OmenCore.ViewModels
 
                     _selectedTabIndex = value;
                     OnPropertyChanged(nameof(SelectedTabIndex));
+                    OnPropertyChanged(nameof(ShowStartupRestoreBlockedBanner)); // the setting may have just changed
                     UpdateLazyTabActivity(value);
                     EnsureConflictMonitoringStartedForTab(value);
 
@@ -554,6 +556,17 @@ namespace OmenCore.ViewModels
             DetectedCapabilities != null &&
             (!DetectedCapabilities.IsKnownModel || DetectedCapabilities.ModelConfig?.UserVerified == false) &&
             !IsStandardProfileNoticeDismissed(_config.DismissedStandardProfileNoticeBoard, DetectedCapabilities.ProductId);
+
+        /// <summary>Startup restore is on, but the OMEN 16/Victus guard stops it (#300).</summary>
+        public bool ShowStartupRestoreBlockedBanner =>
+            StartupRestorePolicy.IsBlockedByModelGuard(_configService.Config, SystemInfo?.Model);
+
+        public ICommand OpenStartupRestoreSettingCommand => _openStartupRestoreSettingCommand ??= new RelayCommand(_ =>
+        {
+            SelectedTabIndex = SettingsTabIndex;
+            if (Settings != null) Settings.SelectedSettingsTabIndex = Array.IndexOf(SettingsViewModel.SettingsTabs, "Advanced");
+        });
+        private ICommand? _openStartupRestoreSettingCommand;
 
         /// <summary>5.0.2: the notice can be dismissed, per board.</summary>
         internal static bool IsStandardProfileNoticeDismissed(string? dismissedBoard, string? productId) =>

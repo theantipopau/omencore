@@ -33,6 +33,13 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
 - **GPU Power Boost was sent at startup on Victus models where OmenCore says it is not supported** (#299). The two
   startup paths now follow the same rule as the page. If you saved a boost level on such a Victus in an older version,
   it is no longer applied at startup.
+- **A Windows font that could not be opened closed OmenCore** (#300). One log shows the same font error dozens of times
+  in a row, and each one was treated as a crash. The affected text now switches to a font that works, OmenCore keeps
+  running, and the log names the font. Why Windows could not open it is not known.
+- **NVIDIA GPU waking and sleeping about every 0.7 seconds** (#299, seen on `8DD0`; many changes also logged on
+  `8E35`). OmenCore already left the GPU alone while it slept, but read it again as soon as it woke. It now waits until
+  the GPU has been awake for 5 seconds, so GPU readings start up to 5 seconds after a real wake. If the
+  GPU still wakes this often, another program is the cause.
 
 ## Added
 
@@ -40,8 +47,8 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
   now has the version and first 256 values of the processor's power table. It is read-only and needs no extra tool. This
   is what is needed to show the real limits on processors whose table OmenCore cannot interpret yet, such as the
   Ryzen 7 7445HS.
-
-## Investigated, Not Fixed Yet
-
-- **NVIDIA GPU waking and sleeping about every 0.7 seconds** (#299, seen on `8DD0`; many changes also logged on
-  `8E35`). OmenCore already skips the GPU while it sleeps, and the log does not show what wakes it.
+- **Notice when saved settings are not applied at startup** (#300). On OMEN 16 and Victus models "Restore last hardware
+  settings on startup" also needs "Allow startup restore on OMEN 16/Victus". Without it nothing was restored, and only
+  the log said so. The main window now says it, with a button to the setting.
+- **Screen reader names** for the buttons, lists and input boxes on the Optimizer, Games, game profile and quick popup
+  windows.

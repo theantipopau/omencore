@@ -83,6 +83,27 @@ namespace OmenCore.Hardware
         /// </summary>
         public bool IsAsleep() => Read() == GpuPowerState.D3;
 
+        /// <summary>How long the adapter must stay awake after D3 before telemetry touches it again.</summary>
+        internal static readonly TimeSpan WakeSettleTime = TimeSpan.FromSeconds(5);
+        private DateTime _lastSeenAsleepUtc = DateTime.MinValue;
+
+        /// <summary>
+        /// For telemetry polls: true in D3 and for <see cref="WakeSettleTime"/> after it. On 8DD0 (#299) the adapter
+        /// was seen in D0 and D3 on alternate polls. A query in one of those short wakes can keep the cycle going,
+        /// so a wake has to last before it is polled. An adapter that was never seen asleep is not delayed.
+        /// </summary>
+        public bool IsAsleepOrJustWoke() => ShouldLeaveAlone(Read(), DateTime.UtcNow, ref _lastSeenAsleepUtc);
+
+        internal static bool ShouldLeaveAlone(GpuPowerState state, DateTime nowUtc, ref DateTime lastSeenAsleepUtc)
+        {
+            if (state == GpuPowerState.D3)
+            {
+                lastSeenAsleepUtc = nowUtc;
+                return true;
+            }
+            return state != GpuPowerState.Unknown && nowUtc - lastSeenAsleepUtc < WakeSettleTime;
+        }
+
         /// <summary>
         /// Current power state, or <see cref="GpuPowerState.Unknown"/> if it cannot be read.
         /// </summary>

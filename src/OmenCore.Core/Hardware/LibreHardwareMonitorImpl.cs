@@ -747,7 +747,7 @@ namespace OmenCore.Hardware
             if (DisplayStateMonitor.IsDisplayOff) return true;
 
             _gpuSleepProbe ??= new GpuPowerStateProbe(_logger);
-            return _gpuSleepProbe.IsAsleep();
+            return _gpuSleepProbe.IsAsleepOrJustWoke();
         }
 
         /// <summary>

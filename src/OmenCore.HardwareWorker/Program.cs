@@ -656,7 +656,7 @@ class Program
 
         _gpuSleepProbe ??= new OmenCore.Hardware.GpuPowerStateProbe(
             msg => LogToFile($"[{DateTime.Now:O}] {msg}\n"));
-        return _gpuSleepProbe.IsAsleep();
+        return _gpuSleepProbe.IsAsleepOrJustWoke();
     }
 
     /// <summary>

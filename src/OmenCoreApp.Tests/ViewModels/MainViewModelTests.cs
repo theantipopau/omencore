@@ -180,6 +180,27 @@ namespace OmenCoreApp.Tests.ViewModels
         }
 
         [Theory]
+        [InlineData(true, false, "Victus by HP Gaming Laptop 15-fb2xxx", true)]  // #300
+        [InlineData(true, true, "Victus by HP Gaming Laptop 15-fb2xxx", false)]
+        [InlineData(false, false, "Victus by HP Gaming Laptop 15-fb2xxx", false)]
+        [InlineData(true, false, "OMEN by HP Laptop 17-ck2xxx", false)]
+        public void StartupRestoreGuard_IsReportedOnlyWhenItStopsTheRestore(bool restoreOn, bool allowed, string model, bool blocked)
+        {
+            var config = new AppConfig { EnableStartupHardwareRestore = restoreOn, AllowStartupRestoreOnOmen16OrVictus = allowed };
+            StartupRestorePolicy.IsBlockedByModelGuard(config, model).Should().Be(blocked);
+        }
+
+        [Fact]
+        public void OpenStartupRestoreSetting_OpensTheAdvancedSettingsTab()
+        {
+            using var vm = new MainViewModel();
+            vm.OpenStartupRestoreSettingCommand.Execute(null);
+
+            vm.SelectedTabIndex.Should().Be(9);
+            SettingsViewModel.SettingsTabs[vm.Settings!.SelectedSettingsTabIndex].Should().Be("Advanced");
+        }
+
+        [Theory]
         [InlineData(false, false, "not HP OMEN or Victus at all")]
         public void ShowUnsupportedSystemBanner_TrueForNonHpGamingSystems(bool isOmen, bool isVictus, string because)
         {
