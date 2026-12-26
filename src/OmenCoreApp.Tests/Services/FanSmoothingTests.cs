@@ -887,5 +887,66 @@ namespace OmenCoreApp.Tests.Services
                 logging.Dispose();
             }
         }
+
+        [Fact]
+        public async Task ContinuousRampDown_GradualCoolingSteps_DoNotStarveRampDownDelayOrForceRefresh()
+        {
+            var logging = new LoggingService();
+            logging.Initialize();
+
+            var controller = new RecordingFanController();
+            var thermalProvider = OmenCoreApp.Tests.TestThermals.NoHardware();
+            var notificationService = new NotificationService(logging);
+            var fanService = new FanService(controller, thermalProvider, logging, notificationService, 1000, new ResumeRecoveryDiagnosticsService());
+
+            try
+            {
+                fanService.SetSmoothingSettings(new FanTransitionSettings { EnableSmoothing = false });
+                fanService.SetHysteresis(new FanHysteresisSettings
+                {
+                    Enabled = true,
+                    DeadZone = 3.0,
+                    RampUpDelay = 0.0,
+                    RampDownDelay = 12.0
+                });
+
+                var curve = new List<FanCurvePoint>
+                {
+                    new() { TemperatureC = 40, FanPercent = 40 },
+                    new() { TemperatureC = 80, FanPercent = 100 }
+                };
+
+                fanService.ApplyCustomCurve(curve, immediate: false);
+                await fanService.ForceApplyCurveNowAsync(cpuTemp: 80, gpuTemp: 0, immediate: true);
+                controller.SetCalls.Should().Contain(100);
+                controller.SetCalls.Clear();
+
+                // 1) Start ramp-down outside dead-zone (80 -> 70C) with an overdue forceRefresh (>30s):
+                //    hysteresis should start the 12s timer AND refresh the held 100% speed so forceRefresh unlatches.
+                var initialRequestTime = DateTime.Now.AddSeconds(-13);
+                SetPrivateField(fanService, "_lastCurveUpdate", DateTime.Now.AddSeconds(-10));
+                SetPrivateField(fanService, "_lastCurveForceRefresh", DateTime.Now.AddSeconds(-40));
+
+                await fanService.ForceApplyCurveNowAsync(cpuTemp: 70, gpuTemp: 0, immediate: false);
+                controller.SetCalls.Should().ContainSingle().Which.Should().Be(100,
+                    "overdue forceRefresh during ramp-down hold must keep the BIOS countdown refreshed at the held speed");
+                controller.SetCalls.Clear();
+
+                // 2) Simulate 13s elapsed since the initial ramp-down request while temperature continues cooling slightly (70 -> 66C).
+                //    Continuous downward drift must NOT reset _lastFanChangeRequest and starve RampDownDelay.
+                SetPrivateField(fanService, "_lastFanChangeRequest", initialRequestTime);
+                SetPrivateField(fanService, "_lastCurveUpdate", DateTime.Now.AddSeconds(-6));
+
+                await fanService.ForceApplyCurveNowAsync(cpuTemp: 66, gpuTemp: 0, immediate: false);
+
+                controller.SetCalls.Should().ContainSingle();
+                controller.SetCalls[0].Should().BeLessThan(100,
+                    "gradual downward cooling steps must not reset RampDownDelay and trap fans at 100%");
+            }
+            finally
+            {
+                logging.Dispose();
+            }
+        }
     }
 }

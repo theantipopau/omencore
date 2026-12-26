@@ -289,7 +289,7 @@ namespace OmenCore.Hardware
                     IsCpuEnabled = true,
                     IsGpuEnabled = true,
                     IsMemoryEnabled = true,
-                    IsStorageEnabled = true,
+                    IsStorageEnabled = false, // Disabled to prevent DiskInfoToolkit.Smart hot-plug crashes & excess polling CPU
                     IsControllerEnabled = true,
                     IsMotherboardEnabled = true,  // Required for laptop fan sensors (EC)
                     IsNetworkEnabled = false,

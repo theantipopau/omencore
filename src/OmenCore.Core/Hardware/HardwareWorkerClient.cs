@@ -26,8 +26,8 @@ namespace OmenCore.Hardware
         private const string PipeName = "OmenCore_HardwareWorker";
         private const string WorkerExeName = "OmenCore.HardwareWorker.exe";
         private const string WorkerProcessName = "OmenCore.HardwareWorker";
-        private const int ConnectionTimeoutMs = 5000;  // Increased for slow boot
-        private const int RequestTimeoutMs = 2000;
+        private const int ConnectionTimeoutMs = 10000;  // Single-file unpack + LHM hardware scan takes ~6.5-8s on resume
+        internal const int RequestTimeoutMs = 2000;
         // How long the worker gets to unwind its poll loop and release the LHM driver
         // handles after acknowledging SHUTDOWN, before it is terminated instead.
         private const int ShutdownGraceMs = 1500;
@@ -276,48 +276,82 @@ namespace OmenCore.Hardware
         /// </summary>
         private async Task<bool> TryConnectToExistingWorkerAsync(string? correlationId = null)
         {
+            // If a prelaunched worker process is already alive, give it time to finish single-file unpack
+            // and open its named pipe (~6-8s) instead of timing out at 1.5s and spawning a duplicate worker.
+            bool workerProcessExists = false;
             try
             {
-                _pipeClient?.Dispose();
-                _pipeClient = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-                
-                // Short timeout — either the worker is there or it isn't
-                using var cts = new CancellationTokenSource(1500);
-                await _pipeClient.ConnectAsync(cts.Token);
-                
-                // Verify it's alive
-                var response = await SendRequestAsync("PING");
-                if (response != "PONG")
-                {
-                    LogWorker($"Existing worker ping failed: {response}", correlationId);
-                    _pipeClient?.Dispose();
-                    _pipeClient = null;
-                    return false;
-                }
-                
-                // Register ourselves as the new parent
-                await RegisterAsParentAsync(correlationId);
-
-                ReleaseOwnedWorkerProcessHandle();
-                _attachedToWorker = true;
-
-                _restartAttempts = 0;
-                return true;
-            }
-            catch (OperationCanceledException)
-            {
-                // No existing worker — that's fine
-                _pipeClient?.Dispose();
-                _pipeClient = null;
-                return false;
+                var existing = Process.GetProcessesByName(WorkerProcessName);
+                workerProcessExists = existing.Length > 0;
+                foreach (var p in existing) { try { p.Dispose(); } catch (Exception) { /* best-effort handle cleanup */ } }
             }
             catch (Exception)
             {
-                // Connection failed — no existing worker
-                _pipeClient?.Dispose();
-                _pipeClient = null;
-                return false;
+                // Ignore enumeration error and probe pipe once.
             }
+
+            int maxAttempts = workerProcessExists ? 4 : 1;
+            int perAttemptTimeoutMs = workerProcessExists ? 3000 : 1500;
+
+            for (int attempt = 0; attempt < maxAttempts; attempt++)
+            {
+                try
+                {
+                    _pipeClient?.Dispose();
+                    _pipeClient = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                    
+                    using var cts = new CancellationTokenSource(perAttemptTimeoutMs);
+                    await _pipeClient.ConnectAsync(cts.Token);
+                    
+                    // Verify it's alive
+                    var response = await SendRequestAsync("PING");
+                    if (response != "PONG")
+                    {
+                        LogWorker($"Existing worker ping failed: {response}", correlationId);
+                        _pipeClient?.Dispose();
+                        _pipeClient = null;
+                        if (attempt < maxAttempts - 1)
+                        {
+                            await Task.Delay(500);
+                            continue;
+                        }
+                        return false;
+                    }
+                    
+                    // Register ourselves as the new parent
+                    await RegisterAsParentAsync(correlationId);
+
+                    ReleaseOwnedWorkerProcessHandle();
+                    _attachedToWorker = true;
+
+                    _restartAttempts = 0;
+                    return true;
+                }
+                catch (OperationCanceledException)
+                {
+                    _pipeClient?.Dispose();
+                    _pipeClient = null;
+                    if (attempt < maxAttempts - 1)
+                    {
+                        await Task.Delay(500);
+                        continue;
+                    }
+                    return false;
+                }
+                catch (Exception)
+                {
+                    _pipeClient?.Dispose();
+                    _pipeClient = null;
+                    if (attempt < maxAttempts - 1)
+                    {
+                        await Task.Delay(500);
+                        continue;
+                    }
+                    return false;
+                }
+            }
+
+            return false;
         }
         
         /// <summary>
@@ -443,11 +477,15 @@ namespace OmenCore.Hardware
             }
             catch (OperationCanceledException)
             {
+                _pipeClient?.Dispose();
+                _pipeClient = null;
                 LogWorker("Connection timeout", correlationId);
                 return false;
             }
             catch (Exception ex)
             {
+                _pipeClient?.Dispose();
+                _pipeClient = null;
                 LogWorker($"Connection error: {ex.Message}", correlationId);
                 return false;
             }

@@ -120,7 +120,7 @@ namespace OmenCore.Hardware
         // #282: the worker client waits up to WorkerSampleWaitMs for a fresh sample and then returns its cached one.
         // An outer budget equal to that wait always expired first, so a slow worker tripped the 30 s cooldown and the
         // frozen ACPI value stayed on screen. The margin lets the inner wait finish and hand back the cached sample.
-        internal const int CpuFallbackReadTimeoutMs = LibreHardwareMonitorImpl.WorkerSampleWaitMs + 150;
+        internal const int CpuFallbackReadTimeoutMs = HardwareWorkerClient.RequestTimeoutMs + 200; // Wait past the 2000ms IPC pipe timeout before disabling fallback
         private const int CpuFallbackReadBaseCooldownSeconds = 30;
         private const int CpuFallbackReadCooldownSeconds = CpuFallbackReadBaseCooldownSeconds;
         private const int CpuFallbackReadMaxCooldownSeconds = 300;
@@ -275,6 +275,7 @@ namespace OmenCore.Hardware
         private int _nvapiConsecutiveFailures;
         private bool _nvapiMonitoringDisabled;
         private DateTime _nvapiDisabledUntil = DateTime.MinValue;
+        private int _nvapiCallInFlight;
         private const int MaxNvapiFailuresBeforeDisable = 10;
         private const int NvapiRecoveryCooldownSeconds = 60;
         
@@ -294,6 +295,8 @@ namespace OmenCore.Hardware
         private System.Diagnostics.PerformanceCounter? _cpuPerfCounter;
         private bool _cpuPerfCounterAvailable = true;
         private static int _workerPrelaunchAttempted;
+        private static Process? _prelaunchedWorkerProcess;
+        private static readonly object _workerPrelaunchLock = new();
         
         public bool IsAvailable => _wmiBios.IsAvailable;
 
@@ -477,7 +480,13 @@ namespace OmenCore.Hardware
         {
             // Reset NVAPI suspended state so the next UpdateReadings() immediately retries
             // GPU telemetry rather than waiting for the cooldown timer to expire.
-            if (_nvapiMonitoringDisabled)
+            if (Volatile.Read(ref _nvapiCallInFlight) != 0)
+            {
+                _nvapiMonitoringDisabled = true;
+                _nvapiDisabledUntil = DateTime.Now.AddSeconds(NvapiRecoveryCooldownSeconds);
+                _logging?.Warn($"[WmiBiosMonitor] TryRestartAsync: previous NVAPI call is still wedged in-flight — suspending NVAPI for {NvapiRecoveryCooldownSeconds}s to avoid driver TDR");
+            }
+            else if (_nvapiMonitoringDisabled)
             {
                 _nvapiMonitoringDisabled = false;
                 _nvapiConsecutiveFailures = 0;
@@ -650,8 +659,11 @@ namespace OmenCore.Hardware
                         }
                         if (gpuTemp > 0)
                         {
-                            // Detect GPU temperature freeze (similar to CPU)
-                            if (Math.Abs(gpuTemp - _lastGpuTempReading) < 0.1)
+                            bool nvapiTempFresh = NvapiGpuTempIsFresh(_lastNvapiGpuTempUtc, DateTime.UtcNow, _currentExpensiveGpuInterval);
+
+                            // Only run WMI GPU freeze detection when WMI is actually the active GPU temperature source.
+                            // When NVAPI is fresh (e.g. dGPU in D0 on HDMI), WMI often holds a flat ~41°C board-zone value.
+                            if (!nvapiTempFresh && Math.Abs(gpuTemp - _lastGpuTempReading) < 0.1)
                             {
                                 _consecutiveIdenticalGpuTempReads++;
                                 TrackLoadRangeDuringIdenticalTemp(
@@ -696,7 +708,7 @@ namespace OmenCore.Hardware
                             // degrees. On battery NVAPI only refreshes every 10 s, so writing the BIOS value
                             // on every poll in between made the reading flip between the two (spikes in the
                             // graph, fans chasing them). Keep the die reading while it is fresh.
-                            if (!NvapiGpuTempIsFresh(_lastNvapiGpuTempUtc, DateTime.UtcNow, _currentExpensiveGpuInterval))
+                            if (!nvapiTempFresh)
                                 _cachedGpuTemp = gpuTemp;
                         }
                     }
@@ -898,28 +910,43 @@ namespace OmenCore.Hardware
 
                 if (shouldRefreshExpensiveGpuTelemetry && !afterburnerProvidedData && _nvapi?.IsAvailable == true && !_nvapiMonitoringDisabled)
                 {
-                    try
+                    if (Interlocked.CompareExchange(ref _nvapiCallInFlight, 1, 0) != 0)
                     {
-                        var gpuSample = _nvapi.GetMonitoringSample();
-                        _gpuAsleepFromProbe = gpuSample.GpuAsleep;
-
-                        // A parked dGPU has nothing to report, and reporting it is what
-                        // un-parks it. Leave the caches as they were rather than writing
-                        // zeroes over them — VRAM capacity in particular is static, and
-                        // zeroing it would read as a 0 GB card. SanitizeGpuTelemetry turns
-                        // the probe result into TelemetryDataState.Inactive.
-                        if (!gpuSample.GpuAsleep) ApplyGpuSample(gpuSample);
-
-                        _nvapiConsecutiveFailures = 0; // Reset on success
+                        // Previous NVAPI call is still wedged inside the driver after an outer ReadSampleAsync timeout.
+                        // Do not stack another concurrent NVAPI call against a hung GPU driver.
+                        _nvapiMonitoringDisabled = true;
+                        _nvapiDisabledUntil = DateTime.Now.AddSeconds(NvapiRecoveryCooldownSeconds);
+                        _logging?.Warn($"[WmiBiosMonitor] Previous NVAPI query still blocked in-flight — suspending NVAPI for {NvapiRecoveryCooldownSeconds}s");
                     }
-                    catch (Exception ex)
+                    else
                     {
-                        _nvapiConsecutiveFailures++;
-                        if (_nvapiConsecutiveFailures >= MaxNvapiFailuresBeforeDisable)
+                        try
                         {
-                            _nvapiMonitoringDisabled = true;
-                            _nvapiDisabledUntil = DateTime.Now.AddSeconds(NvapiRecoveryCooldownSeconds);
-                            _logging?.Warn($"[WmiBiosMonitor] NVAPI monitoring suspended for {NvapiRecoveryCooldownSeconds}s after {MaxNvapiFailuresBeforeDisable} consecutive failures: {ex.Message}");
+                            var gpuSample = _nvapi.GetMonitoringSample();
+                            _gpuAsleepFromProbe = gpuSample.GpuAsleep;
+
+                            // A parked dGPU has nothing to report, and reporting it is what
+                            // un-parks it. Leave the caches as they were rather than writing
+                            // zeroes over them — VRAM capacity in particular is static, and
+                            // zeroing it would read as a 0 GB card. SanitizeGpuTelemetry turns
+                            // the probe result into TelemetryDataState.Inactive.
+                            if (!gpuSample.GpuAsleep) ApplyGpuSample(gpuSample);
+
+                            _nvapiConsecutiveFailures = 0; // Reset on success
+                        }
+                        catch (Exception ex)
+                        {
+                            _nvapiConsecutiveFailures++;
+                            if (_nvapiConsecutiveFailures >= MaxNvapiFailuresBeforeDisable)
+                            {
+                                _nvapiMonitoringDisabled = true;
+                                _nvapiDisabledUntil = DateTime.Now.AddSeconds(NvapiRecoveryCooldownSeconds);
+                                _logging?.Warn($"[WmiBiosMonitor] NVAPI monitoring suspended for {NvapiRecoveryCooldownSeconds}s after {MaxNvapiFailuresBeforeDisable} consecutive failures: {ex.Message}");
+                            }
+                        }
+                        finally
+                        {
+                            Interlocked.Exchange(ref _nvapiCallInFlight, 0);
                         }
                     }
                 }
@@ -2155,14 +2182,53 @@ namespace OmenCore.Hardware
                     RedirectStandardError = false
                 };
 
-                var started = Process.Start(startInfo);
-                if (started != null)
+                lock (_workerPrelaunchLock)
                 {
-                    _logging?.Info($"[WmiBiosMonitor] Hardware worker prelaunch started (PID: {started.Id})");
-                }
-                else
-                {
-                    _logging?.Warn("[WmiBiosMonitor] Hardware worker prelaunch returned null process handle");
+                    if (_prelaunchedWorkerProcess != null)
+                    {
+                        try
+                        {
+                            if (!_prelaunchedWorkerProcess.HasExited)
+                            {
+                                _logging?.Info($"[WmiBiosMonitor] Hardware worker already running (PID: {_prelaunchedWorkerProcess.Id}) — skipping duplicate prelaunch");
+                                return;
+                            }
+                        }
+                        catch (Exception)
+                        {
+                            // Process handle inaccessible or already exited; safe to replace.
+                        }
+
+                        try { _prelaunchedWorkerProcess.Dispose(); } catch (Exception) { /* best-effort handle cleanup */ }
+                        _prelaunchedWorkerProcess = null;
+                    }
+
+                    // Also skip if another HardwareWorker process (e.g., owned by HardwareWorkerClient) is alive.
+                    try
+                    {
+                        var existing = Process.GetProcessesByName("OmenCore.HardwareWorker");
+                        if (existing.Length > 0)
+                        {
+                            _logging?.Info($"[WmiBiosMonitor] Hardware worker process already alive (PID: {existing[0].Id}) — skipping duplicate prelaunch");
+                            foreach (var p in existing) { try { p.Dispose(); } catch (Exception) { /* best-effort handle cleanup */ } }
+                            return;
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        // Ignore process enumeration failures and fall through to mutex-guarded launch.
+                    }
+
+                    var started = Process.Start(startInfo);
+                    if (started != null)
+                    {
+                        _prelaunchedWorkerProcess = started;
+                        _logging?.Info($"[WmiBiosMonitor] Hardware worker prelaunch started (PID: {started.Id})");
+                    }
+                    else
+                    {
+                        _logging?.Warn("[WmiBiosMonitor] Hardware worker prelaunch returned null process handle");
+                    }
                 }
             }
             catch (Exception ex)

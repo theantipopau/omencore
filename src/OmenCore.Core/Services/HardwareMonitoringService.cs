@@ -101,7 +101,7 @@ namespace OmenCore.Services
         // Monitoring health tracking (v2.7.0)
         private DateTime _lastSuccessfulSampleTime = DateTime.MinValue;
         private volatile MonitoringHealthStatus _healthStatus = MonitoringHealthStatus.Unknown;
-        private const int StaleSampleThresholdSeconds = 15;  // Mark stale after 15s without update
+        private const int StaleSampleThresholdSeconds = 45;  // Exceeds GpuDeepIdleCadence (30s) + margin to prevent false Stale states
         private const int DegradedTimeoutThreshold = 2;      // Mark degraded after 2 consecutive timeouts
         private const int RestartTimeoutThreshold = 3;       // Attempt bridge restart after 3 consecutive timeouts
         private bool _restartInProgress = false;             // Prevent concurrent restart attempts
