@@ -668,6 +668,16 @@ namespace OmenCore.Services
         }
 
         /// <summary>
+        /// Windows is ending the session and may kill the process before the normal exit runs (#299): stop the
+        /// monitor loop so nothing writes a manual speed again, then give the fans back to the BIOS.
+        /// </summary>
+        public void HandBackForSessionEnd()
+        {
+            Stop();
+            if (FanWritesAvailable) RestoreAutoControl();
+        }
+
+        /// <summary>
         /// Restore BIOS automatic fan control. Call this when no user preset was active
         /// and the fan controller needs to be returned to default BIOS management.
         /// </summary>
@@ -2911,16 +2921,33 @@ namespace OmenCore.Services
                         return Task.CompletedTask;
                     }
 
+                    // Leaving the fan speed alone this tick. The BIOS countdown still runs, so a due refresh
+                    // re-sends the current speed instead of being skipped.
+                    void HoldCurrentSpeed()
+                    {
+                        _lastCurveUpdate = now;
+                        if (forceRefresh && SetFanSpeedSerialized(_lastAppliedFanPercent))
+                        {
+                            MarkCurveWrite(now);
+                            _lastCurveForceRefresh = now;
+                        }
+                    }
+
+                    if (_hysteresis.Enabled && (int)targetFanPercent == _lastAppliedFanPercent)
+                    {
+                        _pendingFanPercent = -1; // already there: an old ramp timer must not carry over
+                    }
                     // Apply hysteresis if enabled
-                    if (_hysteresis.Enabled && _lastAppliedFanPercent >= 0)
+                    else if (_hysteresis.Enabled && _lastAppliedFanPercent >= 0)
                     {
                         var tempDelta = Math.Abs(rawMaxTemp - _lastHysteresisTemp);
                         
                         // Check if temperature change is within dead-zone
-                        if (tempDelta < _hysteresis.DeadZone && targetFanPercent != _lastAppliedFanPercent)
+                        if (tempDelta < _hysteresis.DeadZone)
                         {
                             // Within dead-zone, don't change fan speed
-                            _lastCurveUpdate = now;
+                            _pendingFanPercent = -1;
+                            HoldCurrentSpeed();
                             return Task.CompletedTask;
                         }
                         
@@ -2932,13 +2959,18 @@ namespace OmenCore.Services
                         // pass only started the timer and the write happened on the next pass, 5 s later.
                         bool applyIncreaseNow = isIncrease && (spike || RampDelayFitsWithinTick(requiredDelay, CurveUpdateIntervalMs));
 
+                        // While cooling, the target drops a little on every tick. Restarting the timer each time
+                        // meant the delay never ran out and the fans stayed at 100 % (PR #303, Kenyi001).
+                        bool continuingRampDown = !isIncrease && !_pendingIncrease && _pendingFanPercent >= 0;
+                        if (continuingRampDown) _pendingFanPercent = (int)targetFanPercent;
+
                         if (!applyIncreaseNow && _pendingFanPercent != (int)targetFanPercent)
                         {
                             // New target, start delay timer
                             _pendingFanPercent = (int)targetFanPercent;
                             _pendingIncrease = isIncrease;
                             _lastFanChangeRequest = now;
-                            _lastCurveUpdate = now;
+                            HoldCurrentSpeed();
                             return Task.CompletedTask;
                         }
                         
@@ -2946,13 +2978,13 @@ namespace OmenCore.Services
                         var timeSinceRequest = (now - _lastFanChangeRequest).TotalSeconds;
                         if (!applyIncreaseNow && timeSinceRequest < requiredDelay)
                         {
-                            _lastCurveUpdate = now;
+                            HoldCurrentSpeed();
                             return Task.CompletedTask;
                         }
                     }                    
                     // Apply if fan percent changed OR if we're forcing a refresh
                     // Force refresh combats BIOS countdown timer that may have reset fan control
-                    if (targetFanPercent != _lastAppliedFanPercent || forceRefresh)
+                    if ((int)targetFanPercent != _lastAppliedFanPercent || forceRefresh)
                     {
                         bool allowSmoothing = _smoothingEnabled && !IsEcBackend;
 
@@ -2992,6 +3024,7 @@ namespace OmenCore.Services
                             _ = RampFanToPercentAsync((int)targetFanPercent, cancellationToken);
                             MarkCurveWrite(now);
                             _lastHysteresisTemp = rawMaxTemp;
+                            _pendingFanPercent = -1;
                         }
                     }
                     

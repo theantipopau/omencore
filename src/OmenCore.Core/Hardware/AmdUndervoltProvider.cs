@@ -697,6 +697,23 @@ namespace OmenCore.Hardware
             }
         }
 
+        /// <summary>
+        /// The start of the raw power table with its version, for the diagnostics export. Unlike
+        /// <see cref="ReadPowerLimits"/> this also works on a version whose layout is unknown, because it names no
+        /// value: two exports taken at different limits are what a new layout is worked out from (#298).
+        /// </summary>
+        public string DescribePmTable()
+        {
+            lock (_stateLock)
+            {
+                if (!_smu.IsAvailable) return "Unavailable: the Ryzen SMU driver is not loaded";
+                if (!_smu.TryResolvePmTable(out uint version, out _)) return "Unavailable: the SMU did not report a table version";
+                return _smu.TryReadPmTable(AmdPmTable.DumpSizeBytes, out float[] table)
+                    ? AmdPmTable.FormatDump(version, table)
+                    : $"TableVersion: 0x{version:X6} (table could not be read)";
+            }
+        }
+
         public AmdPowerLimitReport ApplyPowerLimits(RyzenPowerLimits limits)
         {
             if (limits is null) throw new ArgumentNullException(nameof(limits));

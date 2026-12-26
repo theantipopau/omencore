@@ -1501,6 +1501,12 @@ namespace OmenCore.ViewModels
                     IsBuiltIn = false
                 });
             }
+            else if (existing.Curve is { Count: >= 2 })
+            {
+                // GitHub #300: the saved preset is the newer copy. Saving a preset never updated this separate
+                // "last applied" curve, so copying it over the preset brought an old curve back at every start.
+                return;
+            }
             else
             {
                 existing.Curve = CloneCurve(savedCurve);

@@ -1130,6 +1130,11 @@ namespace OmenCore.Services
             // Test speeds: 0%, 20%, 40%, 60%, 80%, 100%
             var testSpeeds = new[] { 0, 20, 40, 60, 80, 100 };
 
+            // GitHub #297: without the lease the active curve kept rewriting its own level during the run, so the
+            // wizard recorded the curve's speed instead of the one it had asked for.
+            var previousPreset = _fanService?.ActivePreset;
+            var fanLease = _fanService?.AcquireFanWriteLease("Fan calibration");
+
             try
             {
                 foreach (var speed in testSpeeds)
@@ -1166,6 +1171,13 @@ namespace OmenCore.Services
 
                     calibrationResult.CalibrationPoints.Add(point);
 
+                    // Not a failure: some boards hold a minimum speed. But the RPM then belongs to another level.
+                    var settledLevel = ReadCurrentLevel(fanIndex);
+                    if (speed < 100 && settledLevel > applyResult.ExpectedLevel + 2)
+                    {
+                        _logging.Warn($"Calibration point {speed}%: fan settled at level {settledLevel}, not the requested {applyResult.ExpectedLevel}");
+                    }
+
                     _logging.Info($"Calibration point: {speed}% → {avgRpm} RPM (range: {minRpm}-{maxRpm}, verified: {applyResult.Success})");
 
                     // Wait between tests to prevent thermal stress
@@ -1188,6 +1200,13 @@ namespace OmenCore.Services
             finally
             {
                 RestoreFanControlAfterCalibration(fanIndex);
+                fanLease?.Dispose();
+
+                if (previousPreset != null && !FanModeNameResolver.IsAutoAlias(previousPreset.Name))
+                {
+                    _logging.Info($"Fan calibration finished, restoring preset: {previousPreset.Name}");
+                    _fanService!.ApplyPreset(previousPreset, immediate: true);
+                }
             }
 
             calibrationResult.EndTime = DateTime.Now;

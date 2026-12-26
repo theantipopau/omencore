@@ -1377,26 +1377,24 @@ namespace OmenCore
         protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
         {
             Logging.Info($"Windows is ending the session ({e.ReasonSessionEnding}); OmenCore will exit.");
+            // Windows often ends the process before OnExit gets its turn, so the fans are handed back here.
+            _sessionSentinel?.MarkExitStarted();
+            try
+            {
+                _serviceProvider?.GetService<MainViewModel>()?.HandBackFansForSessionEnd();
+            }
+            catch (Exception ex)
+            {
+                Logging.Warn($"Handing the fans back at session end failed: {ex.Message}");
+            }
             base.OnSessionEnding(e);
         }
 
         protected override void OnExit(ExitEventArgs e)
         {
             _sessionSentinel?.MarkExitStarted();
-            // Restore fans to default/Windows auto control before shutdown
-            // This ensures fans return to BIOS/Windows default behavior instead of staying at last manual setting
-            try
-            {
-                Logging.Info("OmenCore shutting down (restoring fans to auto control)...");
-                
-                // Explicitly restore fan auto control before disposing services
-                var fanService = _serviceProvider?.GetService(typeof(FanService)) as FanService;
-                fanService?.ApplyAutoMode();
-            }
-            catch (Exception ex)
-            {
-                Logging.Debug($"Error restoring fan auto control during shutdown: {ex.Message}");
-            }
+            // The fans go back to BIOS control in MainViewModel.Dispose below (FanService.Dispose).
+            Logging.Info("OmenCore shutting down (restoring fans to auto control)...");
 
             // Unsubscribe from session switch events
             SystemEvents.SessionSwitch -= OnSessionSwitch;

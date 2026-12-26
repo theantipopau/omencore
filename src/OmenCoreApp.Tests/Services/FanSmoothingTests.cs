@@ -670,6 +670,97 @@ namespace OmenCoreApp.Tests.Services
             logging.Dispose();
         }
 
+        /// <summary>Curve 40 C/20 % to 90 C/100 %, fans at 100 %, and a tick that moves the engine's clock on by 5 s.</summary>
+        private static (FanService Service, RecordingFanController Controller, Func<double, Task> Tick) CreateCurveAt100(LoggingService logging)
+        {
+            var controller = new RecordingFanController();
+            var service = new FanService(controller, OmenCoreApp.Tests.TestThermals.NoHardware(), logging,
+                new NotificationService(logging), 1000, new ResumeRecoveryDiagnosticsService());
+            service.SetSmoothingSettings(new FanTransitionSettings { EnableSmoothing = false });
+            service.SetHysteresis(new FanHysteresisSettings { Enabled = true, DeadZone = 2, RampUpDelay = 0.5, RampDownDelay = 12 });
+            service.ApplyPreset(new FanPreset
+            {
+                Name = "Ramp",
+                Mode = FanMode.Manual,
+                Curve = new List<FanCurvePoint>
+                {
+                    new FanCurvePoint { TemperatureC = 40, FanPercent = 20 },
+                    new FanCurvePoint { TemperatureC = 90, FanPercent = 100 }
+                }
+            });
+
+            const System.Reflection.BindingFlags priv = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var apply = typeof(FanService).GetMethod("ApplyCurveIfNeededAsync", priv)!;
+            async Task Tick(double temp)
+            {
+                foreach (var name in new[] { "_lastCurveUpdate", "_lastFanChangeRequest", "_lastCurveForceRefresh" })
+                {
+                    var field = typeof(FanService).GetField(name, priv)!;
+                    var value = (DateTime)field.GetValue(service)!;
+                    field.SetValue(service, value > DateTime.MinValue.AddDays(1) ? value.AddSeconds(-5.1) : DateTime.Now);
+                }
+                await (Task)apply.Invoke(service, new object[] { temp, 0.0, false, System.Threading.CancellationToken.None })!;
+            }
+            return (service, controller, Tick);
+        }
+
+        [Fact]
+        public async Task SteadyCooling_StillRampsDown_WhenTheTargetChangesOnEveryTick()
+        {
+            var logging = new LoggingService();
+            logging.Initialize();
+            var (service, controller, tick) = CreateCurveAt100(logging);
+            await service.ForceApplyCurveNowAsync(cpuTemp: 90, gpuTemp: 0, immediate: true);
+            controller.SetCalls.Clear();
+
+            await tick(87);
+            await tick(84);
+            controller.SetCalls.Should().BeEmpty("the ramp-down delay of 12 s has not passed yet");
+
+            await tick(81);
+            await tick(78);
+            controller.SetCalls.Should().NotBeEmpty("each new, lower target must not restart the delay");
+            controller.SetCalls[^1].Should().BeLessThan(100);
+
+            service.Dispose();
+            logging.Dispose();
+        }
+
+        [Fact]
+        public async Task RampDownDelay_StartsAgain_AfterTheTemperatureComesBack()
+        {
+            var logging = new LoggingService();
+            logging.Initialize();
+            var (service, controller, tick) = CreateCurveAt100(logging);
+            await service.ForceApplyCurveNowAsync(cpuTemp: 90, gpuTemp: 0, immediate: true);
+            controller.SetCalls.Clear();
+
+            await tick(86);
+            await tick(90);
+            await tick(90);
+            await tick(86);
+
+            controller.SetCalls.Should().BeEmpty("the timer from the first dip must not count for the second");
+            service.Dispose();
+            logging.Dispose();
+        }
+
+        [Fact]
+        public async Task DeadZoneHold_StillRefreshesTheCurrentSpeed()
+        {
+            var logging = new LoggingService();
+            logging.Initialize();
+            var (service, controller, tick) = CreateCurveAt100(logging);
+            await service.ForceApplyCurveNowAsync(cpuTemp: 90, gpuTemp: 0, immediate: true);
+            controller.SetCalls.Clear();
+
+            for (var i = 0; i < 8; i++) await tick(88.5);
+
+            controller.SetCalls.Should().NotBeEmpty("the BIOS countdown needs a write every 30 s").And.OnlyContain(p => p == 100);
+            service.Dispose();
+            logging.Dispose();
+        }
+
         [Fact]
         public async Task QuickProfileSwitching_DoesNotShowTransientZeroOrSpikes_WhenApplyingPresetsRapidly()
         {

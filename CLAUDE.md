@@ -37,7 +37,7 @@ dotnet test OmenCore.sln                       # full suite, ~7 min; run in back
 dotnet test src/OmenCoreApp.Tests/OmenCoreApp.Tests.csproj --filter "FullyQualifiedName~DeviceCapabilitiesTests"
 ```
 
-- The full suite must stay green before every push (last known, 2026-12-19: 2288 App tests + 95 Linux tests).
+- The full suite must stay green before every push (last known, 2026-12-26: 2308 App tests + 97 Linux tests).
 - Build should be 0 warnings / 0 errors.
 - Tests that touch config use `[Collection("Config Isolation")]` and `OMENCORE_CONFIG_DIR` temp dirs.
 - Shell is Windows (Git Bash / PowerShell). Repo root is `E:\OmenCore\omencore`.
@@ -121,6 +121,8 @@ dotnet test src/OmenCoreApp.Tests/OmenCoreApp.Tests.csproj --filter "FullyQualif
   The 5.0.0 cycle is tracked in `docs/ROADMAP_v5.0.0.md`: section 5 is the definition of done (and what shipped short
   of it), section 6 the work packages, section 7 the open-issue index. The items it moved out (signing, privilege
   split, full translation) are the next cycle's starting list.
+- In progress: **5.0.7**, a fix release (`docs/ROADMAP_v5.0.7.md`, `docs/CHANGELOG_v5.0.7.md`). README and website stay on 5.0.6
+  until it ships.
 - The 5.0.6 cycle is tracked in `docs/ROADMAP_v5.0.6.md` and `docs/CHANGELOG_v5.0.6.md`; section 5 of that roadmap lists
   what waits on someone else (PRs #294/#295/#296, K.17 A/B, signing, the non-elevated UI).
 - Signing decision (WP-30): releases are unsigned until the SignPath Foundation OSS route is set up; `SHA256SUMS`

@@ -159,6 +159,43 @@ namespace OmenCoreApp.Tests.Services
         }
 
         [Fact]
+        public async System.Threading.Tasks.Task Calibration_HoldsTheFanLease_AndRestoresThePresetAfterwards()
+        {
+            var controller = new TrackingFanController();
+            using var service = CreateFanService(controller);
+            service.ApplyPreset(new FanPreset { Name = "Quiet", Mode = FanMode.Quiet });
+            controller.AppliedPresetNames.Clear();
+            var verifier = new FanVerificationService(null, service, new LoggingService());
+            using var cts = new System.Threading.CancellationTokenSource();
+
+            var run = verifier.PerformFanCalibrationAsync(0, cts.Token);
+            service.FanWriteLeaseOwners.Should().Equal("Fan calibration");
+            cts.Cancel();
+            await run;
+
+            service.IsDiagnosticModeActive.Should().BeFalse();
+            controller.AppliedPresetNames.Should().Equal("Quiet");
+        }
+
+        [Fact]
+        public void HandBackForSessionEnd_StopsTheCurve_AndRestoresAuto()
+        {
+            using var service = CreateFanService(new TrackingFanController());
+            service.ApplyPreset(new FanPreset
+            {
+                Name = "Mine",
+                Mode = FanMode.Manual,
+                Curve = new() { new FanCurvePoint { TemperatureC = 40, FanPercent = 20 }, new FanCurvePoint { TemperatureC = 90, FanPercent = 100 } }
+            });
+            service.IsCurveActive.Should().BeTrue();
+
+            service.HandBackForSessionEnd();
+
+            service.IsCurveActive.Should().BeFalse();
+            service.GetCurrentFanMode().Should().Be("Auto");
+        }
+
+        [Fact]
         public void FanWriteLease_DisposeTwiceDoesNotReleaseAnotherOwner()
         {
             using var service = CreateFanService(new TrackingFanController());

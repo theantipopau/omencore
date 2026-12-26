@@ -3035,6 +3035,14 @@ namespace OmenCore.Hardware
         }
 
         /// <summary>
+        /// True on a Victus whose entry does not opt in to GPU Power Boost. Every path that writes the boost
+        /// level has to ask, not only the page that shows the control (#299).
+        /// </summary>
+        public static bool VictusBlocksGpuPowerBoost(OmenCore.Models.SystemInfo? info) =>
+            info?.IsHpVictus == true &&
+            GetPreferredCapabilities(info.ProductName, info.Model)?.SupportsGpuPowerBoost != true;
+
+        /// <summary>
         /// Get capabilities by matching the WMI model name pattern.
         /// Use this when ProductId doesn't accurately identify the model.
         /// </summary>

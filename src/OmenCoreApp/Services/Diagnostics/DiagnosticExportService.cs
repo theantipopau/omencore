@@ -36,6 +36,7 @@ namespace OmenCore.Services.Diagnostics
         private readonly OmenKeyService? _omenKeyService;
         private readonly IEcAccess? _ecAccess;
         private readonly Func<ulong?>? _cpuThrottleReader;
+        private readonly Func<string?>? _amdPmTableReader;
         private readonly Func<DeviceCapabilities?>? _capabilitiesProvider;
 
         public DiagnosticExportService(
@@ -53,8 +54,10 @@ namespace OmenCore.Services.Diagnostics
             object? wmiController = null,
             IEcAccess? ecAccess = null,
             Func<ulong?>? cpuThrottleReader = null,
-            Func<DeviceCapabilities?>? capabilitiesProvider = null)
+            Func<DeviceCapabilities?>? capabilitiesProvider = null,
+            Func<string?>? amdPmTableReader = null)
         {
+            _amdPmTableReader = amdPmTableReader;
             _cpuThrottleReader = cpuThrottleReader;
             _capabilitiesProvider = capabilitiesProvider;
             _logging = logging;
@@ -2517,6 +2520,13 @@ namespace OmenCore.Services.Diagnostics
                 {
                     sb.AppendLine($"StapmLimitWatts: {config.AmdPowerLimits.StapmLimitWatts} W");
                     sb.AppendLine($"TempLimitC: {config.AmdPowerLimits.TempLimitC} C");
+                }
+
+                if (_amdPmTableReader?.Invoke() is { } pmTable)
+                {
+                    sb.AppendLine();
+                    sb.AppendLine("[AMD SMU Power Table (raw, read-only)]");
+                    sb.AppendLine(pmTable);
                 }
 
                 File.WriteAllText(Path.Combine(exportPath, "tuning-safety.txt"), sb.ToString());

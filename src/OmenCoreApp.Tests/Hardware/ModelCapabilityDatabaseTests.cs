@@ -1133,5 +1133,22 @@ namespace OmenCoreApp.Tests.Hardware
             caps.SupportsUndervolt.Should().BeFalse();
             caps.UserVerified.Should().BeFalse();
         }
+
+        [Theory]
+        [InlineData(true, true)]   // #299: 8DD0 wrote GPU boost at startup although its page said "not supported"
+        [InlineData(false, false)]
+        public void VictusWithoutOptIn_BlocksGpuPowerBoost(bool victus, bool blocked)
+        {
+            var info = new OmenCore.Models.SystemInfo { IsHpVictus = victus, ProductName = "8DD0", Model = "Victus by HP Gaming Laptop 15-fb3xxx" };
+            ModelCapabilityDatabase.VictusBlocksGpuPowerBoost(info).Should().Be(blocked);
+        }
+
+        [Fact]
+        public void PmTableDump_ShowsVersionAndIndexes_ForAnUnknownLayout()
+        {
+            var dump = AmdPmTable.FormatDump(0x4C0009, new float[] { 35f, 12.5f, 0, 0, 0, 0, 0, 0, 54f });
+
+            dump.Should().Contain("0x4C0009 (layout not known yet)").And.Contain("000: 35 12.5").And.Contain("008: 54");
+        }
     }
 }

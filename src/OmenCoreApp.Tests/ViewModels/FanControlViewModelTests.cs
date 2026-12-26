@@ -412,6 +412,37 @@ namespace OmenCoreApp.Tests.ViewModels
             vm.CustomFanCurve.Select(p => p.FanPercent).Should().Equal(33, 88);
         }
 
+        [Fact]
+        public void Constructor_KeepsTheSavedCustomPreset_OverAnOlderLastAppliedCurve()
+        {
+            // GitHub #300: 8 points were saved, the older 5-point "last applied" curve came back at every start.
+            var configService = new ConfigurationService();
+            var config = configService.Load();
+            config.LastFanPresetName = "Custom";
+            config.CustomFanCurve = new()
+            {
+                new FanCurvePoint { TemperatureC = 42, FanPercent = 33 },
+                new FanCurvePoint { TemperatureC = 82, FanPercent = 88 }
+            };
+            config.FanPresets.Add(new FanPreset
+            {
+                Name = "Custom",
+                Mode = FanMode.Manual,
+                Curve = new()
+                {
+                    new FanCurvePoint { TemperatureC = 40, FanPercent = 20 },
+                    new FanCurvePoint { TemperatureC = 65, FanPercent = 50 },
+                    new FanCurvePoint { TemperatureC = 90, FanPercent = 100 }
+                }
+            });
+            configService.Save(config);
+
+            var vm = CreateViewModel();
+
+            vm.SelectedPreset!.Name.Should().Be("Custom");
+            vm.CustomFanCurve.Select(p => p.TemperatureC).Should().Equal(40, 65, 90);
+        }
+
         [Theory]
         [InlineData(null)]
         [InlineData("")]

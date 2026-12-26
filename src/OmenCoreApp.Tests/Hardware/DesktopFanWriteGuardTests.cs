@@ -50,6 +50,26 @@ namespace OmenCoreApp.Tests.Hardware
             result.ErrorMessage.Should().Contain("desktops");
         }
 
+        private sealed class WorkingEcAccess : IEcAccess
+        {
+            public bool Initialize(string devicePath) => true;
+            public bool IsAvailable => true;
+            public byte ReadByte(ushort address) => 0x10;
+            public void WriteByte(ushort address, byte value) => throw new System.InvalidOperationException("no EC write expected");
+            public void Dispose() { }
+        }
+
+        [Theory]
+        [InlineData(true, "EC Access (PawnIO)")]
+        [InlineData(false, "None")] // 8DD0 (#299): the EC driver works, but its fans are not on the legacy registers
+        public void FanBoost_UsesTheEc_OnlyWhereTheBoardSupportsIt(bool supported, string expected)
+        {
+            var logging = new LoggingService();
+            var service = new FanCleaningService(logging, new WorkingEcAccess(), new SystemInfoService(logging), ecFanControlSupported: supported);
+
+            service.ActiveBackendName.Should().Be(expected);
+        }
+
         [Fact]
         public void FanBoost_WhenBlocked_IsNotSupported()
         {

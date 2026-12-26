@@ -341,7 +341,8 @@ namespace OmenCore.ViewModels
                         _wmiBios,
                         ecAccess: _ecAccess,
                         capabilitiesProvider: () => DetectedCapabilities,
-                        cpuThrottleReader: () => SystemControl?.ReadCpuThermStatus());
+                        cpuThrottleReader: () => SystemControl?.ReadCpuThermStatus(),
+                        amdPmTableReader: () => SystemControl?.DescribeAmdPmTable());
                     
                     _settings = new SettingsViewModel(_logging, _configService, _systemInfoService, 
                         _fanCleaningService, _biosUpdateService, profileExportService, diagnosticsExportService,
@@ -1553,7 +1554,8 @@ namespace OmenCore.ViewModels
             _telemetryService = telemetryService ?? new TelemetryService(_logging, _configService);
             _gameProfileService = gameProfileService ?? new GameProfileService(_logging, _processMonitoringService, _configService);
             StartupTimeline.Mark("main_vm_game_profiles");
-            _fanCleaningService = new FanCleaningService(_logging, ec, _systemInfoService, _wmiBios, _oghProxy, _ecOperationCoordinator, () => DesktopFanWriteGuard.IsBlocked || capabilities.FanWritesBlockedForSafety);
+            _fanCleaningService = new FanCleaningService(_logging, ec, _systemInfoService, _wmiBios, _oghProxy, _ecOperationCoordinator, () => DesktopFanWriteGuard.IsBlocked || capabilities.FanWritesBlockedForSafety,
+                ecFanControlSupported: capabilities.ModelConfig?.SupportsFanControlEc != false);
             _biosUpdateService = biosUpdateService ?? new BiosUpdateService(_logging);
             _hotkeyService = hotkeyService ?? new HotkeyService(_logging);
             // _notificationService created earlier (before FanService)
@@ -1890,6 +1892,10 @@ namespace OmenCore.ViewModels
                     if (!startupPerformanceRestoreEnabled)
                     {
                         _logging.Warn("Startup performance restore is disabled - skipping automatic GPU Power Boost reapply");
+                    }
+                    else if (ModelCapabilityDatabase.VictusBlocksGpuPowerBoost(_systemInfoService?.GetSystemInfo()))
+                    {
+                        _logging.Info("GPU Power Boost: saved level not restored, HP Victus does not support it");
                     }
                     else
                     {
@@ -3114,7 +3120,8 @@ namespace OmenCore.ViewModels
                         wmiController: _wmiBios,
                         ecAccess: _ecAccess,
                         capabilitiesProvider: () => DetectedCapabilities,
-                        cpuThrottleReader: () => SystemControl?.ReadCpuThermStatus()),
+                        cpuThrottleReader: () => SystemControl?.ReadCpuThermStatus(),
+                        amdPmTableReader: () => SystemControl?.DescribeAmdPmTable()),
                     Update.AutoUpdateService?.GetCurrentVersion()?.ToString() ?? "unknown");
 
                 if (!string.IsNullOrEmpty(exportedPath) && File.Exists(exportedPath))
@@ -4633,6 +4640,9 @@ namespace OmenCore.ViewModels
         #endregion
 
         #endregion
+
+        /// <summary>See <see cref="FanService.HandBackForSessionEnd"/>.</summary>
+        public void HandBackFansForSessionEnd() => _fanService.HandBackForSessionEnd();
 
         public void Dispose()
         {

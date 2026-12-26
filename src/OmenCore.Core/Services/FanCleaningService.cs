@@ -80,6 +80,7 @@ namespace OmenCore.Services
         };
 
         private readonly Func<bool> _fanWritesBlocked;
+        private readonly bool _ecFanControlSupported;
 
         public FanCleaningService(
             LoggingService logging, 
@@ -88,8 +89,10 @@ namespace OmenCore.Services
             HpWmiBios? wmiBios = null,
             OghServiceProxy? oghProxy = null,
             RuntimeEcOperationCoordinator? ecOperationCoordinator = null,
-            Func<bool>? fanWritesBlocked = null)
+            Func<bool>? fanWritesBlocked = null,
+            bool ecFanControlSupported = true)
         {
+            _ecFanControlSupported = ecFanControlSupported;
             _fanWritesBlocked = fanWritesBlocked ?? (() => false);
             _logging = logging;
             _ecAccess = ecAccess;
@@ -120,14 +123,15 @@ namespace OmenCore.Services
         
         /// <summary>
         /// Determine the best available backend for fan control.
-        /// Priority: EC Access > OGH Proxy > WMI BIOS
+        /// Priority: EC Access (only on boards whose EC fan registers are known) > WMI BIOS > OGH Proxy
         /// </summary>
         private void DetermineActiveBackend()
         {
             _activeBackend = FanControlBackend.None;
             
             // 1. Check EC access (most direct control)
-            if (_ecAccess != null && _ecAccess.IsAvailable && CanPerformEcWrite())
+            // GitHub #299 (8DD0): a working EC driver does not mean this board's fans use the legacy EC registers.
+            if (_ecFanControlSupported && _ecAccess != null && _ecAccess.IsAvailable && CanPerformEcWrite())
             {
                 _activeBackend = FanControlBackend.EcAccess;
                 _logging.Info("Fan boost using EC access backend (PawnIO)");
@@ -232,7 +236,9 @@ namespace OmenCore.Services
                 // No backend available - give detailed reason
                 var reasons = new List<string>();
                 
-                if (_ecAccess == null || !_ecAccess.IsAvailable)
+                if (!_ecFanControlSupported)
+                    reasons.Add("Direct EC fan control not supported on this model");
+                else if (_ecAccess == null || !_ecAccess.IsAvailable)
                     reasons.Add("EC driver (PawnIO) not available");
                 else if (!CanPerformEcWrite())
                     reasons.Add("Secure Boot blocking EC access");

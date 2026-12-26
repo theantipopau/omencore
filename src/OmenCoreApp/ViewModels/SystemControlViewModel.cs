@@ -683,8 +683,8 @@ namespace OmenCore.ViewModels
                         _amdLimitReadbackUnavailableReason =
                             "This CPU's SMU power table layout has not been identified, so a " +
                             "reading would come from an unknown slot. OmenCore reports nothing " +
-                            "rather than a plausible wrong number. tools/SmuProbe --pmtable adds " +
-                            "a new table version.";
+                            "rather than a plausible wrong number. A diagnostics export includes the " +
+                            "raw table, which is what adding this CPU needs.";
                     }
                 }
             }
@@ -3002,6 +3002,9 @@ namespace OmenCore.ViewModels
         /// <summary>Raw IA32_THERM_STATUS through this page's own MSR handle, or null when there is none. Read only.</summary>
         public ulong? ReadCpuThermStatus() => _msrAccess is { IsAvailable: true } msr ? msr.ReadThermStatusRaw() : null;
 
+        /// <summary>Raw AMD SMU power table for the diagnostics export. Null without an AMD provider. Reads only.</summary>
+        public string? DescribeAmdPmTable() => (_undervoltService?.Provider as AmdUndervoltProvider)?.DescribePmTable();
+
         private void InitializeTccOffset()
         {
             try
@@ -3784,11 +3787,7 @@ namespace OmenCore.ViewModels
             var sysInfo = _systemInfoService?.GetSystemInfo();
             if (sysInfo?.IsHpVictus == true)
             {
-                var victusModelConfig = ModelCapabilityDatabase.GetPreferredCapabilities(
-                    sysInfo.ProductName,
-                    sysInfo.Model);
-
-                if (victusModelConfig?.SupportsGpuPowerBoost != true)
+                if (ModelCapabilityDatabase.VictusBlocksGpuPowerBoost(sysInfo))
                 {
                     GpuPowerBoostAvailable = false;
                     GpuPowerBoostStatus = "Not supported — HP Victus BIOS does not expose custom TGP/PPAB control";
@@ -3796,8 +3795,7 @@ namespace OmenCore.ViewModels
                     return;
                 }
 
-                _logging.Info(
-                    $"GPU Power Boost: Victus blanket deny overridden by model database opt-in for '{victusModelConfig.ModelName}' (ProductId {victusModelConfig.ProductId}) — continuing with WMI probe");
+                _logging.Info($"GPU Power Boost: Victus blanket deny overridden by model database opt-in for '{sysInfo.Model}' — continuing with WMI probe");
             }
 
             // Check if user has a saved preference - don't overwrite it
@@ -4238,6 +4236,12 @@ namespace OmenCore.ViewModels
         /// </summary>
         private void ReapplySavedGpuPowerBoost(string savedLevel)
         {
+            if (ModelCapabilityDatabase.VictusBlocksGpuPowerBoost(_systemInfoService?.GetSystemInfo()))
+            {
+                _logging.Info("GPU Power Boost: saved level not reapplied, HP Victus does not support it");
+                return;
+            }
+
             _logging.Info($"Reapplying saved GPU Power Boost level on startup: {savedLevel}");
             
             // Try WMI BIOS first

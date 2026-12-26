@@ -60,6 +60,23 @@ namespace OmenCore.Hardware
             [0x5D000Bu] = new AmdPmTableLayout(Stapm: 0, Fast: 2, Slow: 4, ApuSlow: 6)
         };
 
+        /// <summary>Bytes dumped for diagnostics. Smaller than any known table; the limits sit at its start.</summary>
+        public const uint DumpSizeBytes = 0x400;
+
+        /// <summary>Raw values, eight to a line, each line starting with the index of its first value.</summary>
+        public static string FormatDump(uint version, IReadOnlyList<float> table)
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var sb = new System.Text.StringBuilder();
+            sb.Append($"TableVersion: 0x{version:X6} (layout {(TryGetLayout(version, out _) ? "known" : "not known yet")})");
+            for (int i = 0; i < table.Count; i++)
+            {
+                if (i % 8 == 0) sb.AppendLine().Append(i.ToString("D3", inv)).Append(':');
+                sb.Append(' ').Append(table[i].ToString("0.###", inv));
+            }
+            return sb.ToString();
+        }
+
         public static bool TryGetLayout(uint tableVersion, out AmdPmTableLayout? layout) =>
             Layouts.TryGetValue(tableVersion, out layout);
 

@@ -37,6 +37,14 @@ namespace OmenCoreApp.Tests.Hardware
             WmiBiosMonitor.IsAcpiZoneColdUnderLoad(acpi, cpuLoad).Should().Be(expected);
         }
 
+        [Theory]
+        [InlineData(2, false)]
+        [InlineData(3, true)]   // #299: the zone froze more than 30 times in one session
+        public void RepeatedFreezes_PreferTheCpuSensor(int episodes, bool expected)
+        {
+            WmiBiosMonitor.PreferWorkerAfterFreezes(episodes).Should().Be(expected);
+        }
+
         [Fact]
         public void NoZones_ReturnsUnselected()
         {

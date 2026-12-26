@@ -1271,7 +1271,15 @@ namespace OmenCore.Hardware
                 return false;
             }
 
+            if (_cpuTempFrozen && !_cpuTempWasFrozen && ++_cpuTempFreezeEpisodes == CpuTempFreezesBeforePreferringWorker)
+            {
+                _logging?.Warn($"[WmiBiosMonitor] Firmware CPU temperature has frozen {_cpuTempFreezeEpisodes} times; using the CPU sensor first for the rest of this session");
+            }
+            _cpuTempWasFrozen = _cpuTempFrozen;
+            bool preferWorkerAfterFreezes = PreferWorkerAfterFreezes(_cpuTempFreezeEpisodes);
+
             bool shouldFallback = _workerBackedCpuTempOverrideEnabled ||
+                                  preferWorkerAfterFreezes ||
                                   _cpuTempFrozen ||
                                   lowAndLoaded ||
                                   lowAndHighPower ||
@@ -1380,6 +1388,7 @@ namespace OmenCore.Hardware
                     _lastWorkerCpuTempReadingUtc = DateTime.UtcNow;
 
                     bool shouldApplyFallback = _workerBackedCpuTempOverrideEnabled ||
+                                               preferWorkerAfterFreezes ||
                                                _cachedCpuTemp <= 0 ||
                                                Math.Abs(fallbackCpuTemp - _cachedCpuTemp) >= 1.0;
 
@@ -2568,6 +2577,16 @@ namespace OmenCore.Hardware
                 _acpiColdUnderLoadSince = nowUtc;
             return nowUtc - _acpiColdUnderLoadSince >= AcpiUnderLoadWindow;
         }
+
+        // GitHub #299 (8DD0): the zone froze, the CPU sensor took over, the zone moved a little and took authority
+        // back, more than 50 times in a session, and each freeze also held the fans at 60 %. After this many
+        // freezes the CPU sensor is read first. The firmware reading stays as the backup when that sensor is silent.
+        internal const int CpuTempFreezesBeforePreferringWorker = 3;
+        private int _cpuTempFreezeEpisodes;
+        private bool _cpuTempWasFrozen;
+
+        internal static bool PreferWorkerAfterFreezes(int freezeEpisodes) =>
+            freezeEpisodes >= CpuTempFreezesBeforePreferringWorker;
 
         internal static bool IsAcpiZoneFarTooCold(double acpiTempC, double cpuSensorTempC) =>
             acpiTempC > 0 && cpuSensorTempC - acpiTempC >= AcpiColdRejectionMarginC;
