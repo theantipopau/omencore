@@ -1568,6 +1568,10 @@ namespace OmenCore.Hardware
                    model.Contains("OMEN MAX Gaming Laptop", StringComparison.OrdinalIgnoreCase) ||
                    model.Contains("ah0000", StringComparison.OrdinalIgnoreCase) ||
                    model.Contains("ah000", StringComparison.OrdinalIgnoreCase) ||
+                   // OMEN 16-k0xxx (board 8A4D, BIOS F.29): WMI CPU temp reports ~33-39°C idle / 46-53°C shared
+                   // zone when RTX 3060 is in D0 (HDMI), while the i7-12700H die is at 65-95°C.
+                   model.Contains("16-k0", StringComparison.OrdinalIgnoreCase) ||
+                   model.Contains("8A4D", StringComparison.OrdinalIgnoreCase) ||
                    // GitHub #129 / Discord 2026-05-25: OMEN 16-n0xxx / 8A43 WMI CPU temp
                    // can report a low skin/EC temperature while the Ryzen die is much hotter.
                    model.Contains("16-n0", StringComparison.OrdinalIgnoreCase) ||
