@@ -118,7 +118,7 @@ class Program
             if (!createdNew)
             {
                 Console.WriteLine("Another HardwareWorker is already running. Exiting.");
-                DirectAppendLog($"[{DateTime.Now:O}] Another worker already running (mutex held). Exiting duplicate.\n");
+                DirectAppendLog($"[{DateTime.Now:O}] Another worker already running (mutex held). Exiting duplicate. PID={Environment.ProcessId}\n");
                 return;
             }
         }

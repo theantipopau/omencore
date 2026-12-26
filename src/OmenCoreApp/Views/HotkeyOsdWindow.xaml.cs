@@ -130,10 +130,19 @@ namespace OmenCore.Views
         {
             // Place on the monitor where the user currently is (cursor screen),
             // then clamp to that monitor's working area (excludes taskbar).
-            var cursor = System.Windows.Forms.Cursor.Position;
-            var screen = Screen.FromPoint(cursor);
-            var workAreaRect = screen.WorkingArea;
-            var workArea = new Rect(workAreaRect.Left, workAreaRect.Top, workAreaRect.Width, workAreaRect.Height);
+            // Fall back to WPF primary work area if WinForms screen lookup fails.
+            Rect workArea;
+            try
+            {
+                var cursor = System.Windows.Forms.Cursor.Position;
+                var screen = Screen.FromPoint(cursor);
+                var workAreaRect = screen.WorkingArea;
+                workArea = new Rect(workAreaRect.Left, workAreaRect.Top, workAreaRect.Width, workAreaRect.Height);
+            }
+            catch (Exception)
+            {
+                workArea = SystemParameters.WorkArea;
+            }
             
             // Update layout to get actual size
             UpdateLayout();

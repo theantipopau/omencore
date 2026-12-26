@@ -61,6 +61,21 @@ namespace OmenCore.Services
         private const double FailsafeSafeReleaseTempC = 65.0;
         private const int FailsafeSafeReleaseSeconds = 15;
 
+        /// <summary>
+        /// True while the watchdog holds emergency failsafe fan control due to frozen monitoring.
+        /// Callers (e.g., health-recovery handlers) should avoid overwriting failsafe fan speeds.
+        /// </summary>
+        public bool IsFailsafeActive
+        {
+            get
+            {
+                lock (_stateLock)
+                {
+                    return _failsafeActive;
+                }
+            }
+        }
+
         public HardwareWatchdogService(LoggingService logging, FanService fanService, ResumeRecoveryDiagnosticsService resumeDiagnostics)
         {
             _logging = logging;

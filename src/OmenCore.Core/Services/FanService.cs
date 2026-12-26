@@ -2919,7 +2919,17 @@ namespace OmenCore.Services
                         // Check if temperature change is within dead-zone
                         if (tempDelta < _hysteresis.DeadZone && targetFanPercent != _lastAppliedFanPercent)
                         {
-                            // Within dead-zone, don't change fan speed
+                            // Within dead-zone, don't change fan speed — but still honor BIOS forceRefresh
+                            // so forceRefresh does not latch true at 1 Hz and starve keepalive/ramp-down.
+                            if (forceRefresh)
+                            {
+                                if (SetFanSpeedSerialized(_lastAppliedFanPercent))
+                                {
+                                    MarkCurveWrite(now);
+                                    _lastCurveForceRefresh = now;
+                                    _logging.Info($"Curve force-refreshed (dead-zone hold): {_lastAppliedFanPercent}% @ {rawMaxTemp:F1}C (control {maxTemp:F1}C)");
+                                }
+                            }
                             _lastCurveUpdate = now;
                             return Task.CompletedTask;
                         }
@@ -2934,18 +2944,40 @@ namespace OmenCore.Services
 
                         if (!applyIncreaseNow && _pendingFanPercent != (int)targetFanPercent)
                         {
-                            // New target, start delay timer
+                            // During continuous ramp-down (!isIncrease && !_pendingIncrease && _pendingFanPercent >= 0),
+                            // update the target without resetting _lastFanChangeRequest so gradual 1% EMA decay
+                            // cannot perpetually reset the RampDownDelay timer and trap fans at 100% SetFanMax.
+                            bool continuingRampDown = !isIncrease && !_pendingIncrease && _pendingFanPercent >= 0;
                             _pendingFanPercent = (int)targetFanPercent;
                             _pendingIncrease = isIncrease;
-                            _lastFanChangeRequest = now;
-                            _lastCurveUpdate = now;
-                            return Task.CompletedTask;
+                            if (!continuingRampDown)
+                            {
+                                _lastFanChangeRequest = now;
+                                _lastCurveUpdate = now;
+                                if (forceRefresh)
+                                {
+                                    if (SetFanSpeedSerialized(_lastAppliedFanPercent))
+                                    {
+                                        MarkCurveWrite(now);
+                                        _lastCurveForceRefresh = now;
+                                    }
+                                }
+                                return Task.CompletedTask;
+                            }
                         }
                         
                         // Check if delay has elapsed
                         var timeSinceRequest = (now - _lastFanChangeRequest).TotalSeconds;
                         if (!applyIncreaseNow && timeSinceRequest < requiredDelay)
                         {
+                            if (forceRefresh)
+                            {
+                                if (SetFanSpeedSerialized(_lastAppliedFanPercent))
+                                {
+                                    MarkCurveWrite(now);
+                                    _lastCurveForceRefresh = now;
+                                }
+                            }
                             _lastCurveUpdate = now;
                             return Task.CompletedTask;
                         }

@@ -3210,13 +3210,25 @@ namespace OmenCore.ViewModels
                 status == MonitoringHealthStatus.Healthy &&
                 (prevStatus == MonitoringHealthStatus.Degraded || prevStatus == MonitoringHealthStatus.Stale))
             {
-                _logging.Info($"[HealthRecovery] Monitoring recovered {prevStatus} → Healthy — reasserting active fan preset");
-                _ = Task.Run(async () =>
+                if (_watchdogService?.IsFailsafeActive == true)
                 {
-                    // Brief settle delay so fan service sees stable sensor data before reapplying curves
-                    await Task.Delay(2000);
-                    _fanService?.HandleSystemResume();
-                });
+                    _logging.Info($"[HealthRecovery] Monitoring recovered {prevStatus} → Healthy, deferring fan preset reassertion while watchdog failsafe is active");
+                }
+                else
+                {
+                    _logging.Info($"[HealthRecovery] Monitoring recovered {prevStatus} → Healthy — reasserting active fan preset");
+                    _ = Task.Run(async () =>
+                    {
+                        // Brief settle delay so fan service sees stable sensor data before reapplying curves
+                        await Task.Delay(2000);
+                        if (_watchdogService?.IsFailsafeActive == true)
+                        {
+                            _logging.Info("[HealthRecovery] Skipping deferred fan preset reassertion — watchdog failsafe became active");
+                            return;
+                        }
+                        _fanService?.HandleSystemResume();
+                    });
+                }
             }
 
             // Reset safe mode when monitoring recovers to Healthy
