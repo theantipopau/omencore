@@ -3601,9 +3601,13 @@ namespace OmenCore.ViewModels
                         // analogous fan-preset gap).
                         _systemControl?.SelectModeByNameNoApplyAndSave(confirmedPerformanceMode);
                         FanControl?.SelectPresetByNameNoApplyAndSave(confirmedFanMode);
-                        // Sync GPU Power Boost level on UI thread (setter calls OnPropertyChanged)
+                        // Sync and apply GPU Power Boost level in hardware when switching quick profiles
                         if (gpuBoostLevel != null && _systemControl?.GpuPowerBoostAvailable == true)
+                        {
                             _systemControl.GpuPowerBoostLevel = gpuBoostLevel;
+                            _systemControl.ApplyGpuPowerBoostCommand?.Execute(null);
+                            CurrentGpuPowerLevel = gpuBoostLevel;
+                        }
                         ShowHotkeyOsd("Profile", profile, "Tray");
                         PushEvent($"🎮 Profile: {profile} (fan: {confirmedFanMode})");
                     });
@@ -3621,9 +3625,10 @@ namespace OmenCore.ViewModels
                 Curve = new()
                 {
                     new FanCurvePoint { TemperatureC = 40, FanPercent = 38 },
-                    new FanCurvePoint { TemperatureC = 50, FanPercent = 52 },
-                    new FanCurvePoint { TemperatureC = 60, FanPercent = 72 },
-                    new FanCurvePoint { TemperatureC = 70, FanPercent = 100 }
+                    new FanCurvePoint { TemperatureC = 55, FanPercent = 54 },
+                    new FanCurvePoint { TemperatureC = 68, FanPercent = 74 },
+                    new FanCurvePoint { TemperatureC = 78, FanPercent = 90 },
+                    new FanCurvePoint { TemperatureC = 86, FanPercent = 100 }
                 }
             };
         }

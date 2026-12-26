@@ -39,7 +39,7 @@ Generated from `src/OmenCore.Core/Hardware/ModelCapabilityDatabase.cs` by `Suppo
 | `8A3E` | HP Victus 15 (2022) fb0xxx AMD | 2022 | 1 | yes | backlight | no |  |
 | `8A43` | OMEN 16 (2022) n0xxx AMD | 2022 | 2 | yes | zone RGB | yes |  |
 | `8A44` | OMEN 16 (2022) n0xxx AMD | 2022 | 2 | yes | zone RGB | yes |  |
-| `8A4D` | OMEN by HP Gaming Laptop 16-k0xxx | 2022 | 2 | yes | zone RGB | no |  |
+| `8A4D` | OMEN by HP Gaming Laptop 16-k0xxx | 2022 | 2 | yes | zone RGB | no | yes |
 | `8B2J` | OMEN 16 (2024) xf0xxx Intel | 2024 | 2 | yes | zone RGB | yes |  |
 | `8B9D` | OMEN 17 (2023) Intel | 2023 | 2 | yes | zone RGB | yes | yes |
 | `8B9E` | OMEN 17 (2023) AMD | 2023 | 2 | yes | zone RGB | yes | yes |

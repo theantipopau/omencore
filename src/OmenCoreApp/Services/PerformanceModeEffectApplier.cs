@@ -140,9 +140,38 @@ namespace OmenCoreApp.Services
                 return;
             }
 
-            // The level feeds the fan curve maths on the next evaluation rather than being a
-            // standalone hardware write, so report it as a setting that was taken, not a write.
             _fanService.GpuPowerBoostLevel = level;
+
+            if (_wmiBios is { IsAvailable: true })
+            {
+                var wmiLevel = level switch
+                {
+                    "Minimum" => HpWmiBios.GpuPowerLevel.Minimum,
+                    "Medium" => HpWmiBios.GpuPowerLevel.Medium,
+                    "Maximum" => HpWmiBios.GpuPowerLevel.Maximum,
+                    "Extended" => HpWmiBios.GpuPowerLevel.Extended3,
+                    _ => HpWmiBios.GpuPowerLevel.Medium
+                };
+
+                try
+                {
+                    if (_wmiBios.SetGpuPower(wmiLevel))
+                    {
+                        result.Applied.Add($"GPU boost '{level}'");
+                    }
+                    else
+                    {
+                        result.Failed.Add($"GPU boost '{level}'");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    result.Failed.Add($"GPU boost '{level}' ({ex.Message})");
+                }
+
+                return;
+            }
+
             result.Applied.Add($"GPU boost '{level}'");
         }
 

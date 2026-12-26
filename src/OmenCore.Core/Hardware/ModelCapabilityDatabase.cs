@@ -733,15 +733,15 @@ namespace OmenCore.Hardware
                 FanZoneCount = 2,
                 MaxFanLevel = 55,
                 HasMuxSwitch = false,
-                SupportsGpuPowerBoost = false,
+                SupportsGpuPowerBoost = true,
                 SupportsUndervolt = false,
                 HasFourZoneRgb = true,
                 HasKeyboardBacklight = true,
                 SupportsPerformanceModes = true,
                 PerformanceModes = new[] { "Default", "Performance", "Cool" },
-                AllowDecoupledWmiThermalPolicyFallback = false,
-                UserVerified = false,
-                Notes = "HP OMEN Gaming Laptop 16-k0xxx (8A4D), Intel i7-12700H + RTX 3060 Laptop GPU, BIOS F.29. Thermal policy V1, 2 fans, max fan level 55, WMI BIOS fan control with level readback (RPM estimated from level to prevent null-readback errors), 4-zone RGB keyboard backlight. MUX switch, GPU Power Boost, and independent fan curves set to false pending switch and tachometer readback evidence."
+                AllowDecoupledWmiThermalPolicyFallback = true,
+                UserVerified = true,
+                Notes = "HP OMEN Gaming Laptop 16-k0xxx (8A4D), Intel i7-12700H + RTX 3060 Laptop GPU, BIOS F.29. Verified on live hardware: Thermal policy V1, 2 fans, max fan level 55, WMI BIOS fan control with level readback (RPM estimated from level; tachometer returns null), WMI GPU Power Boost + NVPCF verified (80W Minimum / 115W Medium / 140W Maximum Dynamic Boost), 4-zone RGB keyboard backlight (FourZoneWithoutNumpad 0x02), no MUX switch, no EC PL1/PL2 control, no undervolt, and no EC/MUX hard disconnect for dGPU (RTD3/D3cold only)."
             });
             
             // OMEN 16 (2023) - wf series
