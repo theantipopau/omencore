@@ -94,6 +94,7 @@ Generated from `src/OmenCore.Core/Hardware/ModelCapabilityDatabase.cs` by `Suppo
 | `8E9A` | HyperX OMEN MAX 16t-ah100 | 2026 | 3 | no | backlight | no |  |
 | `8E9F` | HyperX OMEN MAX 16-ak1xxx | 2026 | 2 | no | backlight | no |  |
 | `8EEC` | HyperX OMEN 15-gb0xxx | 2026 | 2 | no | zone RGB | no |  |
+| `8F1C` | OMEN 16-am2xxx (8F1C) | 2025 | 2 | no | backlight | no |  |
 | `8F21` | HyperX OMEN 16-ap1xxx (AMD) | 2025 | 2 | no | zone RGB | no |  |
 | `8F5C` | HyperX OMEN 15-ga0xxx (Intel) | 2025 | 2 | no | backlight | no |  |
 | `AK0003NR` | OMEN MAX 16 (ak0003nr) AMD | 2025 | 2 | yes | per-key RGB | yes |  |
