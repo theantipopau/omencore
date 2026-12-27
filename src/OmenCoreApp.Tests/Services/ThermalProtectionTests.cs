@@ -417,8 +417,9 @@ namespace OmenCoreApp.Tests.Services
         private static void Emergency(FanService fanService, MethodInfo check)
         {
             check.Invoke(fanService, new object[] { 95.0, 50.0 });
+            BackdateEmergency(fanService); // held 11 s, past the 10 s confirmation (#286)
             check.Invoke(fanService, new object[] { 95.0, 50.0 });
-            fanService.IsThermalProtectionActive.Should().BeTrue("two consecutive samples at 95 °C are an emergency");
+            fanService.IsThermalProtectionActive.Should().BeTrue("two consecutive samples at 95 °C held 10 s are an emergency");
         }
 
         private static void ReleaseAt(FanService fanService, MethodInfo check, double maxTemp)
