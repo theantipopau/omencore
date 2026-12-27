@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Window chrome -->
+  <data name="WindowTitle" xml:space="preserve">
+    <value>OmenCore - Centro de control para portátiles gaming</value>
+  </data>
+  <data name="WindowMinimize" xml:space="preserve">
+    <value>Minimizar</value>
+  </data>
+  <data name="WindowMaximize" xml:space="preserve">
+    <value>Maximizar</value>
+  </data>
+  <data name="WindowRestore" xml:space="preserve">
+    <value>Restaurar</value>
+  </data>
+  <data name="WindowClose" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+
+  <!-- Navigation rail. Each key is also the screen-reader name for its tab. -->
+  <data name="NavGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="NavCustom" xml:space="preserve">
+    <value>Personalizado</value>
+  </data>
+  <data name="NavTuning" xml:space="preserve">
+    <value>Ajuste fino</value>
+  </data>
+  <data name="NavDiagnostics" xml:space="preserve">
+    <value>Diagnóstico</value>
+  </data>
+  <data name="NavMonitoring" xml:space="preserve">
+    <value>Supervisión</value>
+  </data>
+  <data name="NavOptimizer" xml:space="preserve">
+    <value>Optimizador</value>
+  </data>
+  <data name="NavMemory" xml:space="preserve">
+    <value>Memoria</value>
+  </data>
+  <data name="NavBloatware" xml:space="preserve">
+    <value>Bloatware</value>
+  </data>
+  <data name="NavRgb" xml:space="preserve">
+    <value>RGB</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Configuración</value>
+  </data>
+  <data name="NavGames" xml:space="preserve">
+    <value>Juegos</value>
+  </data>
+
+  <!-- Settings: Window Behaviour -->
+  <data name="SettingsWindowBehaviour" xml:space="preserve">
+    <value>Comportamiento de la ventana</value>
+  </data>
+  <data name="SettingsStartWithWindows" xml:space="preserve">
+    <value>Iniciar con Windows</value>
+  </data>
+  <data name="SettingsStartWithWindowsHelp" xml:space="preserve">
+    <value>Abre OmenCore automáticamente al iniciar Windows</value>
+  </data>
+  <data name="SettingsStartMinimized" xml:space="preserve">
+    <value>Iniciar minimizado en la bandeja</value>
+  </data>
+  <data name="SettingsStartMinimizedHelp" xml:space="preserve">
+    <value>Oculta la ventana principal al iniciar y muestra solo el icono en la bandeja del sistema</value>
+  </data>
+  <data name="SettingsLiteMode" xml:space="preserve">
+    <value>Modo sencillo (interfaz para principiantes)</value>
+  </data>
+  <data name="SettingsLiteModeHelp" xml:space="preserve">
+    <value>Oculta las pestañas avanzadas de forma predeterminada. Se puede desactivar en cualquier momento para recuperar todos los controles.</value>
+  </data>
+  <data name="SettingsHeadlessMode" xml:space="preserve">
+    <value>Modo sin ventana principal</value>
+  </data>
+  <data name="SettingsHeadlessModeHelp" xml:space="preserve">
+    <value>Funciona sin ventana principal, solo con la bandeja del sistema y los servicios en segundo plano. Útil para servidores.</value>
+  </data>
+  <data name="SettingsSoftwareRendering" xml:space="preserve">
+    <value>Modo de renderizado por software</value>
+  </data>
+  <data name="SettingsSoftwareRenderingHelp" xml:space="preserve">
+    <value>Usa la CPU para dibujar la interfaz y evita cierres inesperados causados por overlays (RTSS, MSI Afterburner). Requiere reiniciar OmenCore.</value>
+  </data>
+  <data name="SettingsReduceMotion" xml:space="preserve">
+    <value>Reducir movimiento</value>
+  </data>
+  <data name="SettingsReduceMotionHelp" xml:space="preserve">
+    <value>Desactiva las transiciones y animaciones propias de OmenCore, además de lo que ya haga la opción «Mostrar animaciones» de Windows.</value>
+  </data>
+  <data name="SettingsLanguage" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="SettingsLanguageHelp" xml:space="preserve">
+    <value>Idioma de la interfaz. Se aplica la próxima vez que se inicie OmenCore; los números y los archivos de registro mantienen el mismo formato en cualquier idioma.</value>
+  </data>
+  <data name="SettingsMinimizeToTray" xml:space="preserve">
+    <value>Minimizar a la bandeja al cerrar</value>
+  </data>
+  <data name="SettingsMinimizeToTrayHelp" xml:space="preserve">
+    <value>El botón de cerrar minimiza a la bandeja del sistema en lugar de salir</value>
+  </data>
+  <data name="SettingsStayOnTop" xml:space="preserve">
+    <value>Mantener siempre visible</value>
+  </data>
+  <data name="SettingsStayOnTopHelp" xml:space="preserve">
+    <value>Mantiene OmenCore por encima de las demás ventanas</value>
+  </data>
+  <data name="SettingsTopmostBadge" xml:space="preserve">
+    <value>Siempre visible</value>
+  </data>
+  <data name="SettingsActiveBadge" xml:space="preserve">
+    <value>✓ Activo</value>
+  </data>
+
+  <!-- Settings: Tray and interface -->
+  <data name="SettingsTrayAndUi" xml:space="preserve">
+    <value>Bandeja e interfaz</value>
+  </data>
+  <data name="SettingsDisplayScale" xml:space="preserve">
+    <value>Escala de la interfaz</value>
+  </data>
+  <data name="SettingsDisplayScaleHelp" xml:space="preserve">
+    <value>Amplía toda la interfaz, tanto el texto como los espacios. Se puede cambiar desde cualquier parte de la ventana con Ctrl y + o - (Ctrl+0 para restablecerla).</value>
+  </data>
+  <data name="SettingsQuickAccess" xml:space="preserve">
+    <value>Atajo del acceso rápido</value>
+  </data>
+  <data name="SettingsQuickAccessHelp" xml:space="preserve">
+    <value>Permite elegir el atajo central de la ventana emergente u ocultarlo para no apagar la pantalla por accidente.</value>
+  </data>
+  <data name="SettingsQuickPopup" xml:space="preserve">
+    <value>Activar la ventana emergente de acceso rápido</value>
+  </data>
+  <data name="SettingsQuickPopupHelp" xml:space="preserve">
+    <value>Muestra la ventana emergente al hacer clic en el icono de la bandeja. Si se desactiva, se abre directamente la ventana principal.</value>
+  </data>
+  <data name="SettingsTrayTemperature" xml:space="preserve">
+    <value>Mostrar la temperatura en el icono de la bandeja</value>
+  </data>
+  <data name="SettingsTrayTemperatureHelp" xml:space="preserve">
+    <value>Muestra la temperatura de la CPU/GPU en tiempo real en el icono de la bandeja del sistema</value>
+  </data>
+  <data name="SettingsCorsairHidOnly" xml:space="preserve">
+    <value>Corsair: desactivar la alternativa de iCUE (modo solo HID)</value>
+  </data>
+  <data name="SettingsCorsairHidOnlyHelp" xml:space="preserve">
+    <value>Usa acceso HID directo para los dispositivos Corsair. Puede no funcionar con todos; requiere reiniciar.</value>
+  </data>
+  <data name="SettingsCorsairHidOnlyWarning" xml:space="preserve">
+    <value>Advertencia: el modo solo HID puede reducir la compatibilidad con algunos dispositivos Corsair. Si el control de la iluminación deja de funcionar, hay que volver a activar la alternativa de iCUE o instalar iCUE.</value>
+  </data>
+  <data name="SettingsTelemetry" xml:space="preserve">
+    <value>Activar la telemetría anónima de iluminación</value>
+  </data>
+  <data name="SettingsTelemetryHelp" xml:space="preserve">
+    <value>Comparte recuentos anónimos y agregados de éxitos y fallos por PID de Corsair para ayudarnos a mejorar la compatibilidad con más dispositivos. No se recopilan datos que identifiquen el dispositivo.</value>
+  </data>
+</root>

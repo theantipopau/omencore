@@ -19,7 +19,7 @@ namespace OmenCoreApp.Tests.Localization
     /// </summary>
     public class StringsResourceTests
     {
-        private static readonly string[] Languages = { "en", "ru", "tr", "zh" };
+        private static readonly string[] Languages = { "en", "ru", "tr", "zh", "es" };
 
         private static string LocalizationDirectory()
         {
@@ -101,6 +101,7 @@ namespace OmenCoreApp.Tests.Localization
             Language.Resolve("ru").TwoLetterISOLanguageName.Should().Be("ru");
             Language.Resolve("tr").TwoLetterISOLanguageName.Should().Be("tr");
             Language.Resolve("zh").TwoLetterISOLanguageName.Should().Be("zh");
+            Language.Resolve("es").TwoLetterISOLanguageName.Should().Be("es");
         }
 
         [Fact]
@@ -141,6 +142,9 @@ namespace OmenCoreApp.Tests.Localization
 
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh");
                 Strings.NavSettings.Should().Be("设置");
+
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("es-CO");
+                Strings.NavSettings.Should().Be("Configuración");
 
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
                 Strings.NavGames.Should().Be("Games");

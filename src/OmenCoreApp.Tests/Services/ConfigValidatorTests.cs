@@ -144,7 +144,7 @@ namespace OmenCoreApp.Tests.Services
         [Fact]
         public void ShippedAndDefaultLanguages_AreNotReported()
         {
-            foreach (string? language in new[] { null, "auto", "en", "ru", "tr", " RU " })
+            foreach (string? language in new[] { null, "auto", "en", "ru", "tr", "zh", "es", " RU " })
             {
                 var config = Valid();
                 config.Language = language!;

@@ -28,7 +28,8 @@ namespace OmenCore.Localization
             new LanguageOption("en", "English"),
             new LanguageOption("ru", "Русский"),
             new LanguageOption("tr", "Türkçe"),
-            new LanguageOption("zh", "简体中文")
+            new LanguageOption("zh", "简体中文"),
+            new LanguageOption("es", "Español")
         };
 
         /// <summary>
