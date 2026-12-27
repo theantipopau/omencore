@@ -11953,4 +11953,115 @@
   <data name="ModelNotes_FB3XXX_VICTUS15" xml:space="preserve">
     <value>GitHub #148 — HP Victus 15-fb3012AX (2025 AMD). «15-fb3» desenine göre eşleştirildi; tanılamayla onaylanmış ProductId henüz yok. Muhafazakar Victus profili: WMI fan/profil kontrolü, direct EC writes yok, Performance/Balanced/Quiet için WMI thermal-policy fallback. Kullanıcı RGB klavye olmadığını bildiriyor.</value>
   </data>
+  <data name="FanControlView_ChooseAPreset" xml:space="preserve">
+    <value>Bir önayar seçin</value>
+  </data>
+  <data name="FanControlView_NoneSavedYet" xml:space="preserve">
+    <value>Henüz kaydedilmiş değil</value>
+  </data>
+  <data name="GeneralView_CpuTrendTooltip" xml:space="preserve">
+    <value>CPU sıcaklığı, son 10 dakika</value>
+  </data>
+  <data name="GeneralView_GpuTrendTooltip" xml:space="preserve">
+    <value>GPU sıcaklığı, son 10 dakika</value>
+  </data>
+  <data name="GeneralView_MemTrendTooltip" xml:space="preserve">
+    <value>Kullanılan bellek, son 10 dakika</value>
+  </data>
+  <data name="Lighting_BackendWmiSupportedPath" xml:space="preserve">
+    <value>HP'nin WMI klavye arayüzü kullanılıyor — bu klavye için desteklenen yol budur.</value>
+  </data>
+  <data name="Lighting_KeyboardCardDescSingleZone" xml:space="preserve">
+    <value>Dizüstü bilgisayarınızın yerleşik tek bölgeli RGB klavyesi</value>
+  </data>
+  <data name="MainWindow_ExportSettings" xml:space="preserve">
+    <value>Ayarları dışa aktar</value>
+  </data>
+  <data name="MainWindow_ImportSettings" xml:space="preserve">
+    <value>Ayarları içe aktar</value>
+  </data>
+  <data name="SC2_RyzenFamilyUnknownFormat" xml:space="preserve">
+    <value>Bu CPU ({0}) için STAPM/Tctl denetimi henüz kullanılamıyor: OmenCore ailesini tanımadığından güvenli SMU komutlarını seçemiyor.</value>
+  </data>
+  <data name="SettingsSearch_AccentTheme" xml:space="preserve">
+    <value>Vurgu teması</value>
+  </data>
+  <data name="SettingsSearch_AutoSwitchAcBattery" xml:space="preserve">
+    <value>Şebeke/pil durumuna göre otomatik mod geçişi</value>
+  </data>
+  <data name="SettingsSearch_AutomationRulesExtended" xml:space="preserve">
+    <value>Pil, şebeke, sıcaklık ve boşta tetikli otomasyon kuralları</value>
+  </data>
+  <data name="SettingsSearch_BatteryCareLimit" xml:space="preserve">
+    <value>Pil korumalı şarj sınırı</value>
+  </data>
+  <data name="SettingsSearch_BiosWmiReliability" xml:space="preserve">
+    <value>BIOS WMI güvenilirliği</value>
+  </data>
+  <data name="SettingsSearch_BloatwareRemoval" xml:space="preserve">
+    <value>HP ön yüklü yazılımlarını kaldırma</value>
+  </data>
+  <data name="SettingsSearch_EcResetDefaults" xml:space="preserve">
+    <value>EC'yi varsayılanlara sıfırla</value>
+  </data>
+  <data name="SettingsSearch_EmergencyMaxFan" xml:space="preserve">
+    <value>Acil maksimum fan eşiği</value>
+  </data>
+  <data name="SettingsSearch_ExportDiagnostics" xml:space="preserve">
+    <value>Tanılama paketini dışa aktar</value>
+  </data>
+  <data name="SettingsSearch_FanCleaningDesc" xml:space="preserve">
+    <value>Fan temizliği (toz tahliyesi)</value>
+  </data>
+  <data name="SettingsSearch_FanHysteresis" xml:space="preserve">
+    <value>Fan histerezisi</value>
+  </data>
+  <data name="SettingsSearch_GamingHubDetection" xml:space="preserve">
+    <value>OMEN Gaming Hub algılama</value>
+  </data>
+  <data name="SettingsSearch_GlobalHotkeys" xml:space="preserve">
+    <value>Genel kısayol tuşları</value>
+  </data>
+  <data name="SettingsSearch_ImportExportProfile" xml:space="preserve">
+    <value>Ayar profili içe / dışa aktarma</value>
+  </data>
+  <data name="SettingsSearch_InterfaceLanguage" xml:space="preserve">
+    <value>Arayüz dili</value>
+  </data>
+  <data name="SettingsSearch_MonitoringCadence" xml:space="preserve">
+    <value>İzleme sıklığı ve düşük yük modu</value>
+  </data>
+  <data name="SettingsSearch_NotificationsAndTempWarnings" xml:space="preserve">
+    <value>Bildirimler ve sıcaklık uyarıları</value>
+  </data>
+  <data name="SettingsSearch_OsdOverlay" xml:space="preserve">
+    <value>Ekran üstü OSD katmanı</value>
+  </data>
+  <data name="SettingsSearch_ResetAllDefaults" xml:space="preserve">
+    <value>Tüm ayarları varsayılanlara sıfırla</value>
+  </data>
+  <data name="SettingsSearch_RestoreOnStartup" xml:space="preserve">
+    <value>Açılışta son donanım ayarlarını geri yükle</value>
+  </data>
+  <data name="SettingsSearch_ThermalProtectionDesc" xml:space="preserve">
+    <value>Termal koruma ve acil maksimum fan eşikleri</value>
+  </data>
+  <data name="SettingsView_Dismiss" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="Settings_DiagExportedToStatusFormat" xml:space="preserve">
+    <value>Tanılama verileri {0} konumuna dışa aktarıldı. Sorun giderme için bu ZIP dosyasını bir GitHub issue'suna ekleyin.</value>
+  </data>
+  <data name="Settings_ProfileExportedToStatusFormat" xml:space="preserve">
+    <value>Profil şuraya dışa aktarıldı: {0}</value>
+  </data>
+  <data name="FanControl_StatusFixBeforeSaveFormat" xml:space="preserve">
+    <value>{0} Kaydetmeden önce lütfen bu sorunları giderin.</value>
+  </data>
+  <data name="FanControl_StatusNoCustomCurvesModel" xml:space="preserve">
+    <value>Bu modelde özel fan eğrileri kullanılamıyor. Bunun yerine OEM fan profillerini kullanın.</value>
+  </data>
+  <data name="FanControl_StatusPresetNameRequired" xml:space="preserve">
+    <value>Lütfen bu önayar için bir ad girin.</value>
+  </data>
 </root>

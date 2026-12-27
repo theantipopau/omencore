@@ -209,6 +209,7 @@ namespace OmenCore.ViewModels
             StartFanCleaningCommand = new AsyncRelayCommand(async _ => await StartFanCleaningAsync(), _ => CanStartFanCleaning && !IsFanCleaningActive);
             CancelFanCleaningCommand = new RelayCommand(_ => _fanCleaningCts?.Cancel(), _ => IsFanCleaningActive);
             ResetToDefaultsCommand = new RelayCommand(_ => ResetToDefaults());
+            OpenSearchResultCommand = new RelayCommand(OpenSearchResult);
             InstallDriverCommand = new RelayCommand(_ => InstallDriver());
             RefreshDriverStatusCommand = new RelayCommand(_ => CheckDriverStatus());
             CheckBiosUpdatesCommand = new AsyncRelayCommand(async _ => await CheckBiosUpdatesAsync(), _ => !IsBiosCheckInProgress);
@@ -1797,11 +1798,7 @@ namespace OmenCore.ViewModels
                     _logging.Info($"Keyboard backend preference changed to: {value}");
                     
                     // Note: Service restart required for change to take effect
-                    MessageBox.Show(
-                        string.Format(Strings.S2_KeyboardBackendSetFormat, value),
-                        Strings.S2_BackendChangedTitle,
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                    ShowStatus(string.Format(Strings.S2_KeyboardBackendSetFormat, value), isError: false);
                 }
             }
         }
@@ -2428,11 +2425,7 @@ namespace OmenCore.ViewModels
                 if (_wmiBios == null)
                 {
                     _logging.Warn("Cannot apply battery charge limit: WMI BIOS not available");
-                    System.Windows.MessageBox.Show(
-                        Strings.S2_BatteryCareUnavailableBody,
-                        Strings.S2_BatteryCareUnavailableTitle,
-                        System.Windows.MessageBoxButton.OK,
-                        System.Windows.MessageBoxImage.Warning);
+                    ShowStatus(Strings.S2_BatteryCareUnavailableBody, isError: true);
                     return;
                 }
                 
@@ -2458,21 +2451,13 @@ namespace OmenCore.ViewModels
                 else
                 {
                     _logging.Warn("Battery charge limit WMI command returned failure");
-                    System.Windows.MessageBox.Show(
-                        Strings.S2_BatteryCareFailedBody,
-                        Strings.S2_BatteryCareFailedTitle,
-                        System.Windows.MessageBoxButton.OK,
-                        System.Windows.MessageBoxImage.Warning);
+                    ShowStatus(Strings.S2_BatteryCareFailedBody, isError: true);
                 }
             }
             catch (Exception ex)
             {
                 _logging.Error($"Failed to apply battery charge limit: {ex.Message}", ex);
-                System.Windows.MessageBox.Show(
-                    string.Format(Strings.S2_BatteryCareErrorBodyFormat, ex.Message),
-                    Strings.S2_BatteryCareErrorTitle,
-                    System.Windows.MessageBoxButton.OK,
-                    System.Windows.MessageBoxImage.Error);
+                ShowStatus(string.Format(Strings.S2_BatteryCareErrorBodyFormat, ex.Message), isError: true);
             }
         }
 
@@ -2730,6 +2715,53 @@ namespace OmenCore.ViewModels
 
         #endregion
 
+        #region Inline status
+
+        // Audit item 5: results of non-destructive actions show here instead of in a modal MessageBox.
+        // Yes/No confirmations for destructive actions stay dialogs.
+        private string _settingsStatus = string.Empty;
+        private bool _settingsStatusIsError;
+        private System.Windows.Threading.DispatcherTimer? _settingsStatusTimer;
+
+        public string SettingsStatus
+        {
+            get => _settingsStatus;
+            private set { if (SetProperty(ref _settingsStatus, value)) OnPropertyChanged(nameof(HasSettingsStatus)); }
+        }
+
+        public bool SettingsStatusIsError
+        {
+            get => _settingsStatusIsError;
+            private set => SetProperty(ref _settingsStatusIsError, value);
+        }
+
+        public bool HasSettingsStatus => !string.IsNullOrEmpty(_settingsStatus);
+
+        public ICommand DismissSettingsStatusCommand => new RelayCommand(_ => SettingsStatus = string.Empty);
+
+        private void ShowStatus(string message, bool isError)
+        {
+            DispatcherHelper.RunOnUiThread(() =>
+            {
+                SettingsStatusIsError = isError;
+                SettingsStatus = message;
+                _settingsStatusTimer ??= new System.Windows.Threading.DispatcherTimer();
+                _settingsStatusTimer.Stop();
+                _settingsStatusTimer.Interval = TimeSpan.FromSeconds(isError ? 20 : 8);
+                _settingsStatusTimer.Tick -= OnSettingsStatusTimeout;
+                _settingsStatusTimer.Tick += OnSettingsStatusTimeout;
+                _settingsStatusTimer.Start();
+            });
+        }
+
+        private void OnSettingsStatusTimeout(object? sender, EventArgs e)
+        {
+            _settingsStatusTimer?.Stop();
+            SettingsStatus = string.Empty;
+        }
+
+        #endregion
+
         #region Search
 
         public string SettingsSearchQuery
@@ -2749,33 +2781,62 @@ namespace OmenCore.ViewModels
 
         public bool SettingsSearchVisible => !string.IsNullOrWhiteSpace(_settingsSearchQuery);
 
-        // Terms carry both English and Chinese keywords so search works in either UI language.
-        // TabName/Description resolve through the localization catalogs at query time.
-        private static (string Term, string TabName, string Description)[] BuildSearchCatalog() => new[]
+        // TabName/Description are canonical English and must match the TabItem headers in SettingsView.xaml,
+        // in SettingsTabs order: a result opens its tab by index, and SettingsSearchCatalogTests checks that
+        // mapping. TabLocal/DescriptionLocal resolve through the localization catalogs at query time so the
+        // results list reads in the UI language; Terms carry both English and Chinese keywords so a query
+        // matches whatever language the user types in.
+        internal static readonly string[] SettingsTabs = { "Status", "General", "Advanced", "Appearance", "About", "Scheduler" };
+
+        internal static readonly (string Term, string TabName, string Description, Func<string> TabLocal, Func<string> DescriptionLocal)[] _searchCatalog = new (string Term, string TabName, string Description, Func<string> TabLocal, Func<string> DescriptionLocal)[]
         {
-            ("startup 启动 开机", Strings.SettingsSearch_TabGeneral, Strings.SettingsSearch_StartWithWindows),
-            ("tray tray 托盘 最小化", Strings.SettingsSearch_TabGeneral, Strings.SettingsSearch_MinimizeToTray),
-            ("polling polling 轮询 间隔", Strings.SettingsSearch_TabGeneral, Strings.SettingsSearch_PollingInterval),
-            ("update update 更新", Strings.SettingsSearch_TabGeneral, Strings.SettingsSearch_AutoUpdateChecks),
-            ("theme theme 主题", Strings.SettingsSearch_TabAppearance, Strings.SettingsSearch_ThemeSelection),
-            ("color colour color 颜色 强调色", Strings.SettingsSearch_TabAppearance, Strings.SettingsSearch_AccentColour),
-            ("fan fan 风扇", Strings.SettingsSearch_TabFanControl, Strings.SettingsSearch_FanPresets),
-            ("temperature temperature 温度 曲线", Strings.SettingsSearch_TabFanControl, Strings.SettingsSearch_FanCurvePoints),
-            ("performance performance 性能 电源", Strings.SettingsSearch_TabAdvanced, Strings.SettingsSearch_PerformanceModes),
-            ("undervolt undervolt 降压", Strings.SettingsSearch_TabAdvanced, Strings.SettingsSearch_UndervoltSettings),
-            ("gpu gpu 显卡", Strings.SettingsSearch_TabAdvanced, Strings.SettingsSearch_GpuOc),
-            ("lighting lighting 灯光 灯效", Strings.SettingsSearch_TabLighting, Strings.SettingsSearch_KeyboardRgb),
-            ("schedule schedule 计划 定时", Strings.SettingsSearch_TabScheduler, Strings.SettingsSearch_ScheduleRules),
-            ("automation automation 自动化", Strings.SettingsSearch_TabScheduler, Strings.SettingsSearch_AutomationRules),
-            ("lite lite 精简 新手", Strings.SettingsSearch_TabGeneral, Strings.SettingsSearch_LiteMode),
-            ("driver driver 驱动", Strings.SettingsSearch_TabStatus, Strings.SettingsSearch_DriverStatus),
-            ("bios bios", Strings.SettingsSearch_TabStatus, Strings.SettingsSearch_BiosCheck),
-            ("log log 日志", Strings.SettingsSearch_TabGeneral, Strings.SettingsSearch_LogSettings),
-            ("hotkey hotkey 热键 快捷键", Strings.SettingsSearch_TabGeneral, Strings.SettingsSearch_Hotkeys),
-            ("notification notification 通知", Strings.SettingsSearch_TabGeneral, Strings.SettingsSearch_Notifications),
-            ("battery battery 电池", Strings.SettingsSearch_TabAdvanced, Strings.SettingsSearch_BatteryLimit),
-            ("macro macro 宏", Strings.SettingsSearch_TabAdvanced, Strings.SettingsSearch_MacroProfiles),
+            ("driver 驱动", "Status", "PawnIO driver status", () => Strings.SettingsSearch_TabStatus, () => Strings.SettingsSearch_DriverStatus),
+            ("bios 固件", "Status", "BIOS WMI reliability", () => Strings.SettingsSearch_TabStatus, () => Strings.SettingsSearch_BiosWmiReliability),
+            ("gaming hub 游戏中心", "Status", "OMEN Gaming Hub detection", () => Strings.SettingsSearch_TabStatus, () => Strings.SettingsSearch_GamingHubDetection),
+            ("startup 启动 开机", "General", "Start with Windows", () => Strings.SettingsSearch_TabGeneral, () => Strings.SettingsSearch_StartWithWindows),
+            ("tray 托盘 最小化", "General", "Minimize to tray on close", () => Strings.SettingsSearch_TabGeneral, () => Strings.SettingsSearch_MinimizeToTray),
+            ("language 语言", "General", "Interface language", () => Strings.SettingsSearch_TabGeneral, () => Strings.SettingsSearch_InterfaceLanguage),
+            ("lite 精简 新手", "General", "Beginner-friendly UI mode that hides advanced tabs", () => Strings.SettingsSearch_TabGeneral, () => Strings.SettingsSearch_LiteMode),
+            ("log 日志", "General", "Log verbosity and diagnostics", () => Strings.SettingsSearch_TabGeneral, () => Strings.SettingsSearch_LogSettings),
+            ("thermal protection 过热保护", "Advanced", "Thermal protection and emergency max-fan thresholds", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_ThermalProtectionDesc),
+            ("emergency 紧急", "Advanced", "Emergency max-fan threshold", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_EmergencyMaxFan),
+            ("hysteresis 滞回", "Advanced", "Fan hysteresis", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_FanHysteresis),
+            ("polling 轮询 间隔", "Advanced", "Monitoring cadence and low overhead mode", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_MonitoringCadence),
+            ("power 电源 切换", "Advanced", "Auto-switch modes on AC / battery", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_AutoSwitchAcBattery),
+            ("restore 恢复", "Advanced", "Restore last hardware settings on startup", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_RestoreOnStartup),
+            ("update 更新", "Advanced", "Automatic update checks", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_AutoUpdateChecks),
+            ("hotkey 热键 快捷键", "Advanced", "Global hotkeys", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_GlobalHotkeys),
+            ("notification 通知", "Advanced", "Notifications and temperature warnings", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_NotificationsAndTempWarnings),
+            ("cleaning 清灰 除尘", "Advanced", "Fan cleaning (dust expulsion)", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_FanCleaningDesc),
+            ("ec reset 复位", "Advanced", "Reset EC to defaults", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_EcResetDefaults),
+            ("bloatware 预装 卸载", "Advanced", "HP bloatware removal", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_BloatwareRemoval),
+            ("theme 主题", "Appearance", "Accent theme", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_AccentTheme),
+            ("osd 悬浮窗 覆盖层", "Appearance", "On-screen display overlay", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_OsdOverlay),
+            ("battery 电池", "Appearance", "Battery care charge limit", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_BatteryCareLimit),
+            ("profile 配置 导入 导出", "Appearance", "Import / export settings profile", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_ImportExportProfile),
+            ("diagnostics 诊断", "Appearance", "Export diagnostics bundle", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_ExportDiagnostics),
+            ("reset 重置", "Appearance", "Reset all settings to defaults", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_ResetAllDefaults),
+            ("schedule 计划 定时", "Scheduler", "Time-of-day automation rules", () => Strings.SettingsSearch_TabScheduler, () => Strings.SettingsSearch_ScheduleRules),
+            ("automation 自动化", "Scheduler", "Battery, AC, temperature and idle automation rules", () => Strings.SettingsSearch_TabScheduler, () => Strings.SettingsSearch_AutomationRulesExtended),
         };
+
+        private int _selectedSettingsTabIndex;
+        public int SelectedSettingsTabIndex
+        {
+            get => _selectedSettingsTabIndex;
+            set => SetProperty(ref _selectedSettingsTabIndex, value);
+        }
+
+        public ICommand OpenSearchResultCommand { get; }
+
+        private void OpenSearchResult(object? parameter)
+        {
+            if (parameter is not SettingsSearchResult result) return;
+            var index = Array.IndexOf(SettingsTabs, result.TabKey);
+            if (index < 0) return;
+            SelectedSettingsTabIndex = index;
+            SettingsSearchQuery = string.Empty;
+        }
 
         public IEnumerable<SettingsSearchResult> SettingsSearchResults
         {
@@ -2784,9 +2845,16 @@ namespace OmenCore.ViewModels
                 if (string.IsNullOrWhiteSpace(_settingsSearchQuery))
                     return Enumerable.Empty<SettingsSearchResult>();
                 var q = _settingsSearchQuery.Trim().ToLowerInvariant();
-                return BuildSearchCatalog()
-                    .Where(e => e.Term.ToLowerInvariant().Contains(q) || e.Description.ToLowerInvariant().Contains(q) || e.TabName.ToLowerInvariant().Contains(q))
-                    .Select(e => new SettingsSearchResult(e.TabName, e.Description))
+                // Match against the bilingual terms and the localized display text, plus the canonical
+                // English tab/description so the search still finds an entry when the catalog text differs.
+                return _searchCatalog
+                    .Select(e => (e.Term, e.TabName, e.Description, Tab: e.TabLocal(), Desc: e.DescriptionLocal()))
+                    .Where(e => e.Term.ToLowerInvariant().Contains(q)
+                             || e.Desc.ToLowerInvariant().Contains(q)
+                             || e.Tab.ToLowerInvariant().Contains(q)
+                             || e.Description.ToLowerInvariant().Contains(q)
+                             || e.TabName.ToLowerInvariant().Contains(q))
+                    .Select(e => new SettingsSearchResult(e.Tab, e.Desc, e.TabName))
                     .Take(8);
             }
         }
@@ -4016,7 +4084,7 @@ namespace OmenCore.ViewModels
                     _fanCleaningCts.Token);
 
                 _logging.Info("Fan cleaning cycle completed successfully");
-                MessageBox.Show(Strings.Settings_FanCleaningDone, Strings.Settings_DoneTitle, MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowStatus(Strings.Settings_FanCleaningDone, isError: false);
             }
             catch (OperationCanceledException)
             {
@@ -4029,7 +4097,7 @@ namespace OmenCore.ViewModels
                     operation: "StartFanCleaningAsync",
                     message: "Fan cleaning failed",
                     ex: ex);
-                MessageBox.Show(string.Format(Strings.Settings_FanCleaningFailedFormat, ex.Message), Strings.Main_ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus(string.Format(Strings.Settings_FanCleaningFailedFormat, ex.Message), isError: true);
             }
             finally
             {
@@ -4103,8 +4171,7 @@ namespace OmenCore.ViewModels
                 SaveSettings();
                 
                 _logging.Info("Settings reset to defaults");
-                MessageBox.Show(Strings.Settings_ResetDefaultsBody, 
-                    "Settings Reset", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowStatus(Strings.Settings_ResetDefaultsBody, isError: false);
             }
             catch (Exception ex)
             {
@@ -4113,8 +4180,7 @@ namespace OmenCore.ViewModels
                     operation: "ResetToDefaults",
                     message: "Failed to reset settings",
                     ex: ex);
-                MessageBox.Show(string.Format(Strings.Settings_ResetFailedFormat, ex.Message), 
-                    "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus(string.Format(Strings.Settings_ResetFailedFormat, ex.Message), isError: true);
             }
         }
         
@@ -4282,11 +4348,7 @@ namespace OmenCore.ViewModels
                 
                 if (_fanService == null)
                 {
-                    MessageBox.Show(
-                        Strings.Settings_EcResetFailedBody,
-                        Strings.Settings_EcResetFailedTitle,
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    ShowStatus(Strings.Settings_EcResetFailedBody, isError: true);
                     return;
                 }
                 
@@ -4294,21 +4356,13 @@ namespace OmenCore.ViewModels
                 
                 if (success)
                 {
-                    MessageBox.Show(
-                        Strings.Settings_EcResetSuccessBody,
-                        Strings.Settings_EcResetSuccessTitle,
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                    ShowStatus(Strings.Settings_EcResetSuccessBody, isError: false);
                     
                     _logging.Info("EC reset to defaults completed successfully");
                 }
                 else
                 {
-                    MessageBox.Show(
-                        Strings.Settings_EcResetPartialBody,
-                        Strings.Settings_EcResetPartialTitle,
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
+                    ShowStatus(Strings.Settings_EcResetPartialBody, isError: true);
                     
                     _logging.Warn("EC reset returned false - may have partially succeeded");
                 }
@@ -4320,11 +4374,7 @@ namespace OmenCore.ViewModels
                     operation: "ResetEcToDefaults",
                     message: "EC reset failed",
                     ex: ex);
-                MessageBox.Show(
-                    string.Format(Strings.Settings_EcResetErrorFormat, ex.Message),
-                    Strings.Settings_EcResetFailedTitle,
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                ShowStatus(string.Format(Strings.Settings_EcResetErrorFormat, ex.Message), isError: true);
             }
         }
         
@@ -4354,8 +4404,7 @@ namespace OmenCore.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(Strings.Settings_OpenBrowserFailedFormat, ex.Message), Strings.Main_ErrorTitle, 
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus(string.Format(Strings.Settings_OpenBrowserFailedFormat, ex.Message), isError: true);
             }
         }
 
@@ -4749,7 +4798,7 @@ namespace OmenCore.ViewModels
         {
             if (BloatwareCount == 0)
             {
-                MessageBox.Show(Strings.Settings_NoBloatware, "OmenCore", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowStatus(Strings.Settings_NoBloatware, isError: false);
                 return;
             }
             
@@ -4909,10 +4958,7 @@ namespace OmenCore.ViewModels
                 }
                 msgText += "\n\n" + Strings.Settings_BloatwareRestartNote;
                 
-                MessageBox.Show(msgText,
-                    Strings.Settings_BloatwareRemovalCompleteTitle,
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                ShowStatus(msgText, isError: false);
             }
             catch (Exception ex)
             {
@@ -4922,7 +4968,7 @@ namespace OmenCore.ViewModels
                     message: "Failed to remove bloatware",
                     ex: ex);
                 BloatwareList = string.Format(Strings.Settings_BloatwareRemoveFailedStatus, ex.Message);
-                MessageBox.Show(string.Format(Strings.Settings_RemoveBloatwareFailedFormat, ex.Message), Strings.Main_ErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus(string.Format(Strings.Settings_RemoveBloatwareFailedFormat, ex.Message), isError: true);
             }
             finally
             {
@@ -4955,11 +5001,7 @@ namespace OmenCore.ViewModels
                 var profile = await _profileExportService.ImportProfileAsync(fileName);
                 if (profile == null)
                 {
-                    MessageBox.Show(
-                        Strings.Settings_ImportFailedBody,
-                        Strings.Settings_ImportFailedTitle,
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error);
+                    ShowStatus(Strings.Settings_ImportFailedBody, isError: true);
                     return;
                 }
                 
@@ -4978,11 +5020,7 @@ namespace OmenCore.ViewModels
                 
                 _logging.Info($"Profile imported successfully from {fileName}");
                 
-                MessageBox.Show(
-                    Strings.Settings_ProfileImportCompleteBody,
-                    Strings.Settings_ProfileImportCompleteTitle,
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                ShowStatus(Strings.Settings_ProfileImportCompleteBody, isError: false);
             }
             catch (Exception ex)
             {
@@ -4991,7 +5029,7 @@ namespace OmenCore.ViewModels
                     operation: "ImportProfileAsync",
                     message: "Failed to import profile",
                     ex: ex);
-                MessageBox.Show(string.Format(Strings.Settings_ImportErrorFormat, ex.Message), Strings.Settings_ImportErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus(string.Format(Strings.Settings_ImportErrorFormat, ex.Message), isError: true);
             }
         }
         
@@ -5014,11 +5052,7 @@ namespace OmenCore.ViewModels
                 
                 _logging.Info($"Profile exported successfully to {dialog.FileName}");
                 
-                MessageBox.Show(
-                    string.Format(Strings.Settings_ProfileExportedBodyFormat, Path.GetFileName(dialog.FileName), Path.GetDirectoryName(dialog.FileName)),
-                    Strings.Settings_ExportCompleteTitle,
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                ShowStatus(string.Format(Strings.Settings_ProfileExportedToStatusFormat, dialog.FileName), isError: false);
             }
             catch (Exception ex)
             {
@@ -5027,7 +5061,7 @@ namespace OmenCore.ViewModels
                     operation: "ExportProfileAsync",
                     message: "Failed to export profile",
                     ex: ex);
-                MessageBox.Show(string.Format(Strings.Settings_ExportErrorFormat, ex.Message), Strings.DiagnosticExport_ExportErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus(string.Format(Strings.Settings_ExportErrorFormat, ex.Message), isError: true);
             }
         }
         
@@ -5064,11 +5098,7 @@ namespace OmenCore.ViewModels
                 
                 _logging.Info($"Diagnostics exported successfully to {dialog.FileName}");
                 
-                MessageBox.Show(
-                    string.Format(Strings.Settings_DiagExportedBodyFormat, Path.GetFileName(dialog.FileName), Path.GetDirectoryName(dialog.FileName)),
-                    Strings.Settings_ExportCompleteTitle,
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                ShowStatus(string.Format(Strings.Settings_DiagExportedToStatusFormat, dialog.FileName), isError: false);
             }
             catch (Exception ex)
             {
@@ -5077,7 +5107,7 @@ namespace OmenCore.ViewModels
                     operation: "ExportDiagnosticsAsync",
                     message: "Failed to export diagnostics",
                     ex: ex);
-                MessageBox.Show(string.Format(Strings.Settings_ExportDiagErrorFormat, ex.Message), Strings.DiagnosticExport_ExportErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowStatus(string.Format(Strings.Settings_ExportDiagErrorFormat, ex.Message), isError: true);
             }
         }
         
@@ -5299,6 +5329,8 @@ namespace OmenCore.ViewModels
         }
     }
 
-    /// <summary>A single entry returned by the settings search feature.</summary>
-    public sealed record SettingsSearchResult(string TabName, string Description);
+    /// <summary>A single entry returned by the settings search feature. TabName/Description are the
+    /// localized strings shown in the results list; TabKey is the canonical English tab name used to
+    /// locate the target tab in <c>SettingsTabs</c>.</summary>
+    public sealed record SettingsSearchResult(string TabName, string Description, string TabKey);
 }

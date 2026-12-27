@@ -27,7 +27,8 @@
     
     <ScrollViewer Style="{StaticResource SmoothScrollViewer}" 
                   Padding="0,0,12,0">
-        <StackPanel Margin="20,20,20,40">
+        <!-- Capped so sliders and their value readouts stay close together on wide windows. -->
+        <StackPanel Margin="20,20,20,40" MaxWidth="1200" HorizontalAlignment="Left">
             <!-- Header with Icon -->
             <Grid Margin="0,0,0,24">
                 <Grid.ColumnDefinitions>
@@ -104,7 +105,7 @@
                     <TextBlock Text="{Binding SystemControl.TuningConflictBannerText}"
                                FontSize="12"
                                FontWeight="SemiBold"
-                               Foreground="#FFD166"
+                               Foreground="{StaticResource OverwrittenBrush}"
                                TextWrapping="Wrap"/>
                     <ItemsControl ItemsSource="{Binding SystemControl.TuningConflictDetails}" Margin="0,8,0,0">
                         <ItemsControl.ItemTemplate>
@@ -215,7 +216,7 @@
                     </Grid.RowDefinitions>
                     
                     <!-- CPU Header Bar with Live Stats -->
-                    <Border Grid.Row="0" Background="#0A0A12" Padding="20,16">
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceDarkBrush}" Padding="20,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -224,7 +225,7 @@
                             </Grid.ColumnDefinitions>
                             
                             <!-- CPU Vendor Logo -->
-                            <Border Grid.Column="0" Background="#12121A" CornerRadius="8" 
+                            <Border Grid.Column="0" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="8" 
                                     Padding="10" Margin="0,0,16,0" VerticalAlignment="Center">
                                 <Image Width="32" Height="32">
                                     <Image.Style>
@@ -296,7 +297,7 @@
                                                        Foreground="{StaticResource TextPrimaryBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
-                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_Temp}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_Temp}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                     
@@ -312,7 +313,7 @@
                                                        Foreground="{StaticResource TextPrimaryBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
-                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
+                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -341,7 +342,7 @@
                         </Border>
 
                         <!-- Core Voltage Offset - Enhanced Slider -->
-                        <Border Background="#0A0A12" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="100"/>
@@ -352,7 +353,7 @@
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Static loc:Strings.TuningView_CoreOffset}" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="{x:Static loc:Strings.DashboardView_Voltage}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.DashboardView_Voltage}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 
                                 <Slider Grid.Column="1" 
@@ -363,7 +364,7 @@
                                         VerticalAlignment="Center"
                                         Margin="16,0"/>
                                 
-                                <Border Grid.Column="2" Background="#12121A" CornerRadius="4" 
+                                <Border Grid.Column="2" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" 
                                         Padding="8,4" HorizontalAlignment="Right">
                                     <TextBlock Text="{Binding SystemControl.RequestedCoreOffset, StringFormat={}{0} mV}"
                                                FontFamily="{StaticResource MonospaceFontFamily}"
@@ -375,7 +376,7 @@
                         </Border>
 
                         <!-- Second offset channel: L3 cache on Intel, iGPU Curve Optimizer on AMD -->
-                        <Border Background="#0A0A12" CornerRadius="8" Padding="16" Margin="0,0,0,20">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,20">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="100"/>
@@ -386,7 +387,7 @@
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding SystemControl.UndervoltSecondChannelHeader}" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="{Binding SystemControl.UndervoltSecondChannelSubtitle}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{Binding SystemControl.UndervoltSecondChannelSubtitle}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 
                                 <Slider Grid.Column="1" 
@@ -397,7 +398,7 @@
                                         VerticalAlignment="Center"
                                         Margin="16,0"/>
                                 
-                                <Border Grid.Column="2" Background="#12121A" CornerRadius="4" 
+                                <Border Grid.Column="2" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" 
                                         Padding="8,4" HorizontalAlignment="Right">
                                     <TextBlock Text="{Binding SystemControl.RequestedCacheOffset, StringFormat={}{0} mV}"
                                                FontFamily="{StaticResource MonospaceFontFamily}"
@@ -439,7 +440,7 @@
                     </Grid.RowDefinitions>
                     
                     <!-- Header -->
-                    <Border Grid.Row="0" Background="#0A0A12" Padding="20,16">
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceDarkBrush}" Padding="20,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -447,7 +448,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             
-                            <Border Grid.Column="0" Background="#12121A" CornerRadius="8" 
+                            <Border Grid.Column="0" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="8" 
                                     Padding="10" Margin="0,0,16,0" VerticalAlignment="Center">
                                 <Image Width="32" Height="32">
                                     <Image.Style>
@@ -505,7 +506,7 @@
                         </Border>
 
                         <!-- PL1 (Sustained) Slider - Enhanced -->
-                        <Border Background="#0A0A12" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="100"/>
@@ -516,7 +517,7 @@
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Static loc:Strings.TuningView_Pl1Sustained}" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="{x:Static loc:Strings.TuningView_LongTermTdp}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_LongTermTdp}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 
                                 <Slider Grid.Column="1" 
@@ -530,7 +531,7 @@
                                         Margin="16,0"/>
                                 
                                 <StackPanel Grid.Column="2" HorizontalAlignment="Right">
-                                    <Border Background="#12121A" CornerRadius="4" Padding="8,4">
+                                    <Border Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" Padding="8,4">
                                         <TextBlock Text="{Binding SystemControl.CpuPl1Text}"
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="14" FontWeight="Bold"
@@ -538,14 +539,14 @@
                                                    HorizontalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="{Binding SystemControl.CurrentPl1Text}" 
-                                               FontSize="9" Foreground="{StaticResource TextMutedBrush}"
+                                               FontSize="10" Foreground="{StaticResource TextMutedBrush}"
                                                HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
 
                         <!-- PL2 (Burst) Slider - Enhanced -->
-                        <Border Background="#0A0A12" CornerRadius="8" Padding="16" Margin="0,0,0,16">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="100"/>
@@ -556,7 +557,7 @@
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Static loc:Strings.TuningView_Pl2Burst}" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="{x:Static loc:Strings.TuningView_TurboPower}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_TurboPower}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 
                                 <Slider Grid.Column="1" 
@@ -570,7 +571,7 @@
                                         Margin="16,0"/>
                                 
                                 <StackPanel Grid.Column="2" HorizontalAlignment="Right">
-                                    <Border Background="#12121A" CornerRadius="4" Padding="8,4">
+                                    <Border Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" Padding="8,4">
                                         <TextBlock Text="{Binding SystemControl.CpuPl2Text}"
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="14" FontWeight="Bold"
@@ -578,7 +579,7 @@
                                                    HorizontalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="{Binding SystemControl.CurrentPl2Text}" 
-                                               FontSize="9" Foreground="{StaticResource TextMutedBrush}"
+                                               FontSize="10" Foreground="{StaticResource TextMutedBrush}"
                                                HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                 </StackPanel>
                             </Grid>
@@ -637,14 +638,14 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="#0A0A12" Padding="20,16">
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceDarkBrush}" Padding="20,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.Column="0" Background="#12121A" CornerRadius="8"
+                            <Border Grid.Column="0" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="8"
                                     Padding="10" Margin="0,0,16,0" VerticalAlignment="Center">
                                 <Image Width="32" Height="32" Source="pack://application:,,,/Assets/amd.png"/>
                             </Border>
@@ -674,7 +675,7 @@
                             </TextBlock>
                         </Border>
 
-                        <Border Background="#0A0A12" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="120"/>
@@ -683,7 +684,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                     <TextBlock Text="STAPM" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="{x:Static loc:Strings.TuningView_SustainedPower}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_SustainedPower}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 <Slider Grid.Column="1" TickFrequency="1"
                                         Minimum="{Binding SystemControl.AmdStapmLimitMinWatts}"
@@ -691,7 +692,7 @@
                                         Value="{Binding SystemControl.AmdStapmLimitWatts, Mode=TwoWay}"
                                         IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="16,0"/>
                                 <StackPanel Grid.Column="2" HorizontalAlignment="Right">
-                                    <Border Background="#12121A" CornerRadius="4" Padding="8,4">
+                                    <Border Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" Padding="8,4">
                                         <TextBlock Text="{Binding SystemControl.AmdStapmLimitText}" FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="14" FontWeight="Bold" Foreground="#FFB74D" HorizontalAlignment="Center"/>
                                     </Border>
@@ -699,7 +700,7 @@
                             </Grid>
                         </Border>
 
-                        <Border Background="#0A0A12" CornerRadius="8" Padding="16" Margin="0,0,0,16">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="120"/>
@@ -708,13 +709,13 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Static loc:Strings.TuningView_TctlLimit}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="{x:Static loc:Strings.TuningView_ThrottlePoint}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_ThrottlePoint}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 <Slider Grid.Column="1" Minimum="75" Maximum="105" TickFrequency="5"
                                         Value="{Binding SystemControl.AmdTempLimitC, Mode=TwoWay}"
                                         IsSnapToTickEnabled="True" VerticalAlignment="Center" Margin="16,0"/>
                                 <StackPanel Grid.Column="2" HorizontalAlignment="Right">
-                                    <Border Background="#12121A" CornerRadius="4" Padding="8,4">
+                                    <Border Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" Padding="8,4">
                                         <TextBlock Text="{Binding SystemControl.AmdTempLimitText}" FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
                                     </Border>
@@ -800,14 +801,14 @@
                     </Grid.RowDefinitions>
                     
                     <!-- Header -->
-                    <Border Grid.Row="0" Background="#0A0A12" Padding="20,16">
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceDarkBrush}" Padding="20,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             
-                            <Border Grid.Column="0" Background="#12121A" CornerRadius="8" 
+                            <Border Grid.Column="0" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="8" 
                                     Padding="10" Margin="0,0,16,0" VerticalAlignment="Center">
                                 <Image Width="32" Height="32">
                                     <Image.Style>
@@ -836,7 +837,7 @@
                     <StackPanel Grid.Row="1" Margin="24">
                         
                         <!-- TCC Slider - Enhanced -->
-                        <Border Background="#0A0A12" CornerRadius="8" Padding="16" Margin="0,0,0,16">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="100"/>
@@ -847,7 +848,7 @@
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Static loc:Strings.TuningView_TccOffset}" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextMutedBrush}"/>
-                                    <TextBlock Text="{x:Static loc:Strings.TuningView_CReduction}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                    <TextBlock Text="{x:Static loc:Strings.TuningView_CReduction}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </StackPanel>
                                 
                                 <Slider Grid.Column="1" 
@@ -858,7 +859,7 @@
                                         VerticalAlignment="Center"
                                         Margin="16,0"/>
                                 
-                                <Border Grid.Column="2" Background="#12121A" CornerRadius="4" 
+                                <Border Grid.Column="2" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" 
                                         Padding="8,4" HorizontalAlignment="Right">
                                     <TextBlock Text="{Binding SystemControl.RequestedTccOffset, StringFormat={}{0}°C}"
                                                FontFamily="{StaticResource MonospaceFontFamily}"
@@ -959,7 +960,7 @@
                     </Grid.RowDefinitions>
                     
                     <!-- GPU Header Bar with Live Stats -->
-                    <Border Grid.Row="0" Background="#0A0A12" Padding="20,16">
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceDarkBrush}" Padding="20,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -968,7 +969,7 @@
                             </Grid.ColumnDefinitions>
                             
                             <!-- GPU Vendor Logo -->
-                            <Border Grid.Column="0" Background="#12121A" CornerRadius="8" 
+                            <Border Grid.Column="0" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="8" 
                                     Padding="10" Margin="0,0,16,0" VerticalAlignment="Center">
                                 <Image Width="40" Height="40">
                                     <Image.Style>
@@ -1050,7 +1051,7 @@
                                                        Foreground="{StaticResource TextPrimaryBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
-                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_Temp}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
+                                        <TextBlock Text="{x:Static loc:Strings.GeneralView_Temp}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                     
@@ -1066,7 +1067,7 @@
                                                        Foreground="{StaticResource TextPrimaryBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Grid>
-                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
+                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                     
@@ -1084,7 +1085,7 @@
                                                            HorizontalAlignment="Center"/>
                                             </StackPanel>
                                         </Grid>
-                                        <TextBlock Text="{x:Static loc:Strings.TuningView_Clock}" FontSize="9" Foreground="{StaticResource TextMutedBrush}" 
+                                        <TextBlock Text="{x:Static loc:Strings.TuningView_Clock}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"
                                                    HorizontalAlignment="Center" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -1168,7 +1169,7 @@
                         </Border>
                         
                         <!-- Active OC Display - Prominent status bar -->
-                        <Border Background="#0A0A12" 
+                        <Border Background="{StaticResource SurfaceDarkBrush}" 
                                 CornerRadius="8" Padding="16" Margin="0,0,0,20"
                                 Visibility="{Binding SystemControl.GpuNvapiAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <Grid>
@@ -1187,21 +1188,21 @@
                                 
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                     <StackPanel Margin="0,0,24,0">
-                                        <TextBlock Text="{x:Static loc:Strings.TuningView_Core}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"/>
+                                        <TextBlock Text="{x:Static loc:Strings.TuningView_Core}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                                         <TextBlock Text="{Binding SystemControl.GpuCoreClockOffset, StringFormat={}{0:+0;-0;0} MHz}" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="16" FontWeight="Bold"
                                                    Foreground="{StaticResource AccentBrush}"/>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,24,0">
-                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Memory}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"/>
+                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Memory}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                                         <TextBlock Text="{Binding SystemControl.GpuMemoryClockOffset, StringFormat={}{0:+0;-0;0} MHz}" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="16" FontWeight="Bold"
                                                    Foreground="{StaticResource AccentBlueBrush}"/>
                                     </StackPanel>
                                     <StackPanel>
-                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" FontSize="9" Foreground="{StaticResource TextMutedBrush}"/>
+                                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" FontSize="10" Foreground="{StaticResource TextMutedBrush}"/>
                                         <TextBlock Text="{Binding SystemControl.GpuPowerLimitPercent, StringFormat={}{0}%}" 
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
                                                    FontSize="16" FontWeight="Bold"
@@ -1350,7 +1351,7 @@
                             </Border>
 
                             <!-- Power Limit Slider - MSI Afterburner Style -->
-                            <Border Background="#0A0A12" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                            <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="100"/>
@@ -1361,7 +1362,7 @@
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Static loc:Strings.TuningView_PowerLimit_3}" FontSize="10" FontWeight="SemiBold"
                                                    Foreground="{StaticResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding SystemControl.GpuPowerLimitRangeText}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                        <TextBlock Text="{Binding SystemControl.GpuPowerLimitRangeText}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"/>
                                     </StackPanel>
                                     
                                     <Slider Grid.Column="1" 
@@ -1374,7 +1375,7 @@
                                             VerticalAlignment="Center"
                                             Margin="16,0"/>
                                     
-                                    <Border Grid.Column="2" Background="#12121A" CornerRadius="4" 
+                                    <Border Grid.Column="2" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" 
                                             Padding="8,4" HorizontalAlignment="Right">
                                         <TextBlock Text="{Binding SystemControl.GpuPowerLimitPercent, StringFormat={}{0}%}"
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
@@ -1386,7 +1387,7 @@
                             </Border>
 
                             <!-- Core Clock Offset Slider -->
-                            <Border Background="#0A0A12" CornerRadius="8" Padding="16" Margin="0,0,0,12"
+                            <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,12"
                                     Visibility="{Binding SystemControl.GpuOcAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -1398,7 +1399,7 @@
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Static loc:Strings.TuningView_CoreClock}" FontSize="10" FontWeight="SemiBold"
                                                    Foreground="{StaticResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding SystemControl.GpuCoreOffsetRangeText}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                        <TextBlock Text="{Binding SystemControl.GpuCoreOffsetRangeText}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"/>
                                     </StackPanel>
                                     
                                     <Slider Grid.Column="1" 
@@ -1410,7 +1411,7 @@
                                             VerticalAlignment="Center"
                                             Margin="16,0"/>
                                     
-                                    <Border Grid.Column="2" Background="#12121A" CornerRadius="4" 
+                                    <Border Grid.Column="2" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" 
                                             Padding="8,4" HorizontalAlignment="Right">
                                         <TextBlock Text="{Binding SystemControl.GpuCoreClockOffset, StringFormat={}{0:+0;-0;0}}"
                                                    FontFamily="{StaticResource MonospaceFontFamily}"
@@ -1422,7 +1423,7 @@
                             </Border>
 
                             <!-- Memory Clock Offset Slider -->
-                            <Border Background="#0A0A12" CornerRadius="8" Padding="16" Margin="0,0,0,20"
+                            <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="16" Margin="0,0,0,20"
                                     Visibility="{Binding SystemControl.GpuOcAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -1434,7 +1435,7 @@
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Static loc:Strings.TuningView_MemClock}" FontSize="10" FontWeight="SemiBold"
                                                    Foreground="{StaticResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding SystemControl.GpuMemoryOffsetRangeText}" FontSize="9" Foreground="{StaticResource TextTertiaryBrush}"/>
+                                        <TextBlock Text="{Binding SystemControl.GpuMemoryOffsetRangeText}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}"/>
                                     </StackPanel>
                                     
                                     <Slider Grid.Column="1" 
@@ -1446,7 +1447,7 @@
                                             VerticalAlignment="Center"
                                             Margin="16,0"/>
                                     
-                                    <Border Grid.Column="2" Background="#12121A" CornerRadius="4" 
+                                    <Border Grid.Column="2" Background="{StaticResource SurfaceMediumBrush}" CornerRadius="4" 
                                             Padding="8,4" HorizontalAlignment="Right">
                                         <TextBlock Text="{Binding SystemControl.GpuMemoryClockOffset, StringFormat={}{0:+0;-0;0}}"
                                                    FontFamily="{StaticResource MonospaceFontFamily}"

@@ -66,7 +66,7 @@
                     <TextBlock Text="{x:Static loc:Strings.FanControlView_FanThermalControl}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
                                ToolTip="{x:Static loc:Strings.FanControlView_ManageYourLaptopSCoolingPerformanceAllFanC}"/>
                     <TextBlock Text="{Binding FanProfileHeaderHint}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" Margin="0,2,0,0"/>
-                    <Border Background="#1A1A1E" CornerRadius="12" Padding="10,5" Margin="0,8,0,0" HorizontalAlignment="Left">
+                    <Border Background="{StaticResource SurfaceLightBrush}" CornerRadius="12" Padding="10,5" Margin="0,8,0,0" HorizontalAlignment="Left">
                         <Border.Style>
                             <Style TargetType="Border">
                                 <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}"/>
@@ -94,7 +94,7 @@
                 </StackPanel>
                 
                 <!-- Active Mode Badge -->
-                <Border Grid.Column="1" Background="#1A1A1E" CornerRadius="20" Padding="14,8" VerticalAlignment="Center">
+                <Border Grid.Column="1" Background="{StaticResource SurfaceLightBrush}" CornerRadius="20" Padding="14,8" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <Border Style="{StaticResource StatusVisualBadge}" Tag="{Binding FanOwnershipVisualState}" Padding="6,2" Margin="0,0,8,0">
                             <StackPanel Orientation="Horizontal">
@@ -111,7 +111,7 @@
                         </Border>
                         <Border Background="#1A4CAF50" CornerRadius="4" Padding="6,2" Margin="10,0,0,0"
                                 Visibility="{Binding IsCurveActive, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="{x:Static loc:Strings.FanControlView_CurveActive}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                            <TextBlock Text="{x:Static loc:Strings.FanControlView_CurveActive}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
                         </Border>
                     </StackPanel>
                 </Border>
@@ -170,7 +170,7 @@
                 </Grid.RowDefinitions>
                 
                 <!-- Section Header -->
-                <Border Grid.Row="0" Background="#0D0D0F" CornerRadius="8" Padding="14,10" Margin="0,0,0,16">
+                <Border Grid.Row="0" Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,16">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -206,7 +206,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="{x:Static loc:Strings.FanControlView_ForcesAllFansToMaximumRpmUseForHeavyGaming}"
-                                 Margin="0,0,6,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="{x:Static loc:Strings.FanControlView_MaxFanPresetForcesAllFansTo100}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -227,7 +227,7 @@
                             </Border>
                             
                             <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.FanControlView_Max}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Row="2" Text="100%" FontSize="9" FontWeight="SemiBold" Foreground="#FF4444" HorizontalAlignment="Center" Margin="0,2,0,6"/>
+                            <TextBlock Grid.Row="2" Text="100%" FontSize="10" FontWeight="SemiBold" Foreground="#FF4444" HorizontalAlignment="Center" Margin="0,2,0,6"/>
                             
                             <Border Grid.Row="3" Background="#20FF4444" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center"
                                     Visibility="{Binding IsMaxSelected, Converter={StaticResource BoolToVisibility}}">
@@ -244,7 +244,7 @@
                                  Tag="Direct"
                                  IsEnabled="{Binding ManualFanControlAvailable}"
                                  ToolTip="{Binding DirectFanControlTooltip}"
-                                 Margin="3,0,3,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="{x:Static loc:Strings.FanControlView_DirectFixedFanLevelPreset}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -265,11 +265,11 @@
                             </Border>
 
                             <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.FanControlView_Direct}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Row="2" Text="{Binding DirectPresetSubtitle}" FontSize="9" FontWeight="SemiBold" Foreground="#26C6DA" HorizontalAlignment="Center" Margin="0,2,0,6"/>
+                            <TextBlock Grid.Row="2" Text="{Binding DirectPresetSubtitle}" FontSize="10" FontWeight="SemiBold" Foreground="#26C6DA" HorizontalAlignment="Center" Margin="0,2,0,6"/>
 
                             <Border Grid.Row="3" Background="#2026C6DA" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center"
                                     Visibility="{Binding IsConstantSelected, Converter={StaticResource BoolToVisibility}}">
-                                <TextBlock Text="{x:Static loc:Strings.X2_DirectActive}" FontSize="10" FontWeight="Bold" Foreground="#26C6DA"/>
+                                <Path Data="{StaticResource IconCheck}" Fill="#26C6DA" Width="11" Height="11" Stretch="Uniform"/>
                             </Border>
                         </Grid>
                     </RadioButton>
@@ -283,7 +283,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="{x:Static loc:Strings.FanControlView_HighestNonMaxCoolingCurveReserves100FanDut}"
-                                 Margin="3,0,3,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="{x:Static loc:Strings.FanControlView_ExtremeFanPresetHighestNonMaxCoolingCurve}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -304,7 +304,7 @@
                             </Border>
                             
                             <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.FanControlView_Extreme}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Row="2" Text="{Binding ExtremePresetSubtitle}" FontSize="9" FontWeight="SemiBold" Foreground="#64B5F6" HorizontalAlignment="Center" Margin="0,2,0,6"/>
+                            <TextBlock Grid.Row="2" Text="{Binding ExtremePresetSubtitle}" FontSize="10" FontWeight="SemiBold" Foreground="#64B5F6" HorizontalAlignment="Center" Margin="0,2,0,6"/>
                             
                             <Border Grid.Row="3" Background="#2064B5F6" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center"
                                     Visibility="{Binding IsExtremeSelected, Converter={StaticResource BoolToVisibility}}">
@@ -322,7 +322,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="{x:Static loc:Strings.FanControlView_AggressiveFanCurveThatRampsUpQuicklyGoodFo}"
-                                 Margin="3,0,3,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="{x:Static loc:Strings.FanControlView_GamingFanPresetAggressiveRampUpCurve}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -343,7 +343,7 @@
                             </Border>
                             
                             <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.FanControlView_Gaming}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Row="2" Text="{Binding GamingPresetSubtitle}" FontSize="9" FontWeight="SemiBold" Foreground="#9C27B0" HorizontalAlignment="Center" Margin="0,2,0,6"/>
+                            <TextBlock Grid.Row="2" Text="{Binding GamingPresetSubtitle}" FontSize="10" FontWeight="SemiBold" Foreground="#9C27B0" HorizontalAlignment="Center" Margin="0,2,0,6"/>
                             
                             <Border Grid.Row="3" Background="#209C27B0" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center"
                                     Visibility="{Binding IsGamingSelected, Converter={StaticResource BoolToVisibility}}">
@@ -361,7 +361,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="{x:Static loc:Strings.FanControlView_BiosControlledBalancedCurveRecommendedForE}"
-                                 Margin="3,0,3,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="{x:Static loc:Strings.FanControlView_AutoFanPresetBiosControlledBalancedCurve}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -382,7 +382,7 @@
                             </Border>
                             
                             <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.FanControlView_Auto}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Row="2" Text="BIOS" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" Margin="0,2,0,6"/>
+                            <TextBlock Grid.Row="2" Text="BIOS" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" Margin="0,2,0,6"/>
                             
                             <Border Grid.Row="3" Background="#204CAF50" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center"
                                     Visibility="{Binding IsAutoSelected, Converter={StaticResource BoolToVisibility}}">
@@ -400,7 +400,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="{x:Static loc:Strings.FanControlView_PrioritizesQuietOperationFansStayLowUntilT}"
-                                 Margin="3,0,3,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="{x:Static loc:Strings.FanControlView_SilentFanPresetPrioritizesQuietOperation}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -421,7 +421,7 @@
                             </Border>
                             
                             <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.FanControlView_Silent}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Row="2" Text="{x:Static loc:Strings.AdvancedView_Quiet}" FontSize="9" FontWeight="SemiBold" Foreground="#607D8B" HorizontalAlignment="Center" Margin="0,2,0,6"/>
+                            <TextBlock Grid.Row="2" Text="{x:Static loc:Strings.AdvancedView_Quiet}" FontSize="10" FontWeight="SemiBold" Foreground="#607D8B" HorizontalAlignment="Center" Margin="0,2,0,6"/>
                             
                             <Border Grid.Row="3" Background="#20607D8B" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center"
                                     Visibility="{Binding IsSilentSelected, Converter={StaticResource BoolToVisibility}}">
@@ -440,7 +440,7 @@
                                  MouseEnter="PresetCard_MouseEnter"
                                  MouseLeave="PresetCard_MouseLeave"
                                  ToolTip="{Binding CustomCurveTooltip}"
-                                 Margin="6,0,0,0"
+                                 Margin="3,0,3,6"
                                  AutomationProperties.Name="{x:Static loc:Strings.FanControlView_CustomFanPresetUserDefinedCurve}">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -457,22 +457,22 @@
                                         <GradientStop Color="#00FF6B35" Offset="1"/>
                                     </RadialGradientBrush>
                                 </Border.Background>
-                                <Path Data="{StaticResource IconTune}" Fill="#FF6B35" Width="20" Height="20" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Path Data="{StaticResource IconTune}" Fill="{StaticResource ModePerformanceBrush}" Width="20" Height="20" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             
                             <TextBlock Grid.Row="1" Text="{x:Static loc:Strings.FanControlView_Custom}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Row="2" Text="{Binding CustomPresetSubtitle}" FontSize="9" FontWeight="SemiBold" Foreground="#FF6B35" HorizontalAlignment="Center" Margin="0,2,0,6"/>
+                            <TextBlock Grid.Row="2" Text="{Binding CustomPresetSubtitle}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource ModePerformanceBrush}" HorizontalAlignment="Center" Margin="0,2,0,6"/>
                             
                             <Border Grid.Row="3" Background="#20FF6B35" CornerRadius="4" Padding="6,2" HorizontalAlignment="Center"
                                     Visibility="{Binding IsCustomSelected, Converter={StaticResource BoolToVisibility}}">
-                                <Path Data="{StaticResource IconCheck}" Fill="#FF6B35" Width="11" Height="11" Stretch="Uniform"/>
+                                <Path Data="{StaticResource IconCheck}" Fill="{StaticResource ModePerformanceBrush}" Width="11" Height="11" Stretch="Uniform"/>
                             </Border>
                         </Grid>
                     </RadioButton>
                 </UniformGrid>
 
                 <Border Grid.Row="2"
-                        Background="#0D0D0F"
+                        Background="{StaticResource SurfaceDarkBrush}"
                         BorderBrush="#3026C6DA"
                         BorderThickness="1"
                         CornerRadius="8"
@@ -533,7 +533,7 @@
                 <StackPanel Grid.Row="3"
                             Visibility="{Binding ShowCurveEditor, Converter={StaticResource BoolToVisibility}}">
                     <!-- Save Custom Preset -->
-                    <WrapPanel>
+                    <WrapPanel Margin="0,14,0,0">
                         <TextBox Text="{Binding CustomPresetName, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
                                  Style="{StaticResource ModernTextBox}"
                                  Width="130" Height="28" FontSize="10" Padding="6,4"
@@ -556,28 +556,50 @@
                     <WrapPanel Margin="0,10,0,0">
                         <TextBlock Text="{x:Static loc:Strings.FanControlView_Saved}" FontSize="10" VerticalAlignment="Center" Margin="0,0,6,0"
                                    Foreground="{StaticResource TextSecondaryBrush}"/>
-                        <ComboBox ItemsSource="{Binding SavedCustomPresets}"
-                                  SelectedItem="{Binding SelectedPreset}"
-                                  DisplayMemberPath="Name"
-                                  Width="130" Height="28" FontSize="10"
-                                  ToolTip="{x:Static loc:Strings.FanControlView_SelectASavedCustomPresetToLoad}"
-                                  AutomationProperties.Name="{x:Static loc:Strings.FanControlView_SavedCustomPresets}"/>
+                        <Grid Width="160" Height="28">
+                            <ComboBox x:Name="SavedPresetPicker"
+                                      ItemsSource="{Binding SavedCustomPresets}"
+                                      SelectedItem="{Binding SelectedSavedPreset, Mode=TwoWay}"
+                                      DisplayMemberPath="Name"
+                                      IsEnabled="{Binding HasSavedPresets}"
+                                      FontSize="11"
+                                      ToolTip="{x:Static loc:Strings.FanControlView_SelectASavedCustomPresetToLoad}"
+                                      AutomationProperties.Name="{x:Static loc:Strings.FanControlView_SavedCustomPresets}"/>
+                            <!-- An empty box looked like a lost preset while a built-in profile is active -->
+                            <TextBlock IsHitTestVisible="False" FontSize="11" Margin="10,0,28,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextMutedBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{x:Static loc:Strings.FanControlView_ChooseAPreset}"/>
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedItem, ElementName=SavedPresetPicker}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding HasSavedPresets}" Value="False">
+                                                <Setter Property="Text" Value="{x:Static loc:Strings.FanControlView_NoneSavedYet}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
                         <Button Command="{Binding DeleteSelectedPresetCommand}"
-                                Style="{StaticResource ModernButton}"
+                                Style="{StaticResource SecondaryButton}"
                                 Height="28" Padding="6,0" Margin="4,0,0,0"
                                 ToolTip="{x:Static loc:Strings.FanControlView_DeleteTheSelectedCustomPreset}"
                                 AutomationProperties.Name="{x:Static loc:Strings.FanControlView_DeleteSelectedPreset}">
                             <TextBlock Text="🗑️" FontSize="10"/>
                         </Button>
                         <Button Command="{Binding ImportPresetsCommand}"
-                                Style="{StaticResource ModernButton}"
+                                Style="{StaticResource SecondaryButton}"
                                 Height="28" Padding="6,0" Margin="8,0,0,0"
                                 ToolTip="{x:Static loc:Strings.FanControlView_ImportPresetsFromAJsonFile}"
                                 AutomationProperties.Name="{x:Static loc:Strings.FanControlView_ImportPresetsFromFile}">
                             <TextBlock Text="{x:Static loc:Strings.FanControlView_Import}" FontSize="10"/>
                         </Button>
                         <Button Command="{Binding ExportPresetsCommand}"
-                                Style="{StaticResource ModernButton}"
+                                Style="{StaticResource SecondaryButton}"
                                 Height="28" Padding="6,0" Margin="4,0,0,0"
                                 ToolTip="{x:Static loc:Strings.FanControlView_ExportPresetsToAJsonFile}"
                                 AutomationProperties.Name="{x:Static loc:Strings.FanControlView_ExportPresetsToFile}">
@@ -605,7 +627,7 @@
                     </Border>
 
                     <!-- Advanced Settings - Compact -->
-                    <Border Background="#0D0D0F" CornerRadius="8" Padding="12,8" Margin="0,10,0,0">
+                    <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="8" Padding="12,8" Margin="0,10,0,0">
                         <StackPanel>
                             <WrapPanel>
                             <!-- Immediate Apply -->
@@ -959,7 +981,7 @@
                                                 CornerRadius="3"
                                                 Padding="6,3"
                                                 Margin="0,0,6,0">
-                                            <TextBlock FontSize="9">
+                                            <TextBlock FontSize="10">
                                                 <Run Text="{Binding TemperatureC, StringFormat='{}{0}°'}" Foreground="{StaticResource TextPrimaryBrush}"/>
                                                 <Run Text="→" Foreground="{StaticResource TextSecondaryBrush}"/>
                                                 <Run Text="{Binding FanPercent, StringFormat='{}{0}%'}" Foreground="{StaticResource AccentBlueBrush}"/>
@@ -1040,7 +1062,7 @@
                                                 CornerRadius="3"
                                                 Padding="6,3"
                                                 Margin="0,0,6,0">
-                                            <TextBlock FontSize="9">
+                                            <TextBlock FontSize="10">
                                                 <Run Text="{Binding TemperatureC, StringFormat='{}{0}°'}" Foreground="{StaticResource TextPrimaryBrush}"/>
                                                 <Run Text="→" Foreground="{StaticResource TextSecondaryBrush}"/>
                                                 <Run Text="{Binding FanPercent, StringFormat='{}{0}%'}" Foreground="{StaticResource SuccessBrush}"/>

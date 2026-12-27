@@ -11953,4 +11953,115 @@
   <data name="ModelNotes_FB3XXX_VICTUS15" xml:space="preserve">
     <value>GitHub #148 — HP Victus 15-fb3012AX (2025 AMD). Сопоставлено по шаблону «15-fb3»; ProductId, подтверждённого диагностикой, ещё нет. Консервативный профиль Victus: управление вентиляторами/профилями WMI, без прямой записи EC (direct EC writes), резервный механизм тепловой политики WMI (WMI thermal-policy fallback) для Performance/Balanced/Quiet. Пользователь сообщает об отсутствии RGB-клавиатуры.</value>
   </data>
+  <data name="FanControlView_ChooseAPreset" xml:space="preserve">
+    <value>Выберите пресет</value>
+  </data>
+  <data name="FanControlView_NoneSavedYet" xml:space="preserve">
+    <value>Пока нет сохранённых</value>
+  </data>
+  <data name="GeneralView_CpuTrendTooltip" xml:space="preserve">
+    <value>Температура CPU, последние 10 минут</value>
+  </data>
+  <data name="GeneralView_GpuTrendTooltip" xml:space="preserve">
+    <value>Температура GPU, последние 10 минут</value>
+  </data>
+  <data name="GeneralView_MemTrendTooltip" xml:space="preserve">
+    <value>Используемая память, последние 10 минут</value>
+  </data>
+  <data name="Lighting_BackendWmiSupportedPath" xml:space="preserve">
+    <value>Используется WMI-интерфейс клавиатуры HP — поддерживаемый путь для этой клавиатуры.</value>
+  </data>
+  <data name="Lighting_KeyboardCardDescSingleZone" xml:space="preserve">
+    <value>Встроенная в ноутбук однозонная RGB-клавиатура</value>
+  </data>
+  <data name="MainWindow_ExportSettings" xml:space="preserve">
+    <value>Экспортировать настройки</value>
+  </data>
+  <data name="MainWindow_ImportSettings" xml:space="preserve">
+    <value>Импортировать настройки</value>
+  </data>
+  <data name="SC2_RyzenFamilyUnknownFormat" xml:space="preserve">
+    <value>Управление STAPM/Tctl пока недоступно для этого процессора ({0}): OmenCore не распознаёт его семейство и потому не может выбрать безопасные команды SMU.</value>
+  </data>
+  <data name="SettingsSearch_AccentTheme" xml:space="preserve">
+    <value>Акцентная тема</value>
+  </data>
+  <data name="SettingsSearch_AutoSwitchAcBattery" xml:space="preserve">
+    <value>Автопереключение режимов при питании от сети / батареи</value>
+  </data>
+  <data name="SettingsSearch_AutomationRulesExtended" xml:space="preserve">
+    <value>Правила автоматизации по батарее, сети, температуре и бездействию</value>
+  </data>
+  <data name="SettingsSearch_BatteryCareLimit" xml:space="preserve">
+    <value>Лимит заряда для бережного режима батареи</value>
+  </data>
+  <data name="SettingsSearch_BiosWmiReliability" xml:space="preserve">
+    <value>Надёжность WMI BIOS</value>
+  </data>
+  <data name="SettingsSearch_BloatwareRemoval" xml:space="preserve">
+    <value>Удаление предварительно установленного ПО HP</value>
+  </data>
+  <data name="SettingsSearch_EcResetDefaults" xml:space="preserve">
+    <value>Сброс EC к значениям по умолчанию</value>
+  </data>
+  <data name="SettingsSearch_EmergencyMaxFan" xml:space="preserve">
+    <value>Порог аварийной максимальной скорости вентиляторов</value>
+  </data>
+  <data name="SettingsSearch_ExportDiagnostics" xml:space="preserve">
+    <value>Экспорт пакета диагностики</value>
+  </data>
+  <data name="SettingsSearch_FanCleaningDesc" xml:space="preserve">
+    <value>Продувка вентиляторов (удаление пыли)</value>
+  </data>
+  <data name="SettingsSearch_FanHysteresis" xml:space="preserve">
+    <value>Гистерезис вентиляторов</value>
+  </data>
+  <data name="SettingsSearch_GamingHubDetection" xml:space="preserve">
+    <value>Обнаружение OMEN Gaming Hub</value>
+  </data>
+  <data name="SettingsSearch_GlobalHotkeys" xml:space="preserve">
+    <value>Глобальные горячие клавиши</value>
+  </data>
+  <data name="SettingsSearch_ImportExportProfile" xml:space="preserve">
+    <value>Импорт / экспорт профиля настроек</value>
+  </data>
+  <data name="SettingsSearch_InterfaceLanguage" xml:space="preserve">
+    <value>Язык интерфейса</value>
+  </data>
+  <data name="SettingsSearch_MonitoringCadence" xml:space="preserve">
+    <value>Частота опроса и режим низких накладных расходов</value>
+  </data>
+  <data name="SettingsSearch_NotificationsAndTempWarnings" xml:space="preserve">
+    <value>Уведомления и предупреждения о температуре</value>
+  </data>
+  <data name="SettingsSearch_OsdOverlay" xml:space="preserve">
+    <value>Экранное наложение OSD</value>
+  </data>
+  <data name="SettingsSearch_ResetAllDefaults" xml:space="preserve">
+    <value>Сброс всех настроек к значениям по умолчанию</value>
+  </data>
+  <data name="SettingsSearch_RestoreOnStartup" xml:space="preserve">
+    <value>Восстановление последних аппаратных настроек при запуске</value>
+  </data>
+  <data name="SettingsSearch_ThermalProtectionDesc" xml:space="preserve">
+    <value>Тепловая защита и пороги аварийной максимальной скорости вентиляторов</value>
+  </data>
+  <data name="SettingsView_Dismiss" xml:space="preserve">
+    <value>Скрыть</value>
+  </data>
+  <data name="Settings_DiagExportedToStatusFormat" xml:space="preserve">
+    <value>Диагностика экспортирована в {0}. Прикрепите этот ZIP-архив к issue на GitHub для устранения неполадок.</value>
+  </data>
+  <data name="Settings_ProfileExportedToStatusFormat" xml:space="preserve">
+    <value>Профиль экспортирован в {0}</value>
+  </data>
+  <data name="FanControl_StatusFixBeforeSaveFormat" xml:space="preserve">
+    <value>{0} Перед сохранением исправьте эти проблемы.</value>
+  </data>
+  <data name="FanControl_StatusNoCustomCurvesModel" xml:space="preserve">
+    <value>Пользовательские кривые вентиляторов недоступны для этой модели. Используйте вместо них профили вентиляторов OEM.</value>
+  </data>
+  <data name="FanControl_StatusPresetNameRequired" xml:space="preserve">
+    <value>Введите название для этого пресета.</value>
+  </data>
 </root>

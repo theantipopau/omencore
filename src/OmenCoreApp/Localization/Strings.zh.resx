@@ -11953,4 +11953,115 @@
   <data name="ModelNotes_FB3XXX_VICTUS15" xml:space="preserve">
     <value>GitHub #148——HP Victus 15-fb3012AX（2025 AMD）。按“15-fb3”模式匹配；尚无经诊断确认的 ProductId。保守的 Victus 方案：WMI 风扇/方案控制，无直接 EC 写入（direct EC writes），为狂暴/平衡/静音提供 WMI 热策略回退（WMI thermal-policy fallback）。用户报告无 RGB 键盘。</value>
   </data>
+  <data name="FanControlView_ChooseAPreset" xml:space="preserve">
+    <value>选择预设</value>
+  </data>
+  <data name="FanControlView_NoneSavedYet" xml:space="preserve">
+    <value>尚未保存预设</value>
+  </data>
+  <data name="GeneralView_CpuTrendTooltip" xml:space="preserve">
+    <value>CPU 温度，最近 10 分钟</value>
+  </data>
+  <data name="GeneralView_GpuTrendTooltip" xml:space="preserve">
+    <value>GPU 温度，最近 10 分钟</value>
+  </data>
+  <data name="GeneralView_MemTrendTooltip" xml:space="preserve">
+    <value>已用内存，最近 10 分钟</value>
+  </data>
+  <data name="Lighting_BackendWmiSupportedPath" xml:space="preserve">
+    <value>正在使用 HP 的 WMI 键盘接口，这是此键盘受支持的控制方式。</value>
+  </data>
+  <data name="Lighting_KeyboardCardDescSingleZone" xml:space="preserve">
+    <value>笔记本内置的单分区 RGB 键盘</value>
+  </data>
+  <data name="MainWindow_ExportSettings" xml:space="preserve">
+    <value>导出设置</value>
+  </data>
+  <data name="MainWindow_ImportSettings" xml:space="preserve">
+    <value>导入设置</value>
+  </data>
+  <data name="SC2_RyzenFamilyUnknownFormat" xml:space="preserve">
+    <value>此 CPU（{0}）暂不支持 STAPM/Tctl 控制：OmenCore 无法识别其系列，因此不能选择安全的 SMU 命令。</value>
+  </data>
+  <data name="SettingsSearch_AccentTheme" xml:space="preserve">
+    <value>强调色主题</value>
+  </data>
+  <data name="SettingsSearch_AutoSwitchAcBattery" xml:space="preserve">
+    <value>接通/断开电源时自动切换模式</value>
+  </data>
+  <data name="SettingsSearch_AutomationRulesExtended" xml:space="preserve">
+    <value>基于电池、电源、温度与闲置的自动化规则</value>
+  </data>
+  <data name="SettingsSearch_BatteryCareLimit" xml:space="preserve">
+    <value>电池养护充电上限</value>
+  </data>
+  <data name="SettingsSearch_BiosWmiReliability" xml:space="preserve">
+    <value>BIOS WMI 可靠性</value>
+  </data>
+  <data name="SettingsSearch_BloatwareRemoval" xml:space="preserve">
+    <value>移除 HP 预装软件</value>
+  </data>
+  <data name="SettingsSearch_EcResetDefaults" xml:space="preserve">
+    <value>将 EC 重置为默认值</value>
+  </data>
+  <data name="SettingsSearch_EmergencyMaxFan" xml:space="preserve">
+    <value>紧急最高风扇阈值</value>
+  </data>
+  <data name="SettingsSearch_ExportDiagnostics" xml:space="preserve">
+    <value>导出诊断包</value>
+  </data>
+  <data name="SettingsSearch_FanCleaningDesc" xml:space="preserve">
+    <value>风扇清灰（除尘）</value>
+  </data>
+  <data name="SettingsSearch_FanHysteresis" xml:space="preserve">
+    <value>风扇滞回</value>
+  </data>
+  <data name="SettingsSearch_GamingHubDetection" xml:space="preserve">
+    <value>OMEN Gaming Hub 检测</value>
+  </data>
+  <data name="SettingsSearch_GlobalHotkeys" xml:space="preserve">
+    <value>全局热键</value>
+  </data>
+  <data name="SettingsSearch_ImportExportProfile" xml:space="preserve">
+    <value>导入/导出设置方案</value>
+  </data>
+  <data name="SettingsSearch_InterfaceLanguage" xml:space="preserve">
+    <value>界面语言</value>
+  </data>
+  <data name="SettingsSearch_MonitoringCadence" xml:space="preserve">
+    <value>监控频率与低开销模式</value>
+  </data>
+  <data name="SettingsSearch_NotificationsAndTempWarnings" xml:space="preserve">
+    <value>通知与温度告警</value>
+  </data>
+  <data name="SettingsSearch_OsdOverlay" xml:space="preserve">
+    <value>屏幕悬浮显示（OSD）</value>
+  </data>
+  <data name="SettingsSearch_ResetAllDefaults" xml:space="preserve">
+    <value>将所有设置重置为默认值</value>
+  </data>
+  <data name="SettingsSearch_RestoreOnStartup" xml:space="preserve">
+    <value>启动时恢复上次硬件设置</value>
+  </data>
+  <data name="SettingsSearch_ThermalProtectionDesc" xml:space="preserve">
+    <value>过热保护与紧急最高风扇阈值</value>
+  </data>
+  <data name="SettingsView_Dismiss" xml:space="preserve">
+    <value>知道了</value>
+  </data>
+  <data name="Settings_DiagExportedToStatusFormat" xml:space="preserve">
+    <value>诊断已导出到 {0}。排查问题时请将该 ZIP 附到 GitHub issue。</value>
+  </data>
+  <data name="Settings_ProfileExportedToStatusFormat" xml:space="preserve">
+    <value>方案已导出到 {0}</value>
+  </data>
+  <data name="FanControl_StatusFixBeforeSaveFormat" xml:space="preserve">
+    <value>{0} 保存前请先修正这些问题。</value>
+  </data>
+  <data name="FanControl_StatusNoCustomCurvesModel" xml:space="preserve">
+    <value>此机型不支持自定义风扇曲线，请改用 OEM 风扇预设。</value>
+  </data>
+  <data name="FanControl_StatusPresetNameRequired" xml:space="preserve">
+    <value>请先为该预设输入名称。</value>
+  </data>
 </root>

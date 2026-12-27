@@ -658,7 +658,9 @@ namespace OmenCore.ViewModels
         public bool AmdPowerLimitsAvailable =>
             IsAmdCpu &&
             _undervoltService?.Provider is AmdUndervoltProvider amdProvider &&
-            !string.Equals(amdProvider.ActiveBackend, "None", StringComparison.OrdinalIgnoreCase);
+            !string.Equals(amdProvider.ActiveBackend, "None", StringComparison.OrdinalIgnoreCase) &&
+            // An unrecognised family has no validated SMU command set: the firmware refuses every write (#298).
+            amdProvider.Family != RyzenFamily.Unknown;
 
         public bool ShowAmdPowerUnavailableMessage => IsAmdCpu && !AmdPowerLimitsAvailable;
 
@@ -676,6 +678,11 @@ namespace OmenCore.ViewModels
                     if (string.Equals(amdProvider.ActiveBackend, "None", StringComparison.OrdinalIgnoreCase))
                     {
                         return "AMD SMU backend unavailable. Install PawnIO and run OmenCore as administrator to enable STAPM/Tctl control.";
+                    }
+
+                    if (amdProvider.Family == RyzenFamily.Unknown)
+                    {
+                        return string.Format(Strings.SC2_RyzenFamilyUnknownFormat, amdProvider.CpuName);
                     }
 
                     return string.Format(Strings.SC2_BackendRyzenAvailableFormat, amdProvider.ActiveBackend);
@@ -5741,7 +5748,9 @@ namespace OmenCore.ViewModels
                 }
                 else
                 {
-                    _logging.Warn($"AMD power limits partially applied: limits={report}, Temp={tempResult}");
+                    // Nothing was accepted here, so "partially applied" was wrong (#298).
+                    _logging.Warn($"AMD power limits not applied: the SMU accepted none of the limit writes " +
+                                  $"(limits={report}, Temp={tempResult}). Nothing was saved.");
                 }
 
                 // Verify by outcome. A status code cannot tell an accepted write from an effective

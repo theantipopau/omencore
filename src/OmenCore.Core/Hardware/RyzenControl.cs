@@ -214,8 +214,11 @@ namespace OmenCore.Hardware
                 if (CpuModel.Contains("Model 63") || CpuModel.Contains("Model 68"))
                     return RyzenFamily.Rembrandt;
                 if (CpuModel.Contains("Model 97")) return RyzenFamily.RaphaelDragonRange;
-                // Phoenix (Ryzen 7040) - Model 116/117/120 
-                if (CpuModel.Contains("Model 116") || CpuModel.Contains("Model 117") || CpuModel.Contains("Model 120"))
+                // Phoenix (Ryzen 7040) - Model 116/117/120. Model 124 (Ryzen 7 7445HS, #298) uses the same
+                // SMU command set: RyzenAdj treats it as Hawk Point (RyzenAdj #409, PM table 0x4C0009), and the
+                // #298 reporter read the same table version with Phoenix commands.
+                if (CpuModel.Contains("Model 116") || CpuModel.Contains("Model 117") || CpuModel.Contains("Model 120") ||
+                    CpuModel.Contains("Model 124"))
                     return RyzenFamily.Phoenix;
             }
 

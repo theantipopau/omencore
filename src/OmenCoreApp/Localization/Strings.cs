@@ -4374,6 +4374,46 @@ namespace OmenCore.Localization
     public static string ModelNotes_DESKTOP_45L => Get(nameof(ModelNotes_DESKTOP_45L));
     public static string ModelNotes_FAMILY_FALLBACK => Get(nameof(ModelNotes_FAMILY_FALLBACK));
     public static string ModelNotes_FB1XXX_VICTUS15_UNVERIFIED => Get(nameof(ModelNotes_FB1XXX_VICTUS15_UNVERIFIED));
-    public static string ModelNotes_FB3XXX_VICTUS15 => Get(nameof(ModelNotes_FB3XXX_VICTUS15));
+    public static string ModelNotes_FB3XXX_VICTUS15 => Get(nameof(ModelNotes_FB3XXX_VICTUS15));
+    // --- New strings introduced by the upstream 5.0.6 merge (inline status messages,
+    // themed-card readability pass, saved-preset picker, settings-search rework, trend sparklines).
+    public static string FanControlView_ChooseAPreset => Get(nameof(FanControlView_ChooseAPreset));
+    public static string FanControlView_NoneSavedYet => Get(nameof(FanControlView_NoneSavedYet));
+    public static string GeneralView_CpuTrendTooltip => Get(nameof(GeneralView_CpuTrendTooltip));
+    public static string GeneralView_GpuTrendTooltip => Get(nameof(GeneralView_GpuTrendTooltip));
+    public static string GeneralView_MemTrendTooltip => Get(nameof(GeneralView_MemTrendTooltip));
+    public static string Lighting_BackendWmiSupportedPath => Get(nameof(Lighting_BackendWmiSupportedPath));
+    public static string Lighting_KeyboardCardDescSingleZone => Get(nameof(Lighting_KeyboardCardDescSingleZone));
+    public static string MainWindow_ExportSettings => Get(nameof(MainWindow_ExportSettings));
+    public static string MainWindow_ImportSettings => Get(nameof(MainWindow_ImportSettings));
+    public static string SC2_RyzenFamilyUnknownFormat => Get(nameof(SC2_RyzenFamilyUnknownFormat));
+    public static string SettingsSearch_AccentTheme => Get(nameof(SettingsSearch_AccentTheme));
+    public static string SettingsSearch_AutoSwitchAcBattery => Get(nameof(SettingsSearch_AutoSwitchAcBattery));
+    public static string SettingsSearch_AutomationRulesExtended => Get(nameof(SettingsSearch_AutomationRulesExtended));
+    public static string SettingsSearch_BatteryCareLimit => Get(nameof(SettingsSearch_BatteryCareLimit));
+    public static string SettingsSearch_BiosWmiReliability => Get(nameof(SettingsSearch_BiosWmiReliability));
+    public static string SettingsSearch_BloatwareRemoval => Get(nameof(SettingsSearch_BloatwareRemoval));
+    public static string SettingsSearch_EcResetDefaults => Get(nameof(SettingsSearch_EcResetDefaults));
+    public static string SettingsSearch_EmergencyMaxFan => Get(nameof(SettingsSearch_EmergencyMaxFan));
+    public static string SettingsSearch_ExportDiagnostics => Get(nameof(SettingsSearch_ExportDiagnostics));
+    public static string SettingsSearch_FanCleaningDesc => Get(nameof(SettingsSearch_FanCleaningDesc));
+    public static string SettingsSearch_FanHysteresis => Get(nameof(SettingsSearch_FanHysteresis));
+    public static string SettingsSearch_GamingHubDetection => Get(nameof(SettingsSearch_GamingHubDetection));
+    public static string SettingsSearch_GlobalHotkeys => Get(nameof(SettingsSearch_GlobalHotkeys));
+    public static string SettingsSearch_ImportExportProfile => Get(nameof(SettingsSearch_ImportExportProfile));
+    public static string SettingsSearch_InterfaceLanguage => Get(nameof(SettingsSearch_InterfaceLanguage));
+    public static string SettingsSearch_MonitoringCadence => Get(nameof(SettingsSearch_MonitoringCadence));
+    public static string SettingsSearch_NotificationsAndTempWarnings => Get(nameof(SettingsSearch_NotificationsAndTempWarnings));
+    public static string SettingsSearch_OsdOverlay => Get(nameof(SettingsSearch_OsdOverlay));
+    public static string SettingsSearch_ResetAllDefaults => Get(nameof(SettingsSearch_ResetAllDefaults));
+    public static string SettingsSearch_RestoreOnStartup => Get(nameof(SettingsSearch_RestoreOnStartup));
+    public static string SettingsSearch_ThermalProtectionDesc => Get(nameof(SettingsSearch_ThermalProtectionDesc));
+    public static string SettingsView_Dismiss => Get(nameof(SettingsView_Dismiss));
+    public static string Settings_DiagExportedToStatusFormat => Get(nameof(Settings_DiagExportedToStatusFormat));
+    public static string Settings_ProfileExportedToStatusFormat => Get(nameof(Settings_ProfileExportedToStatusFormat));
+    public static string FanControl_StatusFixBeforeSaveFormat => Get(nameof(FanControl_StatusFixBeforeSaveFormat));
+    public static string FanControl_StatusNoCustomCurvesModel => Get(nameof(FanControl_StatusNoCustomCurvesModel));
+    public static string FanControl_StatusPresetNameRequired => Get(nameof(FanControl_StatusPresetNameRequired));
+
     }
 }

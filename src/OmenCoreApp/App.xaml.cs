@@ -392,6 +392,26 @@ namespace OmenCore
                 return;
             }
 
+            // Roadmap I.3: the scheduled watchdog task. Silent unless the last session died without a clean
+            // exit, in which case its fan levels may still be applied: hand them back once. Never while any
+            // other OmenCore process is running (a fresh session may not have written its record yet).
+            if (e.Args.Any(a => string.Equals(a, "--watchdog", StringComparison.OrdinalIgnoreCase)))
+            {
+                var self = System.Diagnostics.Process.GetCurrentProcess();
+                var othersRunning = System.Diagnostics.Process.GetProcessesByName(self.ProcessName).Any(p => p.Id != self.Id);
+                if (!othersRunning)
+                {
+                    SessionSentinel.HandBackFansIfOrphaned(SessionSentinel.DefaultDirectory(), () =>
+                    {
+                        Logging.Initialize();
+                        Logging.Info("--watchdog: the last OmenCore session ended without a clean exit; handing fan control back to the BIOS");
+                        return FanHandback.RestoreToBiosAuto(Logging);
+                    });
+                }
+                Shutdown(0);
+                return;
+            }
+
             // ARP-uninstall handoff. Also before the single-instance check: the entry point must
             // answer even while the main app is already running. See RunUninstallHandoff.
             // base.OnStartup is kept (unlike --restore-fans) because the confirmation dialog

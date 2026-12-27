@@ -74,7 +74,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelMode}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelMode}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding PerformanceMode}" FontSize="12" Foreground="#FFD700" FontFamily="{StaticResource AppFontFamily}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -85,7 +85,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelFans}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelFans}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding FanMode}" FontSize="12" Foreground="#00BFFF" FontFamily="{StaticResource AppFontFamily}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -100,7 +100,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="CPU" FontSize="12" Foreground="#999999" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="CPU" FontSize="12" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding CpuTemp, StringFormat={}{0:F0}°}" FontSize="13" Foreground="{Binding CpuTempColor}" FontFamily="{StaticResource AppFontFamily}" FontWeight="SemiBold"/>
                     <TextBlock Text="~" FontSize="13" Foreground="{StaticResource WarningBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Bold" Margin="1,0,0,0"
@@ -121,7 +121,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.OsdOverlayWindow_CpuClk}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.OsdOverlayWindow_CpuClk}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding CpuClockSpeed}" FontSize="12" Foreground="{DynamicResource InfoLightBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -132,7 +132,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="GPU" FontSize="12" Foreground="#999999" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="GPU" FontSize="12" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding GpuTemp, StringFormat={}{0:F0}°}" FontSize="13" Foreground="{Binding GpuTempColor}" FontFamily="{StaticResource AppFontFamily}" FontWeight="SemiBold"/>
                     <TextBlock Text="  " FontSize="12" Visibility="{Binding ShowGpuLoad, Converter={StaticResource BoolToVisibility}}"/>
@@ -151,7 +151,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.OsdOverlayWindow_GpuClk}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.OsdOverlayWindow_GpuClk}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding GpuClockSpeed}" FontSize="12" Foreground="#00D4FF" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -162,7 +162,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelHotspot}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelHotspot}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding GpuHotspotTemp, StringFormat={}{0:F0}°}" FontSize="13" Foreground="{Binding GpuHotspotTempColor}" FontFamily="{StaticResource AppFontFamily}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -173,7 +173,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelVram}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelVram}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding VramUsage}" FontSize="12" Foreground="#AB47BC" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -184,7 +184,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelPackage}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelPackage}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding PackagePower}" FontSize="12" Foreground="{DynamicResource WarningLightBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -195,7 +195,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelFan}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelFan}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding FanSpeed}" FontSize="12" Foreground="#AAAAAA" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -206,7 +206,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.GeneralView_Ram}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.GeneralView_Ram}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding RamUsage}" FontSize="12" Foreground="#AAAAAA" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -217,7 +217,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelBattery}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelBattery}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding BatteryPercent}" FontSize="12" Foreground="{Binding BatteryColor}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -247,7 +247,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelFrameTime}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelFrameTime}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding FrametimeDisplay}" FontSize="12" Foreground="{DynamicResource SuccessLightBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -258,7 +258,7 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelPing}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.Osd_LabelPing}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <TextBlock Grid.Column="2" Text="{Binding NetworkLatency}" FontSize="12" Foreground="{Binding NetworkLatencyColor}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium" HorizontalAlignment="Right"/>
             </Grid>
             
@@ -269,10 +269,10 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.OsdOverlayWindow_Up}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.OsdOverlayWindow_Up}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding NetworkUpload}" FontSize="12" Foreground="{DynamicResource InfoLightBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
-                    <TextBlock Text="{x:Static loc:Strings.OsdOverlayWindow_Mbps}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                    <TextBlock Text="{x:Static loc:Strings.OsdOverlayWindow_Mbps}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 </StackPanel>
             </Grid>
             
@@ -283,10 +283,10 @@
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*" SharedSizeGroup="MetricValue"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.OsdOverlayWindow_Dn}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                <TextBlock Grid.Column="0" Text="{x:Static loc:Strings.OsdOverlayWindow_Dn}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding NetworkDownload}" FontSize="12" Foreground="{DynamicResource SuccessLightBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
-                    <TextBlock Text="{x:Static loc:Strings.OsdOverlayWindow_Mbps}" FontSize="11" Foreground="#888888" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
+                    <TextBlock Text="{x:Static loc:Strings.OsdOverlayWindow_Mbps}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" FontFamily="{StaticResource AppFontFamily}" FontWeight="Medium"/>
                 </StackPanel>
             </Grid>
             

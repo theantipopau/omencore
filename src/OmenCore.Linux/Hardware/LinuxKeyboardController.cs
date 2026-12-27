@@ -64,7 +64,8 @@ public class LinuxKeyboardController
     {
         IsAvailable = Directory.Exists(HP_WMI_PATH) || Directory.Exists(KEYBOARD_BACKLIGHT_PATH)
             || Directory.Exists(HP_RGB_LIGHTING_PATH)
-            || Directory.Exists(LinuxSysfsPathMap.KeyboardBacklightPathAlt);
+            || Directory.Exists(LinuxSysfsPathMap.KeyboardBacklightPathAlt)
+            || LinuxSysfsPathMap.HasRgbZonesDir;
         HasZoneControl = File.Exists(Path.Combine(HP_WMI_PATH, "keyboard_zones")) || HasRgbLightingZoneFiles()
             || LinuxSysfsPathMap.HasRgbZonesDir || LinuxSysfsPathMap.HasFourZoneColor;
         IsPerKeyRgb = DetectPerKeyRgb();
@@ -168,8 +169,7 @@ public class LinuxKeyboardController
         }
         catch (UnauthorizedAccessException ex)
         {
-            // GitHub #284: the omen-rgb-keyboard udev rule gives the zone files to group "input".
-            LastError = $"{ex.Message} Run with sudo, or add your user to the group that owns the zone files (often \"input\").";
+            LastError = $"{ex.Message} {PermissionHint}";
             return false;
         }
         catch (Exception ex)
@@ -178,6 +178,54 @@ public class LinuxKeyboardController
             return false;
         }
     }
+
+    /// <summary>
+    /// Animation modes the omen-rgb-keyboard driver documents (USAGE.md). GitHub #284's reporter confirmed static,
+    /// breathing, wave, rainbow and pulse on board 8D40. "gradient" is left out: it needs its own colour setup first.
+    /// </summary>
+    public static readonly string[] AnimationModes =
+    {
+        "static", "breathing", "rainbow", "wave", "pulse", "chase", "sparkle", "candle", "aurora", "disco", "spectrum"
+    };
+
+    /// <summary>
+    /// Sets the driver's own keyboard animation and, when given, its speed (1-10). The driver runs the animation,
+    /// so it carries on after this process exits.
+    /// </summary>
+    /// <param name="zonesDir">The driver's rgb_zones directory; null looks it up.</param>
+    public bool SetAnimation(string mode, int? speed, string? zonesDir = null)
+    {
+        LastError = null;
+        zonesDir ??= LinuxSysfsPathMap.RgbZonesDirs.FirstOrDefault(dir => File.Exists(Path.Combine(dir, "animation_mode")));
+        if (zonesDir == null)
+        {
+            LastError = "This keyboard driver has no animation support. It needs the omen-rgb-keyboard driver.";
+            return false;
+        }
+
+        try
+        {
+            // Never create the file: on a real sysfs tree a missing node means the driver lacks the feature.
+            if (speed.HasValue && File.Exists(Path.Combine(zonesDir, "animation_speed")))
+                File.WriteAllText(Path.Combine(zonesDir, "animation_speed"), Math.Clamp(speed.Value, 1, 10).ToString());
+            File.WriteAllText(Path.Combine(zonesDir, "animation_mode"), mode.ToLowerInvariant());
+            return true;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            LastError = $"{ex.Message} {PermissionHint}";
+            return false;
+        }
+        catch (IOException ex)
+        {
+            LastError = ex.Message;
+            return false;
+        }
+    }
+
+    // GitHub #284: the omen-rgb-keyboard udev rule gives the zone files to group "input".
+    private const string PermissionHint =
+        "Run with sudo, or add your user to the group that owns the zone files (often \"input\").";
 
     /// <summary>Why the last zone colour write failed, when the system said why; null otherwise.</summary>
     public string? LastError { get; private set; }

@@ -1,6 +1,6 @@
 ﻿#define MyAppName "OmenCore"
 #ifndef MyAppVersion
-  #define MyAppVersion "5.0.5"
+  #define MyAppVersion "5.0.6"
 #endif
 #ifndef MyPublishDir
   #define MyPublishDir "..\\publish\\win-x64"
@@ -54,6 +54,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "startmenu"; Description: "{cm:TaskStartMenu}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "installpawnio"; Description: "{cm:TaskInstallPawnIO}"; GroupDescription: "{cm:GroupDrivers}"
 Name: "autostart"; Description: "{cm:TaskAutostart}"; GroupDescription: "{cm:GroupStartup}"; Flags: unchecked
+Name: "fanwatchdog"; Description: "{cm:TaskFanWatchdog}"; GroupDescription: "{cm:GroupStartup}"
 
 [Files]
 ; Self-contained app with embedded .NET runtime - no separate .NET installation needed
@@ -74,6 +75,8 @@ Name: "{autodesktop}\\{#MyAppName}"; Filename: "{app}\\{#MyAppExeName}"; Tasks: 
 Filename: "{tmp}\PawnIO_setup.exe"; Parameters: "-install -silent"; StatusMsg: "{cm:StatusInstallingPawnIO}"; Flags: waituntilterminated runhidden; Tasks: installpawnio; Check: not IsPawnIOInstalled
 ; Create scheduled task for autostart if user selected it (runs with elevated privileges)
 Filename: "schtasks"; Parameters: "/create /tn ""OmenCore"" /tr ""\""{app}\\{#MyAppExeName}\"" --minimized"" /sc onlogon /rl highest /f"; Flags: runhidden; Tasks: autostart
+; Roadmap I.3 watchdog: silent unless the last session died without a clean exit, then hands the fans back once
+Filename: "schtasks"; Parameters: "/create /tn ""OmenCore Fan Watchdog"" /tr ""\""{app}\\{#MyAppExeName}\"" --watchdog"" /sc minute /mo 5 /rl highest /f"; Flags: runhidden; Tasks: fanwatchdog
 ; Launch OmenCore with elevation (shellexec verb=runas)
 Filename: "{app}\\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent shellexec runascurrentuser; Verb: runas
 ; In-app updater runs the installer silently and passes /RELAUNCH=1 so the new version opens again (skipifsilent above would otherwise leave the app closed)
@@ -90,6 +93,7 @@ Filename: "taskkill"; Parameters: "/F /IM OmenCore.HardwareWorker.exe"; Flags: r
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--restore-fans"; Flags: runhidden waituntilterminated; RunOnceId: "RestoreFanControl"
 ; Remove scheduled task for autostart
 Filename: "schtasks"; Parameters: "/delete /tn ""OmenCore"" /f"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveOmenCoreTask"
+Filename: "schtasks"; Parameters: "/delete /tn ""OmenCore Fan Watchdog"" /f"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveWatchdogTask"
 
 [UninstallDelete]
 Type: dirifempty; Name: "{app}"
@@ -316,6 +320,11 @@ english.TaskAutostart=Start OmenCore with Windows
 russian.TaskAutostart=Запускать OmenCore вместе с Windows
 turkish.TaskAutostart=OmenCore'u Windows ile başlat
 chinesesimplified.TaskAutostart=开机自动启动 OmenCore
+
+english.TaskFanWatchdog=Hand the fans back to the BIOS if OmenCore is killed or crashes (checks every 5 minutes)
+russian.TaskFanWatchdog=Если OmenCore будет завершён принудительно или упадёт, вернуть управление вентиляторами BIOS (проверка каждые 5 минут)
+turkish.TaskFanWatchdog=OmenCore sonlandırılır veya çökerse fanları BIOS'a geri ver (her 5 dakikada bir denetler)
+chinesesimplified.TaskFanWatchdog=OmenCore 被强制结束或崩溃时，将风扇控制权交还给 BIOS（每 5 分钟检查一次）
 
 english.GroupDrivers=Hardware Drivers:
 russian.GroupDrivers=Драйверы оборудования:

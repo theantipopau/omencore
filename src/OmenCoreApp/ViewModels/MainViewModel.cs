@@ -2060,6 +2060,16 @@ namespace OmenCore.ViewModels
                 {
                     _logging.Warn($"Power automation startup profile apply failed: {ex.Message}");
                 }
+
+                // The saved keyboard colour is applied when the Lighting view-model is created, and that
+                // was lazy, so the restore waited until the RGB page was first opened (#283, 8C9C log:
+                // started 14:48, restored 14:55). When the restore is on, create it now. Its own checks
+                // (RGB category, backlight-was-on, service available) still decide whether anything is written.
+                if (_config.KeyboardLighting?.ApplyOnStartup == true &&
+                    StartupRestorePolicy.IsEnabled(_config, StartupRestoreCategory.Rgb))
+                {
+                    _ = EnsureLightingInitializedAsync();
+                }
             }
             catch (Exception ex)
             {
@@ -3349,7 +3359,11 @@ namespace OmenCore.ViewModels
                             // tray-driven fan mode change applies directly through FanService and
                             // previously never wrote LastFanPresetName, so it silently reverted on
                             // relaunch.
-                            FanControl?.SelectPresetByNameNoApplyAndSave(confirmedModeName);
+                            // A saved curve is confirmed as "Custom" whatever it is called, so select it by its
+                            // own name: with no preset named "Custom" nothing matched, and the Custom page
+                            // showed a blank preset and forgot the choice.
+                            FanControl?.SelectPresetByNameNoApplyAndSave(
+                                targetPreset.IsBuiltIn ? confirmedModeName : targetPreset.Name);
                             CurrentFanMode = confirmedModeName;
                             PushEvent(string.Format(Strings.Main_EventFanModeFormat, DisplayNames.FanPresetName(confirmedModeName)));
                             _notificationService.ShowFanModeChanged(confirmedModeName, Strings.Main_SourceQuickAccess);

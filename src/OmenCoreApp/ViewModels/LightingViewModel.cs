@@ -826,6 +826,11 @@ namespace OmenCore.ViewModels
             string.Equals(KeyboardLightingBackend, "None", StringComparison.Ordinal)
                 ? Strings.Lighting_BackendNone
                 : KeyboardLightingBackend;
+
+        /// <summary>The keyboard card's subtitle; single-zone keyboards were told they had four zones (#283).</summary>
+        public string KeyboardCardDescription => _keyboardLightingService?.ZoneCount == 1
+            ? Strings.Lighting_KeyboardCardDescSingleZone
+            : Strings.LightingView_YourLaptopSBuiltIn4ZoneRgbKeyboard;
         
         /// <summary>
         /// Helpful status/hint message for keyboard lighting.
@@ -839,6 +844,12 @@ namespace OmenCore.ViewModels
                     return Strings.LightingViewModel_KeyboardRgbNotDetected;
                 
                 var backend = KeyboardLightingBackend;
+                // Never point at the EC setting on a board where EC writes are blocked: there it is the
+                // setting that turned the backlight off (#283).
+                if (backend.Contains("WMI") && _keyboardLightingService?.EcKeyboardWritesBlocked == true)
+                {
+                    return Strings.Lighting_BackendWmiSupportedPath;
+                }
                 if (backend.Contains("WMI"))
                 {
                     return Strings.Lighting_BackendWmiHint;
@@ -2467,7 +2478,8 @@ namespace OmenCore.ViewModels
                     // opening a log file most people never look at (Discord field reports kept
                     // asking "RGB isn't changing" for exactly this reason). Surfaced into the same
                     // status text the page already shows.
-                    if (telemetry.WmiSuccessCount == 0 && telemetry.WmiFailureCount > 0)
+                    if (telemetry.WmiSuccessCount == 0 && telemetry.WmiFailureCount > 0 &&
+                        !_keyboardLightingService.EcKeyboardWritesBlocked)
                     {
                         backendHint = Strings.S2_KeyboardNoWmiVerifyHint;
                         _logging.Warn($"💡{backendHint}");

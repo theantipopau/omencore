@@ -11957,4 +11957,115 @@
   <data name="ModelNotes_FB3XXX_VICTUS15" xml:space="preserve">
     <value>GitHub #148 — HP Victus 15-fb3012AX (2025 AMD). Pattern-matched on '15-fb3'; no diagnostics-confirmed ProductId yet. Conservative Victus profile: WMI fan/profile control, no direct EC writes, WMI thermal-policy fallback for Performance/Balanced/Quiet. User reports no RGB keyboard.</value>
   </data>
+  <data name="FanControlView_ChooseAPreset" xml:space="preserve">
+    <value>Choose a preset</value>
+  </data>
+  <data name="FanControlView_NoneSavedYet" xml:space="preserve">
+    <value>None saved yet</value>
+  </data>
+  <data name="GeneralView_CpuTrendTooltip" xml:space="preserve">
+    <value>CPU temperature, last 10 minutes</value>
+  </data>
+  <data name="GeneralView_GpuTrendTooltip" xml:space="preserve">
+    <value>GPU temperature, last 10 minutes</value>
+  </data>
+  <data name="GeneralView_MemTrendTooltip" xml:space="preserve">
+    <value>Memory in use, last 10 minutes</value>
+  </data>
+  <data name="Lighting_BackendWmiSupportedPath" xml:space="preserve">
+    <value>Using HP's WMI keyboard interface, the supported path for this keyboard.</value>
+  </data>
+  <data name="Lighting_KeyboardCardDescSingleZone" xml:space="preserve">
+    <value>Your laptop's built-in single-zone RGB keyboard</value>
+  </data>
+  <data name="MainWindow_ExportSettings" xml:space="preserve">
+    <value>Export settings</value>
+  </data>
+  <data name="MainWindow_ImportSettings" xml:space="preserve">
+    <value>Import settings</value>
+  </data>
+  <data name="SC2_RyzenFamilyUnknownFormat" xml:space="preserve">
+    <value>STAPM/Tctl control is not available yet for this CPU ({0}): OmenCore does not recognise its family, so it cannot pick safe SMU commands.</value>
+  </data>
+  <data name="SettingsSearch_AccentTheme" xml:space="preserve">
+    <value>Accent theme</value>
+  </data>
+  <data name="SettingsSearch_AutoSwitchAcBattery" xml:space="preserve">
+    <value>Auto-switch modes on AC / battery</value>
+  </data>
+  <data name="SettingsSearch_AutomationRulesExtended" xml:space="preserve">
+    <value>Battery, AC, temperature and idle automation rules</value>
+  </data>
+  <data name="SettingsSearch_BatteryCareLimit" xml:space="preserve">
+    <value>Battery care charge limit</value>
+  </data>
+  <data name="SettingsSearch_BiosWmiReliability" xml:space="preserve">
+    <value>BIOS WMI reliability</value>
+  </data>
+  <data name="SettingsSearch_BloatwareRemoval" xml:space="preserve">
+    <value>HP bloatware removal</value>
+  </data>
+  <data name="SettingsSearch_EcResetDefaults" xml:space="preserve">
+    <value>Reset EC to defaults</value>
+  </data>
+  <data name="SettingsSearch_EmergencyMaxFan" xml:space="preserve">
+    <value>Emergency max-fan threshold</value>
+  </data>
+  <data name="SettingsSearch_ExportDiagnostics" xml:space="preserve">
+    <value>Export diagnostics bundle</value>
+  </data>
+  <data name="SettingsSearch_FanCleaningDesc" xml:space="preserve">
+    <value>Fan cleaning (dust expulsion)</value>
+  </data>
+  <data name="SettingsSearch_FanHysteresis" xml:space="preserve">
+    <value>Fan hysteresis</value>
+  </data>
+  <data name="SettingsSearch_GamingHubDetection" xml:space="preserve">
+    <value>OMEN Gaming Hub detection</value>
+  </data>
+  <data name="SettingsSearch_GlobalHotkeys" xml:space="preserve">
+    <value>Global hotkeys</value>
+  </data>
+  <data name="SettingsSearch_ImportExportProfile" xml:space="preserve">
+    <value>Import / export settings profile</value>
+  </data>
+  <data name="SettingsSearch_InterfaceLanguage" xml:space="preserve">
+    <value>Interface language</value>
+  </data>
+  <data name="SettingsSearch_MonitoringCadence" xml:space="preserve">
+    <value>Monitoring cadence and low overhead mode</value>
+  </data>
+  <data name="SettingsSearch_NotificationsAndTempWarnings" xml:space="preserve">
+    <value>Notifications and temperature warnings</value>
+  </data>
+  <data name="SettingsSearch_OsdOverlay" xml:space="preserve">
+    <value>On-screen display overlay</value>
+  </data>
+  <data name="SettingsSearch_ResetAllDefaults" xml:space="preserve">
+    <value>Reset all settings to defaults</value>
+  </data>
+  <data name="SettingsSearch_RestoreOnStartup" xml:space="preserve">
+    <value>Restore last hardware settings on startup</value>
+  </data>
+  <data name="SettingsSearch_ThermalProtectionDesc" xml:space="preserve">
+    <value>Thermal protection and emergency max-fan thresholds</value>
+  </data>
+  <data name="SettingsView_Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Settings_DiagExportedToStatusFormat" xml:space="preserve">
+    <value>Diagnostics exported to {0}. Attach this ZIP to a GitHub issue for troubleshooting.</value>
+  </data>
+  <data name="Settings_ProfileExportedToStatusFormat" xml:space="preserve">
+    <value>Profile exported to {0}</value>
+  </data>
+  <data name="FanControl_StatusFixBeforeSaveFormat" xml:space="preserve">
+    <value>{0} Please fix the issues before saving.</value>
+  </data>
+  <data name="FanControl_StatusNoCustomCurvesModel" xml:space="preserve">
+    <value>Custom fan curves are unavailable for this model. Use the OEM fan profiles instead.</value>
+  </data>
+  <data name="FanControl_StatusPresetNameRequired" xml:space="preserve">
+    <value>Please enter a name for the preset.</value>
+  </data>
 </root>

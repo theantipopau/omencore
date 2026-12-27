@@ -80,6 +80,12 @@ namespace OmenCoreApp.Tests.Services
             public bool VerifyMaxApplied(out string details) { details = ""; return true; }
         }
 
+        private static void BackdateEmergency(FanService fanService)
+        {
+            typeof(FanService).GetField("_thermalEmergencySince", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .SetValue(fanService, DateTime.UtcNow.AddSeconds(-11));
+        }
+
         [Fact]
         public void ThermalProtection_DisabledByDefault_DoesNotInterfere()
         {
@@ -103,7 +109,7 @@ namespace OmenCoreApp.Tests.Services
         }
 
         [Fact]
-        public void ThermalProtection_EmergencyThreshold_RaisesOnTheSecondConsecutiveSample()
+        public void ThermalProtection_EmergencyThreshold_RaisesOnTheSecondSampleHeldTenSeconds()
         {
             // At 95°C (emergency), thermal protection activates on the second consecutive poll (5.0.1, #222/#249:
             // a single 2-3 s Tctl spike or a mis-chosen ACPI zone sample used to force 100 % on its own)
@@ -125,11 +131,12 @@ namespace OmenCoreApp.Tests.Services
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             method.Should().NotBeNull();
             method!.Invoke(fanService, new object[] { 95.0, 50.0 });
+            BackdateEmergency(fanService); // held 11 s, past the 10 s confirmation (#286)
             fanService.IsThermalProtectionActive.Should().BeFalse("one sample at 95°C is not yet an emergency");
             controller.SetFanSpeedCalls.Should().BeEmpty();
 
             method.Invoke(fanService, new object[] { 95.0, 50.0 });
-            fanService.IsThermalProtectionActive.Should().BeTrue("thermal protection should activate at 95°C on the second sample");
+            fanService.IsThermalProtectionActive.Should().BeTrue("thermal protection should activate at 95°C on the second sample once held 10 s");
             controller.SetFanSpeedCalls.Should().Contain(100, "emergency should immediately command 100% fan speed");
 
             logging.Dispose();
@@ -188,6 +195,7 @@ namespace OmenCoreApp.Tests.Services
 
             // First two calls activate thermal protection (emergency needs two consecutive samples)
             method!.Invoke(fanService, new object[] { 95.0, 50.0 });
+            BackdateEmergency(fanService); // held 11 s, past the 10 s confirmation (#286)
             method.Invoke(fanService, new object[] { 95.0, 50.0 });
             int callsAfterFirst = controller.SetFanSpeedCallCount;
             callsAfterFirst.Should().Be(1, "first emergency should command fan speed");
@@ -322,6 +330,7 @@ namespace OmenCoreApp.Tests.Services
 
             // Activate thermal protection at 95°C (two consecutive samples)
             method!.Invoke(fanService, new object[] { 95.0, 50.0 });
+            BackdateEmergency(fanService); // held 11 s, past the 10 s confirmation (#286)
             method.Invoke(fanService, new object[] { 95.0, 50.0 });
             fanService.IsThermalProtectionActive.Should().BeTrue();
 
@@ -364,6 +373,7 @@ namespace OmenCoreApp.Tests.Services
             var method = typeof(FanService).GetMethod("CheckThermalProtection",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             method!.Invoke(fanService, new object[] { 96.0, 42.0 });
+            BackdateEmergency(fanService); // held 11 s, past the 10 s confirmation (#286)
             method.Invoke(fanService, new object[] { 96.0, 42.0 });
 
             var entry = fanService.GetCommandHistorySnapshot()

@@ -116,5 +116,23 @@ namespace OmenCoreApp.Tests.Services.KeyboardLighting
             delayCalls.Should().Equal(150, 500);
             retryReads.Should().BeEmpty();
         }
+
+        [Theory]
+        [InlineData(1, true)]   // #283, 8C9C: a one-zone write sets Z0 only, the other slots keep old values
+        [InlineData(4, false)]  // a four-zone write still has to match every slot
+        public async Task VerifyColorReadbackWithRetriesAsync_ComparesOnlyDeclaredZones(int zoneCount, bool expectedMatch)
+        {
+            var expected = new[] { Color.FromArgb(0, 255, 0), Color.Black, Color.Black, Color.Black };
+            var readBack = new[] { Color.FromArgb(0, 255, 0), Color.White, Color.White, Color.White };
+
+            var result = await WmiBiosBackend.VerifyColorReadbackWithRetriesAsync(
+                expected,
+                readBack,
+                () => Task.FromResult<Color[]?>(readBack),
+                _ => Task.CompletedTask,
+                zoneCount);
+
+            result.ColorsMatch.Should().Be(expectedMatch);
+        }
     }
 }

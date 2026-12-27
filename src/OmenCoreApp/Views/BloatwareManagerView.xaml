@@ -264,7 +264,7 @@
                               Background="{StaticResource SurfaceDarkBrush}" BorderBrush="{StaticResource BorderBrush}">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Remove}" Width="60">
+                                <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Remove}" Width="84">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
                                             <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -273,7 +273,7 @@
                                 </GridViewColumn>
                                 <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_App}" Width="220" DisplayMemberBinding="{Binding Name}"/>
                                 <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Risk_X}" Width="70" DisplayMemberBinding="{Binding Risk}"/>
-                                <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Est}" Width="60" DisplayMemberBinding="{Binding EstimatedText}"/>
+                                <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_Est}" Width="70" DisplayMemberBinding="{Binding EstimatedText}"/>
                                 <GridViewColumn Header="{x:Static loc:Strings.BloatwareManagerView_DependencyHint}" Width="280" DisplayMemberBinding="{Binding DependencyHint}"/>
                             </GridView>
                         </ListView.View>
@@ -366,7 +366,7 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock FontSize="9" FontWeight="Bold">
+                                            <TextBlock FontSize="10" FontWeight="Bold">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Text" Value="{x:Static loc:Strings.Setter_Installed}"/>
@@ -455,7 +455,7 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            <TextBlock Text="{Binding RemovalRisk, Converter={StaticResource RiskLevelDisplay}}" FontSize="9" FontWeight="Bold" Foreground="White"/>
+                                            <TextBlock Text="{Binding RemovalRisk, Converter={StaticResource RiskLevelDisplay}}" FontSize="10" FontWeight="Bold" Foreground="White"/>
                                         </Border>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
