@@ -1,3 +1,4 @@
+using OmenCore.Localization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -30,7 +31,7 @@ namespace OmenCore.Views
             var fb = _config?.EcDevicePath;
             if (!string.IsNullOrWhiteSpace(fb))
             {
-                FanBackendText.Text = "EC (Embedded Controller)";
+                FanBackendText.Text = Strings.L2_EcEmbeddedController;
                 FanBackendDot.Fill = (Brush)FindResource("SuccessBrush");
             }
             else
@@ -39,9 +40,9 @@ namespace OmenCore.Views
                 FanBackendDot.Fill = (Brush)FindResource("WarningBrush");
             }
 
-            MonitoringText.Text = "Hardware monitoring active";
+            MonitoringText.Text = Strings.Onboarding_MonitoringActive;
             MonitoringDot.Fill = (Brush)FindResource("SuccessBrush");
-            DriverText.Text = "Check Settings → Status for driver details";
+            DriverText.Text = Strings.Onboarding_DriverCheckHint;
             DriverDot.Fill = (Brush)FindResource("TextTertiaryBrush");
         }
 

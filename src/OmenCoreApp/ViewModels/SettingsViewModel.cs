@@ -1,4 +1,5 @@
 using System;
+using OmenCore.Localization;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -79,7 +80,7 @@ namespace OmenCore.ViewModels
         private string _batteryFanPreset = "Quiet";
         private string _batteryPerformanceMode = "Silent";
         
-        private string _fanCleaningStatusText = "Checking hardware...";
+        private string _fanCleaningStatusText = Strings.Settings_CheckingHardware;
         private string _fanCleaningStatusIcon = "M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2Z";
         private Brush _fanCleaningStatusColor = Brushes.Gray;
         private bool _canStartFanCleaning;
@@ -89,20 +90,20 @@ namespace OmenCore.ViewModels
         private CancellationTokenSource? _fanCleaningCts;
         
         // Driver status fields
-        private string _driverStatusText = "Checking...";
+        private string _driverStatusText = Strings.Settings_Checking;
         private string _driverStatusDetail = "";
         private Brush _driverStatusColor = Brushes.Gray;
         
         // System status fields for Settings view
-        private string _fanBackend = "Detecting...";
+        private string _fanBackend = Strings.Settings_Detecting;
         private bool _secureBootEnabled;
         private bool _pawnIOAvailable;
         private bool _oghInstalled;
-        private string _resumeRecoveryStatus = "No recent resume activity";
-        private string _resumeRecoverySummary = "No suspend/resume recovery timeline recorded yet.";
-        private string _resumeRecoveryTimeline = "No timeline recorded yet.";
-        private string _resumeRecoveryLastUpdated = "No recent resume event";
-        private string _modelIdentitySummary = "Model identity has not been analyzed yet.";
+        private string _resumeRecoveryStatus = Strings.SettingsViewModel_NoRecentResumeActivity;
+        private string _resumeRecoverySummary = Strings.SettingsViewModel_NoTimelineSummary;
+        private string _resumeRecoveryTimeline = Strings.SettingsViewModel_NoTimelineRecorded;
+        private string _resumeRecoveryLastUpdated = Strings.SettingsViewModel_NoRecentResumeEvent;
+        private string _modelIdentitySummary = Strings.Settings_ModelNotAnalyzed;
         private string _modelIdentityResolvedModel = "Unknown";
         private string _modelIdentityResolutionSource = "Unknown";
         private string _modelIdentityConfidence = "Unknown";
@@ -122,7 +123,7 @@ namespace OmenCore.ViewModels
         private string _latestBiosVersion = "";
         private bool _biosUpdateAvailable;
         private string _biosDownloadUrl = "";
-        private string _biosCheckStatus = "Not checked";
+        private string _biosCheckStatus = Strings.Settings_BiosNotChecked;
         private bool _isBiosCheckInProgress;
         private Brush _biosStatusColor = Brushes.Gray;
         
@@ -258,9 +259,13 @@ namespace OmenCore.ViewModels
                 }
             });
 
-            // Load schedule rules from config
+            // Load schedule rules from config; legacy display-name values ("静音"/"Тихий"/…)
+            // persisted before the display/value split are re-normalized to canonical keys.
             foreach (var rule in _config.ScheduleRules)
+            {
+                OmenCore.Utils.ScheduleRuleCompat.NormalizeLegacyDisplayValues(rule);
                 ScheduleRules.Add(rule);
+            }
 
             foreach (var rule in _config.AutomationRules)
             {
@@ -348,22 +353,29 @@ namespace OmenCore.ViewModels
 
         public bool ShowAdvancedControls => !_liteModeEnabled;
 
-        public string[] QuickAccessActionOptions => new[] { "Display Off", "Lock Windows", "Disabled" };
+        public string[] QuickAccessActionOptions => new[]
+        {
+            Strings.SettingsView_QuickActionDisplayOff,
+            Strings.SettingsView_QuickActionLockWindows,
+            Strings.SettingsView_QuickActionDisabled
+        };
 
         public string QuickAccessAction
         {
             get => _config.QuickAccessAction switch
             {
-                "LockWindows" => "Lock Windows",
-                "Disabled" => "Disabled",
-                _ => "Display Off"
+                "LockWindows" => Strings.SettingsView_QuickActionLockWindows,
+                "Disabled" => Strings.SettingsView_QuickActionDisabled,
+                _ => Strings.SettingsView_QuickActionDisplayOff
             };
             set
             {
                 var normalized = value switch
                 {
-                    "Lock Windows" => "LockWindows",
+                    "LockWindows" or "Lock Windows" => "LockWindows",
+                    var s when s == Strings.SettingsView_QuickActionLockWindows => "LockWindows",
                     "Disabled" => "Disabled",
+                    var s when s == Strings.SettingsView_QuickActionDisabled => "Disabled",
                     _ => "DisplayOff"
                 };
 
@@ -577,9 +589,9 @@ namespace OmenCore.ViewModels
         public string StartupHardwareRestoreStatus => EnableStartupHardwareRestore
             ? $"{StartupRestorePolicy.BuildSummary(BuildStartupRestorePreviewConfig())}. " +
               (AllowStartupRestoreOnOmen16OrVictus
-                  ? "OMEN 16/Victus guardrail override is enabled."
-                  : "OMEN 16/Victus guardrail override is off.")
-            : "Disabled";
+                  ? Strings.Settings_GuardrailOverrideOn
+                  : Strings.Settings_GuardrailOverrideOff)
+            : Strings.Settings_RestoreDisabled;
 
         private AppConfig BuildStartupRestorePreviewConfig() => new()
         {
@@ -624,6 +636,8 @@ namespace OmenCore.ViewModels
         /// <summary>
         /// Selected UI language code. Applied on the next launch (see <c>AppConfig.Language</c>);
         /// the Settings row says so, so a user is not left wondering why nothing changed yet.
+        /// Synced into the uninstall registry entry immediately, so uninstall/repair follow the
+        /// choice even before the app restarts (see <c>InstallerLanguageSync</c>).
         /// </summary>
         public string SelectedLanguage
         {
@@ -636,12 +650,17 @@ namespace OmenCore.ViewModels
                     _language = normalized;
                     OnPropertyChanged();
                     SaveSettings();
+                    OmenCore.Utils.InstallerLanguageSync.Sync(normalized);
                 }
             }
         }
 
         public System.Collections.Generic.IReadOnlyList<OmenCore.Localization.LanguageOption> LanguageOptions =>
-            OmenCore.Localization.Language.Supported;
+            OmenCore.Localization.Language.Supported
+                .Select(option => option.Code == OmenCore.Localization.Language.SystemDefault
+                    ? option with { Name = Strings.Language_SystemDefault }
+                    : option)
+                .ToList();
 
         /// <summary>
         /// Display scale for the shell. Applies immediately (the window owns the transform) and is
@@ -706,6 +725,8 @@ namespace OmenCore.ViewModels
 
         #region Monitoring Settings
 
+        public string HistoryCountText => string.Format(Strings.Settings_HistoryCountFormat, HistoryCount);
+
         public int HistoryCount
         {
             get => _historyCount;
@@ -715,6 +736,7 @@ namespace OmenCore.ViewModels
                 {
                     _historyCount = value;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(HistoryCountText));
                     SaveSettings();
                 }
             }
@@ -757,16 +779,36 @@ namespace OmenCore.ViewModels
                 var intervalMs = _hardwareMonitoringService?.CurrentCadenceIntervalMs ?? 0;
                 return intervalMs switch
                 {
-                    1000 => "Active (1s)",
-                    5000 => "Idle background (5s)",
-                    10000 => "Tray-only ultra-low (10s)",
-                    > 0 => $"Custom ({intervalMs} ms)",
-                    _ => "Initializing"
+                    1000 => Strings.Settings_MonitorActive1s,
+                    5000 => Strings.Settings_MonitorIdle5s,
+                    10000 => Strings.Settings_MonitorTrayOnly10s,
+                    > 0 => string.Format(Strings.Settings_MonitorCustomFormat, intervalMs),
+                    _ => Strings.Settings_MonitorInitializing
                 };
             }
         }
 
-        public string MonitoringCadenceReason => _hardwareMonitoringService?.CurrentCadenceReason ?? "Cadence unavailable";
+        public string MonitoringCadenceReason =>
+            LocalizeCadenceReason(_hardwareMonitoringService?.CurrentCadenceReason);
+
+        /// <summary>Maps Core's canonical cadence reason codes to UI sentences; unknown text passes through.</summary>
+        private static string LocalizeCadenceReason(string? reason)
+        {
+            if (string.IsNullOrWhiteSpace(reason)) return Strings.Settings_CadenceReasonUnavailable;
+            var colon = reason.IndexOf(':');
+            var code = colon > 0 ? reason.Substring(0, colon).Trim() : reason.Trim();
+            return code switch
+            {
+                "overlay-realtime" => Strings.Settings_CadenceReasonOverlay,
+                "gpu-deep-idle" => Strings.Settings_CadenceReasonGpuIdle,
+                "low-overhead/tray-only" => Strings.Settings_CadenceReasonLowOverheadTray,
+                "low-overhead" => Strings.Settings_CadenceReasonLowOverhead,
+                "ui-active" => Strings.Settings_CadenceReasonUiActive,
+                "tray-only" => Strings.Settings_CadenceReasonTrayOnly,
+                "idle-background" => Strings.Settings_CadenceReasonIdleBackground,
+                _ => reason
+            };
+        }
 
         public string MonitoringCadenceBlockers
         {
@@ -778,39 +820,39 @@ namespace OmenCore.ViewModels
 
                 if (!lowOverheadEnabled)
                 {
-                    blockers.Add("Low overhead mode disabled");
+                    blockers.Add(Strings.Settings_BlockerLowOverheadOff);
                 }
 
                 if (transition != null)
                 {
                     if (transition.UiWindowActive)
                     {
-                        blockers.Add("Main window active");
+                        blockers.Add(Strings.Settings_BlockerWindowActive);
                     }
 
                     if (transition.OverlayRealtimeMode)
                     {
-                        blockers.Add("OSD visible");
+                        blockers.Add(Strings.Settings_BlockerOsdVisible);
                     }
                 }
 
                 if (_fanService?.IsDiagnosticModeActive == true)
                 {
-                    blockers.Add("Fan diagnostics active");
+                    blockers.Add(Strings.Settings_BlockerFanDiag);
                 }
 
                 if (_fanService?.IsCurveActive == true)
                 {
-                    blockers.Add("Fan curve active");
+                    blockers.Add(Strings.Settings_BlockerCurve);
                 }
 
                 if (_fanService?.IsHoldActive == true)
                 {
-                    blockers.Add("Fan hold active");
+                    blockers.Add(Strings.Settings_BlockerHold);
                 }
 
                 return blockers.Count == 0
-                    ? "None - ultra-low cadence eligible when the app is hidden to tray"
+                    ? Strings.Settings_BlockerNone
                     : string.Join(", ", blockers.Distinct(StringComparer.Ordinal));
             }
         }
@@ -861,10 +903,13 @@ namespace OmenCore.ViewModels
                 {
                     _hardwareWorkerOrphanTimeoutMinutes = Math.Clamp(value, 1, 60);
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(HardwareWorkerOrphanTimeoutDisplay));
                     SaveSettings();
                 }
             }
         }
+
+        public string HardwareWorkerOrphanTimeoutDisplay => string.Format(Strings.SettingsView_MinutesFormat, HardwareWorkerOrphanTimeoutMinutes);
 
         #endregion
 
@@ -974,6 +1019,46 @@ namespace OmenCore.ViewModels
         public string[] FanPresetOptions => new[] { "Auto", "Quiet", "Extreme", "Max" };
         public string[] PerformanceModeOptions => new[] { "Silent", "Balanced", "Performance", "Turbo" };
 
+        /// <summary>
+        /// Options for the schedule-rule dropdowns: the presets/modes actually configured in
+        /// config.json, plus the leading "no change" entry. Driven by data instead of a hardcoded
+        /// list, so a stored value always resolves to a real preset name. The previous inline
+        /// ComboBoxItems offered names like "Silent"/"Gaming" that no performance mode or fan
+        /// preset carries (defaults are Quiet/Balanced/Performance/Turbo|Max), so a saved choice
+        /// could never be restored.
+        /// </summary>
+        // The fan list also carries the built-in "Auto" preset (FanService applies it at
+        // runtime; it is not persisted in config.FanPresets) because a new rule's stock value
+        // is "Auto" and the row must show it instead of an empty box.
+        public System.Collections.Generic.IReadOnlyList<string> ScheduleFanPresetOptions =>
+            BuildScheduleTokenOptions(new[] { "Auto" }.Concat(
+                _config.FanPresets?.Select(p => p.Name) ?? System.Linq.Enumerable.Empty<string>()));
+
+        /// <summary>Same as <see cref="ScheduleFanPresetOptions"/>, for performance modes.</summary>
+        public System.Collections.Generic.IReadOnlyList<string> SchedulePerformanceModeOptions =>
+            BuildScheduleTokenOptions(_config.PerformanceModes?.Select(m => m.Name));
+
+        private static System.Collections.Generic.IReadOnlyList<string> BuildScheduleTokenOptions(
+            System.Collections.Generic.IEnumerable<string?>? names)
+        {
+            // "" first = the "no change" entry; configured names keep their order, blanks and
+            // case-duplicates are dropped.
+            var list = new System.Collections.Generic.List<string> { string.Empty };
+            if (names != null)
+            {
+                foreach (var name in names)
+                {
+                    if (!string.IsNullOrWhiteSpace(name) &&
+                        !list.Exists(existing => string.Equals(existing, name, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        list.Add(name);
+                    }
+                }
+            }
+
+            return list;
+        }
+
         private string _currentPowerStatus = "Unknown";
         public string CurrentPowerStatus
         {
@@ -997,8 +1082,8 @@ namespace OmenCore.ViewModels
             {
                 var powerStatus = System.Windows.Forms.SystemInformation.PowerStatus;
                 CurrentPowerStatus = powerStatus.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online
-                    ? "⚡ AC Power Connected"
-                    : "🔋 On Battery";
+                    ? "⚡ " + Strings.SettingsViewModel_AcPowerConnected
+                    : "🔋 " + Strings.SettingsViewModel_OnBattery;
             }
             catch
             {
@@ -1118,6 +1203,8 @@ namespace OmenCore.ViewModels
         /// <summary>
         /// Startup window (seconds) during which safe mode may auto-activate.
         /// </summary>
+        public string StartupSafeModeWindowSecondsText => string.Format(Strings.Settings_SecondsFormat, StartupSafeModeWindowSeconds);
+
         public int StartupSafeModeWindowSeconds
         {
             get => _config.Features?.StartupSafeModeWindowSeconds ?? 180;
@@ -1129,6 +1216,7 @@ namespace OmenCore.ViewModels
                 {
                     _config.Features.StartupSafeModeWindowSeconds = clamped;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(StartupSafeModeWindowSecondsText));
                     SaveSettings();
                 }
             }
@@ -1525,7 +1613,22 @@ namespace OmenCore.ViewModels
         // Key = the string stored in config, Value = what the list shows. ToggleFanMode and
         // TogglePerformanceMode are older aliases of the Cycle actions; the getter maps them so a
         // saved alias still selects its entry.
-        public IReadOnlyList<KeyValuePair<string, string>> OmenKeyActionOptions => OmenKeyActionChoices;
+        public IReadOnlyList<KeyValuePair<string, string>> OmenKeyActionOptions =>
+            OmenKeyActionChoices.Select(c => new KeyValuePair<string, string>(c.Key, LocalizeOmenKeyAction(c.Key))).ToList();
+
+        /// <summary>Display labels for the OMEN-key action selector; the stored keys stay canonical.</summary>
+        private static string LocalizeOmenKeyAction(string key) => key switch
+        {
+            "ShowQuickPopup" => Strings.OmenKeyAction_ShowQuickPopup,
+            "ShowWindow" => Strings.OmenKeyAction_ShowWindow,
+            "CyclePerformance" => Strings.OmenKeyAction_CyclePerformance,
+            "CycleFanMode" => Strings.OmenKeyAction_CycleFanMode,
+            "ToggleMaxCooling" => Strings.OmenKeyAction_ToggleMaxCooling,
+            "ToggleOsd" => Strings.OmenKeyAction_ToggleOsd,
+            "LaunchExternalApp" => Strings.OmenKeyAction_LaunchExternalApp,
+            "DoNothing" => Strings.OmenKeyAction_DoNothing,
+            _ => key
+        };
 
         internal static readonly IReadOnlyList<KeyValuePair<string, string>> OmenKeyActionChoices = new[]
         {
@@ -1536,7 +1639,7 @@ namespace OmenCore.ViewModels
             new KeyValuePair<string, string>("ToggleMaxCooling", "Max cooling on / off"),
             new KeyValuePair<string, string>("ToggleOsd", "Show or hide the on-screen display"),
             new KeyValuePair<string, string>("LaunchExternalApp", "Launch an app"),
-            new KeyValuePair<string, string>("DoNothing", "Do nothing (block the key)"),
+            new KeyValuePair<string, string>("DoNothing", Strings.S2_OsdActionDoNothing),
         };
 
         internal static string NormalizeOmenKeyAction(string? action) => action switch
@@ -1588,21 +1691,8 @@ namespace OmenCore.ViewModels
                     if (value)
                     {
                         var result = MessageBox.Show(
-                            "🛑 DANGER: HIGH-RISK EXPERIMENTAL FEATURE 🛑\n\n" +
-                            "Direct EC keyboard writes can cause:\n" +
-                            "• HARD SYSTEM CRASHES requiring forced restart\n" +
-                            "• Screen brightness stuck at minimum (black screen)\n" +
-                            "• Keyboard/display controller malfunction\n" +
-                            "• Other unpredictable EC-related issues\n\n" +
-                            "EC keyboard registers (0xB2-0xBE) vary by laptop model. Writing to wrong addresses " +
-                            "has caused system crashes and display issues on various OMEN models.\n\n" +
-                            "If your screen goes black after enabling this:\n" +
-                            "1. Restart your laptop (hold power 10 seconds)\n" +
-                            "2. Delete config: %APPDATA%\\OmenCore\\config.json\n" +
-                            "3. Or reinstall OmenCore\n\n" +
-                            "Only enable this if WMI keyboard lighting doesn't work on your model.\n\n" +
-                            "ENABLE AT YOUR OWN RISK?",
-                            "⚠️ Experimental Feature Warning",
+                            Strings.Settings_EcDangerBody,
+                            Strings.Settings_EcDangerTitle,
                             MessageBoxButton.YesNo,
                             MessageBoxImage.Stop,
                             MessageBoxResult.No);
@@ -1638,16 +1728,8 @@ namespace OmenCore.ViewModels
                     if (value)
                     {
                         var result = MessageBox.Show(
-                            "⚠️ EXCLUSIVE EC ACCESS DIAGNOSTICS ⚠️\n\n" +
-                            "This diagnostic mode will:\n" +
-                            "• Acquire exclusive access to EC registers\n" +
-                            "• Block other applications from accessing EC\n" +
-                            "• Log detailed contention information\n" +
-                            "• May interfere with OMEN Gaming Hub or other fan control apps\n\n" +
-                            "Use this only for troubleshooting EC register conflicts.\n" +
-                            "It will help identify if other apps are causing fan RPM 0 issues.\n\n" +
-                            "Enable exclusive diagnostics mode?",
-                            "Exclusive EC Access Diagnostics",
+                            Strings.S2_ExclusiveEcBody,
+                            Strings.S2_ExclusiveEcTitle,
                             MessageBoxButton.YesNo,
                             MessageBoxImage.Warning,
                             MessageBoxResult.No);
@@ -1691,11 +1773,8 @@ namespace OmenCore.ViewModels
                     if (value == "Ec" && !_config.ExperimentalEcKeyboardEnabled)
                     {
                         var result = MessageBox.Show(
-                            "⚠️ EC Backend Selected ⚠️\n\n" +
-                            "Using EC for keyboard control requires 'Enable EC keyboard' to be checked.\n\n" +
-                            "Would you like to enable experimental EC keyboard support?\n" +
-                            "(Warning: This may cause system crashes on some models)",
-                            "Enable EC Keyboard?",
+                            Strings.Settings_EcBackendBody,
+                            Strings.Settings_EcBackendTitle,
                             MessageBoxButton.YesNo,
                             MessageBoxImage.Warning,
                             MessageBoxResult.No);
@@ -1719,8 +1798,7 @@ namespace OmenCore.ViewModels
                     _logging.Info($"Keyboard backend preference changed to: {value}");
                     
                     // Note: Service restart required for change to take effect
-                    ShowStatus($"Keyboard backend set to: {value}\n\n" +
-                        "This change will take effect after restarting OmenCore.", isError: false);
+                    ShowStatus(string.Format(Strings.S2_KeyboardBackendSetFormat, value), isError: false);
                 }
             }
         }
@@ -2347,8 +2425,7 @@ namespace OmenCore.ViewModels
                 if (_wmiBios == null)
                 {
                     _logging.Warn("Cannot apply battery charge limit: WMI BIOS not available");
-                    ShowStatus("Battery charge limit cannot be set - HP WMI BIOS interface not available.\n\n" +
-                        "This feature requires HP OMEN/Victus laptop with WMI BIOS support.", isError: true);
+                    ShowStatus(Strings.S2_BatteryCareUnavailableBody, isError: true);
                     return;
                 }
                 
@@ -2374,18 +2451,13 @@ namespace OmenCore.ViewModels
                 else
                 {
                     _logging.Warn("Battery charge limit WMI command returned failure");
-                    ShowStatus("Battery charge limit command failed.\n\n" +
-                        "This may indicate:\n" +
-                        "• Your laptop model doesn't support this feature\n" +
-                        "• The HP BIOS needs an update\n" +
-                        "• AC adapter is not connected\n\n" +
-                        "Try toggling the setting in OMEN Gaming Hub to compare behavior.", isError: true);
+                    ShowStatus(Strings.S2_BatteryCareFailedBody, isError: true);
                 }
             }
             catch (Exception ex)
             {
                 _logging.Error($"Failed to apply battery charge limit: {ex.Message}", ex);
-                ShowStatus($"Failed to apply battery charge limit: {ex.Message}", isError: true);
+                ShowStatus(string.Format(Strings.S2_BatteryCareErrorBodyFormat, ex.Message), isError: true);
             }
         }
 
@@ -2709,39 +2781,43 @@ namespace OmenCore.ViewModels
 
         public bool SettingsSearchVisible => !string.IsNullOrWhiteSpace(_settingsSearchQuery);
 
-        // Tab names must match the TabItem headers in SettingsView.xaml, in SettingsTabs order: a result opens its tab.
+        // TabName/Description are canonical English and must match the TabItem headers in SettingsView.xaml,
+        // in SettingsTabs order: a result opens its tab by index, and SettingsSearchCatalogTests checks that
+        // mapping. TabLocal/DescriptionLocal resolve through the localization catalogs at query time so the
+        // results list reads in the UI language; Terms carry both English and Chinese keywords so a query
+        // matches whatever language the user types in.
         internal static readonly string[] SettingsTabs = { "Status", "General", "Advanced", "Appearance", "About", "Scheduler" };
 
-        internal static readonly (string Term, string TabName, string Description)[] _searchCatalog = new[]
+        internal static readonly (string Term, string TabName, string Description, Func<string> TabLocal, Func<string> DescriptionLocal)[] _searchCatalog = new (string Term, string TabName, string Description, Func<string> TabLocal, Func<string> DescriptionLocal)[]
         {
-            ("driver", "Status", "PawnIO driver status"),
-            ("bios", "Status", "BIOS WMI reliability"),
-            ("gaming hub", "Status", "OMEN Gaming Hub detection"),
-            ("startup", "General", "Start with Windows"),
-            ("tray", "General", "Minimize to tray on close"),
-            ("language", "General", "Interface language"),
-            ("lite", "General", "Beginner-friendly UI mode that hides advanced tabs"),
-            ("log", "General", "Log verbosity and diagnostics"),
-            ("thermal protection", "Advanced", "Thermal protection and emergency max-fan thresholds"),
-            ("emergency", "Advanced", "Emergency max-fan threshold"),
-            ("hysteresis", "Advanced", "Fan hysteresis"),
-            ("polling", "Advanced", "Monitoring cadence and low overhead mode"),
-            ("power", "Advanced", "Auto-switch modes on AC / battery"),
-            ("restore", "Advanced", "Restore last hardware settings on startup"),
-            ("update", "Advanced", "Automatic update checks"),
-            ("hotkey", "Advanced", "Global hotkeys"),
-            ("notification", "Advanced", "Notifications and temperature warnings"),
-            ("cleaning", "Advanced", "Fan cleaning (dust expulsion)"),
-            ("ec reset", "Advanced", "Reset EC to defaults"),
-            ("bloatware", "Advanced", "HP bloatware removal"),
-            ("theme", "Appearance", "Accent theme"),
-            ("osd", "Appearance", "On-screen display overlay"),
-            ("battery", "Appearance", "Battery care charge limit"),
-            ("profile", "Appearance", "Import / export settings profile"),
-            ("diagnostics", "Appearance", "Export diagnostics bundle"),
-            ("reset", "Appearance", "Reset all settings to defaults"),
-            ("schedule", "Scheduler", "Time-of-day automation rules"),
-            ("automation", "Scheduler", "Battery, AC, temperature and idle automation rules"),
+            ("driver 驱动", "Status", "PawnIO driver status", () => Strings.SettingsSearch_TabStatus, () => Strings.SettingsSearch_DriverStatus),
+            ("bios 固件", "Status", "BIOS WMI reliability", () => Strings.SettingsSearch_TabStatus, () => Strings.SettingsSearch_BiosWmiReliability),
+            ("gaming hub 游戏中心", "Status", "OMEN Gaming Hub detection", () => Strings.SettingsSearch_TabStatus, () => Strings.SettingsSearch_GamingHubDetection),
+            ("startup 启动 开机", "General", "Start with Windows", () => Strings.SettingsSearch_TabGeneral, () => Strings.SettingsSearch_StartWithWindows),
+            ("tray 托盘 最小化", "General", "Minimize to tray on close", () => Strings.SettingsSearch_TabGeneral, () => Strings.SettingsSearch_MinimizeToTray),
+            ("language 语言", "General", "Interface language", () => Strings.SettingsSearch_TabGeneral, () => Strings.SettingsSearch_InterfaceLanguage),
+            ("lite 精简 新手", "General", "Beginner-friendly UI mode that hides advanced tabs", () => Strings.SettingsSearch_TabGeneral, () => Strings.SettingsSearch_LiteMode),
+            ("log 日志", "General", "Log verbosity and diagnostics", () => Strings.SettingsSearch_TabGeneral, () => Strings.SettingsSearch_LogSettings),
+            ("thermal protection 过热保护", "Advanced", "Thermal protection and emergency max-fan thresholds", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_ThermalProtectionDesc),
+            ("emergency 紧急", "Advanced", "Emergency max-fan threshold", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_EmergencyMaxFan),
+            ("hysteresis 滞回", "Advanced", "Fan hysteresis", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_FanHysteresis),
+            ("polling 轮询 间隔", "Advanced", "Monitoring cadence and low overhead mode", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_MonitoringCadence),
+            ("power 电源 切换", "Advanced", "Auto-switch modes on AC / battery", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_AutoSwitchAcBattery),
+            ("restore 恢复", "Advanced", "Restore last hardware settings on startup", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_RestoreOnStartup),
+            ("update 更新", "Advanced", "Automatic update checks", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_AutoUpdateChecks),
+            ("hotkey 热键 快捷键", "Advanced", "Global hotkeys", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_GlobalHotkeys),
+            ("notification 通知", "Advanced", "Notifications and temperature warnings", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_NotificationsAndTempWarnings),
+            ("cleaning 清灰 除尘", "Advanced", "Fan cleaning (dust expulsion)", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_FanCleaningDesc),
+            ("ec reset 复位", "Advanced", "Reset EC to defaults", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_EcResetDefaults),
+            ("bloatware 预装 卸载", "Advanced", "HP bloatware removal", () => Strings.SettingsSearch_TabAdvanced, () => Strings.SettingsSearch_BloatwareRemoval),
+            ("theme 主题", "Appearance", "Accent theme", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_AccentTheme),
+            ("osd 悬浮窗 覆盖层", "Appearance", "On-screen display overlay", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_OsdOverlay),
+            ("battery 电池", "Appearance", "Battery care charge limit", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_BatteryCareLimit),
+            ("profile 配置 导入 导出", "Appearance", "Import / export settings profile", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_ImportExportProfile),
+            ("diagnostics 诊断", "Appearance", "Export diagnostics bundle", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_ExportDiagnostics),
+            ("reset 重置", "Appearance", "Reset all settings to defaults", () => Strings.SettingsSearch_TabAppearance, () => Strings.SettingsSearch_ResetAllDefaults),
+            ("schedule 计划 定时", "Scheduler", "Time-of-day automation rules", () => Strings.SettingsSearch_TabScheduler, () => Strings.SettingsSearch_ScheduleRules),
+            ("automation 自动化", "Scheduler", "Battery, AC, temperature and idle automation rules", () => Strings.SettingsSearch_TabScheduler, () => Strings.SettingsSearch_AutomationRulesExtended),
         };
 
         private int _selectedSettingsTabIndex;
@@ -2756,7 +2832,7 @@ namespace OmenCore.ViewModels
         private void OpenSearchResult(object? parameter)
         {
             if (parameter is not SettingsSearchResult result) return;
-            var index = Array.IndexOf(SettingsTabs, result.TabName);
+            var index = Array.IndexOf(SettingsTabs, result.TabKey);
             if (index < 0) return;
             SelectedSettingsTabIndex = index;
             SettingsSearchQuery = string.Empty;
@@ -2769,9 +2845,16 @@ namespace OmenCore.ViewModels
                 if (string.IsNullOrWhiteSpace(_settingsSearchQuery))
                     return Enumerable.Empty<SettingsSearchResult>();
                 var q = _settingsSearchQuery.Trim().ToLowerInvariant();
+                // Match against the bilingual terms and the localized display text, plus the canonical
+                // English tab/description so the search still finds an entry when the catalog text differs.
                 return _searchCatalog
-                    .Where(e => e.Term.Contains(q) || e.Description.ToLowerInvariant().Contains(q) || e.TabName.ToLowerInvariant().Contains(q))
-                    .Select(e => new SettingsSearchResult(e.TabName, e.Description))
+                    .Select(e => (e.Term, e.TabName, e.Description, Tab: e.TabLocal(), Desc: e.DescriptionLocal()))
+                    .Where(e => e.Term.ToLowerInvariant().Contains(q)
+                             || e.Desc.ToLowerInvariant().Contains(q)
+                             || e.Tab.ToLowerInvariant().Contains(q)
+                             || e.Description.ToLowerInvariant().Contains(q)
+                             || e.TabName.ToLowerInvariant().Contains(q))
+                    .Select(e => new SettingsSearchResult(e.Tab, e.Desc, e.TabName))
                     .Take(8);
             }
         }
@@ -3061,16 +3144,36 @@ namespace OmenCore.ViewModels
                 _systemInfoService.ClearAuditCache();
                 var audit = _systemInfoService.PerformDependencyAudit();
                 DependencyAudit = audit;
-                StandaloneStatus = audit.StatusText;
+                StandaloneStatus = audit.StatusText switch
+                {
+                    "Degraded" => Strings.SettingsViewModel_StatusDegraded,
+                    "Healthy" => Strings.SettingsViewModel_StatusHealthy,
+                    "Standalone" => Strings.Settings_StandaloneStatusStandalone,
+                    "Limited" => Strings.Settings_StandaloneStatusLimited,
+                    "Critical" => Strings.Settings_StandaloneStatusCritical,
+                    _ => audit.StatusText
+                };
                 StandaloneStatusColor = audit.StatusColor;
-                StandaloneStatusSummary = audit.Summary;
+                StandaloneStatusSummary = audit.Summary switch
+                {
+                    var s when s.StartsWith("Optional degradation: fully standalone, but ") && s.EndsWith(" optional component(s) unavailable (OGH and HP-SEU are not required for core operation)") =>
+                        string.Format(Strings.SettingsViewModel_StandaloneOptionalDegradation,
+                            s.Substring("Optional degradation: fully standalone, but ".Length, s.Length - "Optional degradation: fully standalone, but ".Length - " optional component(s) unavailable (OGH and HP-SEU are not required for core operation)".Length)),
+                    "OmenCore is running fully standalone without HP dependencies" => Strings.SettingsViewModel_StandaloneFully,
+                    "Critical degradation: direct HP WMI BIOS interface is unavailable; fallback backend is active (core fan control works, some HP-dependent features may be limited)" => Strings.Settings_StandaloneDirectWmiUnavailable,
+                    var s when s.StartsWith("Critical degradation: missing ") && s.Contains(" required component(s): ") =>
+                        string.Format(Strings.Settings_StandaloneCriticalMissingFormat,
+                            s.Substring("Critical degradation: missing ".Length, s.IndexOf(" required component(s): ", StringComparison.Ordinal) - "Critical degradation: missing ".Length),
+                            s.Substring(s.IndexOf(" required component(s): ", StringComparison.Ordinal) + " required component(s): ".Length)),
+                    _ => audit.Summary
+                };
             }
             catch (Exception ex)
             {
                 _logging.Error($"Failed to perform dependency audit: {ex.Message}", ex);
-                StandaloneStatus = "Error";
+                StandaloneStatus = Strings.SettingsViewModel_StatusError;
                 StandaloneStatusColor = "#FF6B6B";
-                StandaloneStatusSummary = $"Audit failed: {ex.Message}";
+                StandaloneStatusSummary = string.Format(Strings.SettingsViewModel_AuditFailed, ex.Message);
             }
         }
 
@@ -3081,10 +3184,68 @@ namespace OmenCore.ViewModels
                 return;
             }
 
-            ResumeRecoveryStatus = _resumeRecoveryDiagnostics.Status;
-            ResumeRecoverySummary = _resumeRecoveryDiagnostics.Summary;
-            ResumeRecoveryTimeline = _resumeRecoveryDiagnostics.TimelineText;
-            ResumeRecoveryLastUpdated = _resumeRecoveryDiagnostics.LastUpdatedText;
+            var statusMap = new System.Collections.Generic.Dictionary<string, string>
+            {
+                ["No recent resume activity"] = Strings.SettingsViewModel_NoRecentResumeActivity,
+                ["No recent resume event"] = Strings.SettingsViewModel_NoRecentResumeEvent,
+                ["Suspended"] = Strings.Settings_ResumeStatusSuspended,
+                ["Recovering"] = Strings.Settings_ResumeStatusRecovering,
+                ["Healthy"] = Strings.Settings_ResumeStatusHealthy,
+                ["Attention Needed"] = Strings.Settings_ResumeStatusAttentionNeeded
+            };
+            ResumeRecoveryStatus = statusMap.TryGetValue(_resumeRecoveryDiagnostics.Status, out var st) ? st : _resumeRecoveryDiagnostics.Status;
+            ResumeRecoverySummary = _resumeRecoveryDiagnostics.Summary switch
+            {
+                "No suspend/resume recovery timeline recorded yet." => Strings.SettingsViewModel_NoTimelineSummary,
+                "System suspend detected. Waiting for resume recovery to begin." => Strings.Settings_ResumeSummarySuspended,
+                "Resume detected. Recovery timeline is being collected." => Strings.Settings_ResumeSummaryRecovering,
+                var s => s
+            };
+            var entries = _resumeRecoveryDiagnostics.SnapshotEntries();
+            ResumeRecoveryTimeline = entries.Count == 0
+                ? Strings.SettingsViewModel_NoTimelineRecorded
+                : string.Join(Environment.NewLine, entries.Select(e => string.Format(
+                    Strings.Resume_TimelineLineFormat,
+                    e.TimestampUtc.ToLocalTime().ToString("HH:mm:ss"),
+                    LocalizeResumeSource(e.Source),
+                    LocalizeResumeMessage(e.Message))));
+            var lastUpdated = _resumeRecoveryDiagnostics.LastUpdatedText;
+            if (lastUpdated.StartsWith("Last update: ", StringComparison.Ordinal))
+            {
+                ResumeRecoveryLastUpdated = string.Format(Strings.Resume_LastUpdatedFormat, lastUpdated.Substring("Last update: ".Length));
+            }
+            else
+            {
+                ResumeRecoveryLastUpdated = statusMap.TryGetValue(lastUpdated, out var lu) ? lu : lastUpdated;
+            }
+        }
+
+        private static string LocalizeResumeSource(string source) => source switch
+        {
+            "power" => Strings.Resume_SourcePower,
+            "monitoring" => Strings.Resume_SourceMonitoring,
+            "watchdog" => Strings.Resume_SourceWatchdog,
+            "self-check" => Strings.Resume_SourceSelfCheck,
+            "fan" => Strings.Resume_SourceFan,
+            _ => source
+        };
+
+        private static string LocalizeResumeMessage(string message)
+        {
+            if (message == "Suspend detected") return Strings.Resume_MsgSuspendDetected;
+            if (message == "Resume detected") return Strings.Resume_MsgResumeDetected;
+            if (message == "Monitoring paused for suspend") return Strings.Resume_MsgMonitoringPaused;
+            if (message == "Monitoring resumed after standby") return Strings.Resume_MsgMonitoringResumed;
+            if (message == "Bridge refresh succeeded after resume") return Strings.Resume_MsgBridgeSucceeded;
+            if (message == "Bridge refresh after resume reported incomplete recovery") return Strings.Resume_MsgBridgeIncomplete;
+            if (message.StartsWith("Bridge refresh after resume failed: ", StringComparison.Ordinal))
+                return string.Format(Strings.Resume_MsgBridgeFailedFormat, message.Substring("Bridge refresh after resume failed: ".Length));
+            if (message == "Freeze detection suspended for sleep") return Strings.Resume_MsgFreezeSuspended;
+            if (message == "Resume grace window ended") return Strings.Resume_MsgGraceEnded;
+            if (message == "All services recovered successfully.") return Strings.Resume_MsgAllRecovered;
+            if (message.StartsWith("Resume grace window started (", StringComparison.Ordinal) && message.EndsWith("s)", StringComparison.Ordinal))
+                return string.Format(Strings.Resume_MsgGraceStartedFormat, message.Substring("Resume grace window started (".Length, message.Length - "Resume grace window started (".Length - 2));
+            return message;
         }
 
         public void RefreshModelIdentityStatus()
@@ -3094,26 +3255,38 @@ namespace OmenCore.ViewModels
                 var systemInfo = _systemInfoService.GetSystemInfo();
                 var summary = ModelIdentityResolutionService.Build(systemInfo, _detectedCapabilities, _logging);
 
-                ModelIdentitySummary = summary.Summary;
-                ModelIdentityResolvedModel = summary.ResolvedModel;
-                ModelIdentityResolutionSource = summary.ResolutionSource;
-                ModelIdentityConfidence = summary.Confidence;
-                ModelIdentityBadgeText = summary.BadgeText;
+                ModelIdentitySummary = ModelIdentityDisplay.BuildDisplaySummary(summary);
+                ModelIdentityResolvedModel = ModelIdentityDisplay.LocalizeResolvedModel(summary.ResolvedModel, summary.CapabilityProductId);
+                ModelIdentityResolutionSource = ModelIdentityDisplay.LocalizeSource(summary.ResolutionSource);
+                ModelIdentityConfidence = ModelIdentityDisplay.LocalizeConfidence(summary.Confidence);
+                ModelIdentityBadgeText = summary.BadgeText switch
+                {
+                    "Unknown" => Strings.SettingsViewModel_BadgeUnknown,
+                    "Exact match" => Strings.SettingsViewModel_BadgeExactMatch,
+                    "Unverified profile" => Strings.SettingsViewModel_BadgeUnverified,
+                    "Inferred match" => Strings.SettingsViewModel_BadgeInferred,
+                    "Family fallback" => Strings.SettingsViewModel_BadgeFamilyFallback,
+                    "Default fallback" => Strings.SettingsViewModel_BadgeDefaultFallback,
+                    "Fallback" => Strings.SettingsViewModel_BadgeFallback,
+                    _ => summary.BadgeText
+                };
                 ModelIdentityBadgeTone = summary.BadgeTone;
-                ModelIdentityKeyboardModel = summary.KeyboardModel;
-                ModelIdentityKeyboardSource = summary.KeyboardResolutionSource;
-                ModelIdentityKeyboardConfidence = summary.KeyboardConfidence;
-                ModelIdentityRawSummary = summary.RawIdentitySummary;
+                ModelIdentityKeyboardModel = ModelIdentityDisplay.LocalizeModelName(summary.KeyboardModel);
+                ModelIdentityKeyboardSource = ModelIdentityDisplay.LocalizeSource(summary.KeyboardResolutionSource);
+                ModelIdentityKeyboardConfidence = ModelIdentityDisplay.LocalizeConfidence(summary.KeyboardConfidence);
+                ModelIdentityRawSummary = ModelIdentityDisplay.BuildDisplayRawIdentity(summary);
                 ModelIdentityCopySummary = summary.ClipboardSummary;
 
+                var capabilityWarning = ModelIdentityDisplay.LocalizeCapabilityWarning(summary.WarningText);
+                var keyboardWarning = ModelIdentityDisplay.LocalizeKeyboardWarning(summary.KeyboardWarningText);
                 var warningParts = new List<string>();
-                if (!string.IsNullOrWhiteSpace(summary.WarningText))
+                if (!string.IsNullOrWhiteSpace(capabilityWarning))
                 {
-                    warningParts.Add(summary.WarningText);
+                    warningParts.Add(capabilityWarning);
                 }
-                if (!string.IsNullOrWhiteSpace(summary.KeyboardWarningText))
+                if (!string.IsNullOrWhiteSpace(keyboardWarning))
                 {
-                    warningParts.Add(summary.KeyboardWarningText);
+                    warningParts.Add(keyboardWarning);
                 }
 
                 ModelIdentityWarningText = string.Join(Environment.NewLine, warningParts);
@@ -3122,15 +3295,15 @@ namespace OmenCore.ViewModels
             catch (Exception ex)
             {
                 _logging.Warn($"Failed to build model identity summary: {ex.Message}");
-                ModelIdentitySummary = "Model identity analysis failed.";
-                ModelIdentityResolvedModel = "Unknown";
-                ModelIdentityResolutionSource = "Unavailable";
-                ModelIdentityConfidence = "Unknown";
-                ModelIdentityBadgeText = "Unavailable";
+                ModelIdentitySummary = Strings.SettingsViewModel_IdentityAnalysisFailed;
+                ModelIdentityResolvedModel = Strings.SettingsViewModel_ValueUnknown;
+                ModelIdentityResolutionSource = Strings.SettingsViewModel_ValueUnavailable;
+                ModelIdentityConfidence = Strings.SettingsViewModel_ValueUnknown;
+                ModelIdentityBadgeText = Strings.Settings_ModelIdentityUnavailable;
                 ModelIdentityBadgeTone = "error";
-                ModelIdentityKeyboardModel = "Unknown";
-                ModelIdentityKeyboardSource = "Unavailable";
-                ModelIdentityKeyboardConfidence = "Unknown";
+                ModelIdentityKeyboardModel = Strings.SettingsViewModel_ValueUnknown;
+                ModelIdentityKeyboardSource = Strings.Settings_ModelIdentityUnavailable;
+                ModelIdentityKeyboardConfidence = Strings.SettingsViewModel_ValueUnknown;
                 ModelIdentityWarningText = ex.Message;
                 ModelIdentityHasWarning = true;
                 ModelIdentityRawSummary = string.Empty;
@@ -3197,7 +3370,20 @@ namespace OmenCore.ViewModels
         /// <summary>
         /// Summary text for BIOS reliability.
         /// </summary>
-        public string BiosReliabilityText => _biosReliabilityStats?.Summary ?? "Not available";
+        public string BiosReliabilityText => _biosReliabilityStats is { } stats
+            ? string.Format(Strings.Settings_BiosReliabilitySummaryFormat, stats.Successes, stats.TotalAttempts,
+                stats.SuccessRate.ToString("F1"), LocalizeBiosRating(stats.HealthRating))
+            : Strings.Common_NotAvailable;
+
+        private static string LocalizeBiosRating(string rating) => rating switch
+        {
+            "Excellent" => Strings.Settings_BiosRatingExcellent,
+            "Good" => Strings.Settings_BiosRatingGood,
+            "Fair" => Strings.Settings_BiosRatingFair,
+            "Poor" => Strings.Settings_BiosRatingPoor,
+            "Critical" => Strings.Settings_BiosRatingCritical,
+            _ => rating
+        };
         
         /// <summary>
         /// Color for BIOS reliability indicator.
@@ -3647,12 +3833,8 @@ namespace OmenCore.ViewModels
                             OnPropertyChanged(nameof(StartWithWindows));
                             
                             System.Windows.MessageBox.Show(
-                                "Auto-start requires administrator privileges to create a scheduled task.\n\n" +
-                                "To enable auto-start:\n" +
-                                "1. Right-click OmenCore and select 'Run as administrator'\n" +
-                                "2. Go to Settings and enable 'Start with Windows' again\n\n" +
-                                "Or, re-run the installer with the 'Start with Windows' option checked.",
-                                "Administrator Required",
+                                Strings.Settings_AutoStartAdminBody,
+                                Strings.Settings_AutoStartAdminTitle,
                                 System.Windows.MessageBoxButton.OK,
                                 System.Windows.MessageBoxImage.Warning);
                         }
@@ -3843,7 +4025,7 @@ namespace OmenCore.ViewModels
                 var canClean = _fanCleaningService.IsSupported;
                 if (canClean)
                 {
-                    FanCleaningStatusText = $"✓ HP OMEN detected: {systemInfo.Model}. Fan cleaning available.";
+                    FanCleaningStatusText = string.Format(Strings.FanCleaning_DetectedFormat, systemInfo.Model);
                     FanCleaningStatusIcon = "M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"; // Checkmark
                     FanCleaningStatusColor = new SolidColorBrush(Color.FromRgb(129, 199, 132)); // Green
                     CanStartFanCleaning = true;
@@ -3851,7 +4033,7 @@ namespace OmenCore.ViewModels
                 else
                 {
                     var reason = _fanCleaningService.UnsupportedReason;
-                    FanCleaningStatusText = $"⚠️ {reason}";
+                    FanCleaningStatusText = string.Format(Strings.FanCleaning_ReasonFormat, reason);
                     FanCleaningStatusIcon = "M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z"; // Warning
                     FanCleaningStatusColor = new SolidColorBrush(Color.FromRgb(255, 183, 77)); // Orange
                     CanStartFanCleaning = false;
@@ -3860,7 +4042,7 @@ namespace OmenCore.ViewModels
             }
             else
             {
-                FanCleaningStatusText = $"✗ Non-HP OMEN system detected: {systemInfo.Manufacturer} {systemInfo.Model}. Fan cleaning unavailable.";
+                FanCleaningStatusText = string.Format(Strings.SettingsViewModel_FanCleaningNonHp, systemInfo.Manufacturer, systemInfo.Model);
                 FanCleaningStatusIcon = "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"; // X
                 FanCleaningStatusColor = new SolidColorBrush(Color.FromRgb(229, 115, 115)); // Red
                 CanStartFanCleaning = false;
@@ -3870,14 +4052,8 @@ namespace OmenCore.ViewModels
         private async Task StartFanCleaningAsync()
         {
             var result = MessageBox.Show(
-                "This will run the fan cleaning cycle for 20 seconds.\n\n" +
-                "⚠️ IMPORTANT:\n" +
-                "• Place your laptop on a flat, stable surface\n" +
-                "• Ensure vents are not blocked\n" +
-                "• The fans will briefly reverse direction\n" +
-                "• You may hear unusual fan sounds - this is normal\n\n" +
-                "Continue with fan cleaning?",
-                "Fan Dust Cleaning",
+                Strings.Settings_FanCleaningConfirmBody,
+                Strings.Settings_FanCleaningConfirmTitle,
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
 
@@ -3908,7 +4084,7 @@ namespace OmenCore.ViewModels
                     _fanCleaningCts.Token);
 
                 _logging.Info("Fan cleaning cycle completed successfully");
-                ShowStatus("Fan cleaning cycle completed successfully!", isError: false);
+                ShowStatus(Strings.Settings_FanCleaningDone, isError: false);
             }
             catch (OperationCanceledException)
             {
@@ -3921,7 +4097,7 @@ namespace OmenCore.ViewModels
                     operation: "StartFanCleaningAsync",
                     message: "Fan cleaning failed",
                     ex: ex);
-                ShowStatus($"Fan cleaning failed: {ex.Message}", isError: true);
+                ShowStatus(string.Format(Strings.Settings_FanCleaningFailedFormat, ex.Message), isError: true);
             }
             finally
             {
@@ -3962,14 +4138,8 @@ namespace OmenCore.ViewModels
         private void ResetToDefaults()
         {
             var result = MessageBox.Show(
-                "This will reset all settings to their default values.\n\n" +
-                "This includes:\n" +
-                "• Monitoring settings\n" +
-                "• Notification preferences\n" +
-                "• Hotkey settings\n" +
-                "• Update preferences\n\n" +
-                "Continue with reset?",
-                "Reset to Defaults",
+                Strings.Settings_ResetDefaultsConfirmBody,
+                Strings.Settings_ResetDefaultsConfirmTitle,
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
 
@@ -4001,7 +4171,7 @@ namespace OmenCore.ViewModels
                 SaveSettings();
                 
                 _logging.Info("Settings reset to defaults");
-                ShowStatus("All settings have been reset to their default values.", isError: false);
+                ShowStatus(Strings.Settings_ResetDefaultsBody, isError: false);
             }
             catch (Exception ex)
             {
@@ -4010,7 +4180,7 @@ namespace OmenCore.ViewModels
                     operation: "ResetToDefaults",
                     message: "Failed to reset settings",
                     ex: ex);
-                ShowStatus($"Failed to reset settings: {ex.Message}", isError: true);
+                ShowStatus(string.Format(Strings.Settings_ResetFailedFormat, ex.Message), isError: true);
             }
         }
         
@@ -4059,34 +4229,32 @@ namespace OmenCore.ViewModels
 
                 if (pawnIoAvailable)
                 {
-                    DriverStatusText = "PawnIO Installed";
-                    DriverStatusDetail = "✓ Secure Boot compatible driver backend available (recommended). Won't trigger Windows Defender false positives.";
+                    DriverStatusText = Strings.SettingsViewModel_DriverPawnIoInstalled;
+                    DriverStatusDetail = Strings.SettingsViewModel_DriverPawnIoDetail;
                     DriverStatusColor = new SolidColorBrush(Color.FromRgb(102, 187, 106)); // Green
                 }
                 else if (xtuRunning)
                 {
-                    DriverStatusText = "XTU Conflict Detected";
-                    DriverStatusDetail = $"Intel XTU service ({xtuServiceName}) may block undervolting. Stop XTU to use OmenCore undervolting. PawnIO remains the recommended backend.";
+                    DriverStatusText = Strings.SettingsViewModel_DriverXtuConflict;
+                    DriverStatusDetail = string.Format(Strings.SettingsViewModel_DriverXtuDetail, xtuServiceName);
                     DriverStatusColor = new SolidColorBrush(Color.FromRgb(255, 183, 77)); // Orange
                 }
                 else
                 {
-                    DriverStatusText = "No Driver Backend Detected";
+                    DriverStatusText = Strings.SettingsViewModel_DriverNone;
 
                     if (secureBootEnabled || memoryIntegrityEnabled)
                     {
                         var reasons = new List<string>();
-                        if (secureBootEnabled) reasons.Add("Secure Boot is enabled");
-                        if (memoryIntegrityEnabled) reasons.Add("Memory Integrity (HVCI) is enabled");
+                        if (secureBootEnabled) reasons.Add(Strings.SettingsViewModel_ReasonSecureBoot);
+                        if (memoryIntegrityEnabled) reasons.Add(Strings.SettingsViewModel_ReasonMemoryIntegrity);
 
                         DriverStatusDetail =
-                            $"Legacy drivers blocked ({string.Join(", ", reasons)}). " +
-                            "Install PawnIO (pawnio.eu) for Secure Boot compatible MSR/EC access - avoids Defender false positives and works with security features enabled.";
+                            string.Format(Strings.SettingsViewModel_DriverBlockedDetail, string.Join(Strings.SettingsViewModel_JoinSeparator, reasons));
                     }
                     else
                     {
-                        DriverStatusDetail =
-                            "Install PawnIO (recommended - no Defender false positives). OmenCore no longer supports the legacy low-level backend.";
+                        DriverStatusDetail = Strings.SettingsViewModel_DriverInstallPawnIo;
                     }
 
                     DriverStatusColor = new SolidColorBrush(Color.FromRgb(239, 83, 80)); // Red
@@ -4094,7 +4262,7 @@ namespace OmenCore.ViewModels
             }
             catch (Exception ex)
             {
-                DriverStatusText = "Check Failed";
+                DriverStatusText = Strings.SettingsViewModel_DriverCheckFailed;
                 DriverStatusDetail = ex.Message;
                 DriverStatusColor = new SolidColorBrush(Color.FromRgb(255, 183, 77)); // Orange
             }
@@ -4166,19 +4334,8 @@ namespace OmenCore.ViewModels
         private void ResetEcToDefaults()
         {
             var result = MessageBox.Show(
-                "This will reset the Embedded Controller (EC) to factory defaults.\n\n" +
-                "This action will:\n" +
-                "• Restore BIOS control of fans\n" +
-                "• Clear all manual fan speed overrides\n" +
-                "• Reset fan boost mode\n" +
-                "• Reset thermal policy timers\n\n" +
-                "Use this if:\n" +
-                "• Fan speeds appear stuck in BIOS\n" +
-                "• BIOS shows incorrect fan readings\n" +
-                "• You want to completely restore factory fan behavior\n\n" +
-                "The app will apply Auto mode after reset.\n\n" +
-                "Do you want to continue?",
-                "Reset EC to Defaults",
+                Strings.Settings_EcResetConfirmBody,
+                Strings.Settings_EcResetConfirmTitle,
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
             
@@ -4191,7 +4348,7 @@ namespace OmenCore.ViewModels
                 
                 if (_fanService == null)
                 {
-                    ShowStatus("Fan service is not available. EC reset cannot be performed.", isError: true);
+                    ShowStatus(Strings.Settings_EcResetFailedBody, isError: true);
                     return;
                 }
                 
@@ -4199,18 +4356,13 @@ namespace OmenCore.ViewModels
                 
                 if (success)
                 {
-                    ShowStatus("EC has been reset to factory defaults.\n\n" +
-                        "BIOS should now have full control of fans.\n" +
-                        "If your BIOS displays still show incorrect values,\n" +
-                        "try restarting your laptop.", isError: false);
+                    ShowStatus(Strings.Settings_EcResetSuccessBody, isError: false);
                     
                     _logging.Info("EC reset to defaults completed successfully");
                 }
                 else
                 {
-                    ShowStatus("EC reset may have partially completed.\n\n" +
-                        "Some systems may require a full restart\n" +
-                        "for all changes to take effect.", isError: true);
+                    ShowStatus(Strings.Settings_EcResetPartialBody, isError: true);
                     
                     _logging.Warn("EC reset returned false - may have partially succeeded");
                 }
@@ -4222,7 +4374,7 @@ namespace OmenCore.ViewModels
                     operation: "ResetEcToDefaults",
                     message: "EC reset failed",
                     ex: ex);
-                ShowStatus($"Failed to reset EC: {ex.Message}", isError: true);
+                ShowStatus(string.Format(Strings.Settings_EcResetErrorFormat, ex.Message), isError: true);
             }
         }
         
@@ -4230,13 +4382,8 @@ namespace OmenCore.ViewModels
         {
             // Show info about what will be installed
             var result = MessageBox.Show(
-                "OmenCore recommends PawnIO for advanced hardware features.\n\n" +
-                "PawnIO provides Secure Boot compatible MSR/EC access for:\n" +
-                "• CPU undervolting (Intel/AMD)\n" +
-                "• TCC offset control\n" +
-                "• EC-based fan control fallback\n\n" +
-                "Click OK to open the PawnIO website.",
-                "Install PawnIO Driver", 
+                Strings.Settings_PawnIoInstallBody,
+                Strings.Settings_PawnIoInstallTitle, 
                 MessageBoxButton.OKCancel, 
                 MessageBoxImage.Information);
                 
@@ -4257,7 +4404,7 @@ namespace OmenCore.ViewModels
             }
             catch (Exception ex)
             {
-                ShowStatus($"Failed to open browser: {ex.Message}", isError: true);
+                ShowStatus(string.Format(Strings.Settings_OpenBrowserFailedFormat, ex.Message), isError: true);
             }
         }
 
@@ -4310,7 +4457,7 @@ namespace OmenCore.ViewModels
                             if (sc.Status == System.ServiceProcess.ServiceControllerStatus.Running)
                             {
                                 OghInstalled = true;
-                                detectedItems.Add($"Service: {serviceName} (running)");
+                                detectedItems.Add(string.Format(Strings.Settings_OghServiceLineFormat, serviceName, Strings.Settings_StateRunning));
                             }
                         }
                         catch (InvalidOperationException)
@@ -4340,7 +4487,7 @@ namespace OmenCore.ViewModels
                                 {
                                     _logging.Debug($"Unable to read OGH process path for '{proc}': {ex.Message}");
                                 }
-                                var detail = string.IsNullOrEmpty(path) ? $"Process: {proc}" : $"Process: {proc} ({path})";
+                                var detail = string.IsNullOrEmpty(path) ? string.Format(Strings.Settings_OghProcessLineNoPathFormat, proc) : string.Format(Strings.Settings_OghProcessLineFormat, proc, path);
                                 detectedItems.Add(detail);
                                 foreach (var p in procs) p.Dispose();
                             }
@@ -4353,7 +4500,7 @@ namespace OmenCore.ViewModels
                     
                     OghDetectionDetail = detectedItems.Count > 0 
                         ? string.Join("\n", detectedItems) 
-                        : "Not detected";
+                        : Strings.Settings_NotDetected;
                 }
                 catch
                 {
@@ -4362,13 +4509,13 @@ namespace OmenCore.ViewModels
                 
                 // Determine fan backend
                 if (PawnIOAvailable)
-                    FanBackend = "WMI BIOS + PawnIO";
+                    FanBackend = Strings.Settings_FanBackendWmiPawnio;
                 else if (OghInstalled)
-                    FanBackend = "WMI BIOS (OGH)";
+                    FanBackend = Strings.Settings_FanBackendWmiOgh;
                 else if (!SecureBootEnabled)
-                    FanBackend = "WMI BIOS + Optional Legacy EC Path";
+                    FanBackend = Strings.Settings_FanBackendWmiLegacyEc;
                 else
-                    FanBackend = "WMI BIOS";
+                    FanBackend = Strings.Settings_FanBackendWmiOnly;
                     
                 // Perform standalone dependency audit (v2.7.0)
                 RefreshStandaloneStatus();
@@ -4388,7 +4535,7 @@ namespace OmenCore.ViewModels
                 // Use Model for display (full name like "HP OMEN by HP Laptop 17-ck2xxx")
                 SystemModel = !string.IsNullOrEmpty(sysInfo.Model) ? sysInfo.Model : sysInfo.ProductName ?? "Unknown HP Product";
                 CurrentBiosVersion = sysInfo.BiosVersion ?? "Unknown";
-                BiosCheckStatus = "Click 'Check for Updates' to check HP for BIOS updates";
+                BiosCheckStatus = Strings.SettingsViewModel_BiosCheckHint;
                 BiosStatusColor = Brushes.Gray;
             }
             catch (Exception ex)
@@ -4398,9 +4545,9 @@ namespace OmenCore.ViewModels
                     operation: "LoadSystemInfo",
                     message: "Failed to load system info for BIOS display",
                     ex: ex);
-                SystemModel = "Unable to detect";
-                CurrentBiosVersion = "Unable to detect";
-                BiosCheckStatus = "Could not read system information";
+                SystemModel = Strings.Settings_BiosUnableDetect;
+                CurrentBiosVersion = Strings.Settings_BiosUnableDetect;
+                BiosCheckStatus = Strings.Settings_BiosReadFailed;
                 BiosStatusColor = new SolidColorBrush(Color.FromRgb(255, 183, 77)); // Orange
             }
         }
@@ -4411,7 +4558,7 @@ namespace OmenCore.ViewModels
                 return;
                 
             IsBiosCheckInProgress = true;
-            BiosCheckStatus = "Checking HP for BIOS updates...";
+            BiosCheckStatus = Strings.Settings_BiosChecking;
             BiosStatusColor = Brushes.Gray;
             
             try
@@ -4425,12 +4572,12 @@ namespace OmenCore.ViewModels
                 
                 if (result.UpdateAvailable)
                 {
-                    BiosCheckStatus = $"⬆️ Update available: {result.LatestBiosVersion}";
+                    BiosCheckStatus = string.Format(Strings.Bios_UpdateAvailableFormat, result.LatestBiosVersion);
                     BiosStatusColor = new SolidColorBrush(Color.FromRgb(102, 187, 106)); // Green
                 }
                 else if (!string.IsNullOrEmpty(result.LatestBiosVersion))
                 {
-                    BiosCheckStatus = "✓ Your BIOS is up to date";
+                    BiosCheckStatus = Strings.Settings_BiosUpToDate;
                     BiosStatusColor = new SolidColorBrush(Color.FromRgb(102, 187, 106)); // Green
                 }
                 else
@@ -4446,7 +4593,7 @@ namespace OmenCore.ViewModels
                     operation: "CheckBiosUpdatesAsync",
                     message: "Failed to check for BIOS updates",
                     ex: ex);
-                BiosCheckStatus = $"Error: {ex.Message}";
+                BiosCheckStatus = string.Format(Strings.Bios_ErrorFormat, ex.Message);
                 BiosStatusColor = new SolidColorBrush(Color.FromRgb(239, 83, 80)); // Red
             }
             finally
@@ -4528,8 +4675,8 @@ namespace OmenCore.ViewModels
             if (IsScanningBloatware) return;
             
             IsScanningBloatware = true;
-            BloatwareProgress = "Scanning for HP bloatware packages...";
-            BloatwareList = "Scanning for HP bloatware...";
+            BloatwareProgress = Strings.S2_BloatwareScanningProgress;
+            BloatwareList = Strings.S2_BloatwareScanningList;
             BloatwareCount = 0;
             
             try
@@ -4622,11 +4769,11 @@ namespace OmenCore.ViewModels
                 
                 if (bloatware.Count == 0)
                 {
-                    BloatwareList = "✓ No HP bloatware detected!\n\nYour system is clean.";
+                    BloatwareList = Strings.S2_BloatwareClean;
                 }
                 else
                 {
-                    BloatwareList = $"Found {bloatware.Count} HP bloatware package(s):\n\n" +
+                    BloatwareList = string.Format(Strings.S2_BloatwareFoundFormat, bloatware.Count) + "\n\n" +
                                   string.Join("\n", bloatware.Select(p => $"• {p.Replace("AD2F1837.", "").Replace("HPInc.", "")}"));
                 }
                 
@@ -4639,7 +4786,7 @@ namespace OmenCore.ViewModels
                     operation: "ScanBloatwareAsync",
                     message: "Failed to scan for bloatware",
                     ex: ex);
-                BloatwareList = $"❌ Scan failed: {ex.Message}";
+                BloatwareList = string.Format(Strings.S2_BloatwareScanFailedFormat, ex.Message);
             }
             finally
             {
@@ -4651,20 +4798,13 @@ namespace OmenCore.ViewModels
         {
             if (BloatwareCount == 0)
             {
-                ShowStatus("No bloatware detected. Run a scan first.", isError: false);
+                ShowStatus(Strings.Settings_NoBloatware, isError: false);
                 return;
             }
             
             var result = MessageBox.Show(
-                $"This will remove {BloatwareCount} HP bloatware package(s).\n\n" +
-                "⚠️ WARNING:\n" +
-                "• This action cannot be undone\n" +
-                "• Some HP features may stop working\n" +
-                "• HP Support Assistant will NOT be removed\n" +
-                "• Realtek audio/network drivers will NOT be touched\n" +
-                "• System restart may be required\n\n" +
-                "Continue with removal?",
-                "Remove HP Bloatware - Confirmation Required",
+                string.Format(Strings.Settings_BloatwareRemoveBodyFormat, BloatwareCount),
+                Strings.Settings_BloatwareRemoveTitle,
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
                 
@@ -4672,8 +4812,8 @@ namespace OmenCore.ViewModels
                 return;
                 
             IsScanningBloatware = true;
-            BloatwareProgress = "Starting bloatware removal...";
-            BloatwareList = "Removing HP bloatware packages...\n\nThis may take a few minutes...";
+            BloatwareProgress = Strings.S2_BloatwareStarting;
+            BloatwareList = Strings.S2_BloatwareRemoving;
             
             try
             {
@@ -4683,7 +4823,7 @@ namespace OmenCore.ViewModels
                 var packageNames = new System.Collections.Generic.List<string>();
                 
                 // First get the list of packages to remove — matches scan filter exactly
-                BloatwareProgress = "[1/3] Getting package list...";
+                BloatwareProgress = Strings.S2_BloatwareStep1;
                 await Task.Run(() =>
                 {
                     var psi = new ProcessStartInfo
@@ -4711,7 +4851,7 @@ namespace OmenCore.ViewModels
                     }
                 });
                 
-                BloatwareProgress = $"[2/3] Removing {packageNames.Count} packages...";
+                BloatwareProgress = string.Format(Strings.S2_BloatwareStep2CountFormat, packageNames.Count);
                 var total = packageNames.Count;
                 var current = 0;
                 
@@ -4721,7 +4861,7 @@ namespace OmenCore.ViewModels
                 {
                     current++;
                     var friendlyName = packageName.Replace("AD2F1837.", "").Replace("HPInc.", "");
-                    BloatwareProgress = $"[2/3] Removing {current}/{total}: {friendlyName}...";
+                    BloatwareProgress = string.Format(Strings.S2_BloatwareStep2ItemFormat, current, total, friendlyName);
                     
                     await Task.Run(() =>
                     {
@@ -4756,7 +4896,7 @@ namespace OmenCore.ViewModels
                             if (!exited)
                             {
                                 failed++;
-                                failedNames.Add($"{friendlyName} (timed out)");
+                                failedNames.Add(string.Format(Strings.Settings_TimedOutFormat, friendlyName));
                                 _logging.Warn($"Removal timed out after 60s: {packageName}");
                             }
                             else if (process.ExitCode == 0 || string.IsNullOrWhiteSpace(stderr))
@@ -4771,7 +4911,7 @@ namespace OmenCore.ViewModels
                                     stderr.Contains("0x80070005", StringComparison.OrdinalIgnoreCase))
                                 {
                                     failed++;
-                                    failedNames.Add($"{friendlyName} (needs admin)");
+                                    failedNames.Add($"{friendlyName} ({Strings.S2_NeedsAdminSuffix})");
                                     _logging.Warn($"Access denied removing: {packageName} - needs elevation");
                                 }
                                 else
@@ -4785,38 +4925,38 @@ namespace OmenCore.ViewModels
                     });
                 }
                 
-                BloatwareProgress = "[3/3] Cleanup complete!";
+                BloatwareProgress = Strings.S2_BloatwareStep3;
                 
-                var resultText = $"✓ Bloatware removal complete!\n\n" +
-                              $"• Removed: {removed} package(s)\n" +
-                              $"• Failed: {failed} package(s)\n";
+                var resultText = Strings.S2_BloatwareResultHeader + "\n\n" +
+                              string.Format(Strings.S2_BloatwareResultRemovedFormat, removed) + "\n" +
+                              string.Format(Strings.S2_BloatwareResultFailedFormat, failed) + "\n";
                 
                 if (failedNames.Count > 0)
                 {
-                    resultText += $"\nFailed packages:\n" + string.Join("\n", failedNames.Select(n => $"  ✗ {n}"));
+                    resultText += "\n" + Strings.S2_BloatwareFailedListHeader + "\n" + string.Join("\n", failedNames.Select(n => $"  ✗ {n}"));
                     
-                    if (failedNames.Any(n => n.Contains("needs admin")))
+                    if (failedNames.Any(n => n.Contains(Strings.S2_NeedsAdminSuffix)))
                     {
-                        resultText += "\n\n💡 Tip: Run OmenCore as Administrator to remove provisioned packages.";
+                        resultText += "\n\n" + Strings.S2_BloatwareNeedsAdminTip;
                     }
                 }
                 
-                resultText += "\n\nRun a new scan to verify.";
+                resultText += "\n\n" + Strings.S2_BloatwareRescanNote;
                 BloatwareList = resultText;
                 BloatwareCount = 0;
                 
                 _logging.Info($"Bloatware removal complete: {removed} removed, {failed} failed");
                 
-                var msgText = $"Removed {removed} bloatware package(s).";
+                var msgText = string.Format(Strings.S2_BloatwareRemovedCountFormat, removed);
                 if (failed > 0)
                 {
-                    msgText += $"\n\n{failed} package(s) could not be removed.";
-                    if (failedNames.Any(n => n.Contains("needs admin")))
+                    msgText += "\n\n" + string.Format(Strings.Settings_BloatwareFailedPackagesFormat, failed);
+                    if (failedNames.Any(n => n.Contains(Strings.S2_NeedsAdminSuffix)))
                     {
-                        msgText += "\n\nSome packages require administrator privileges.\nRight-click OmenCore → 'Run as administrator' and try again.";
+                        msgText += "\n\n" + Strings.Settings_BloatwareNeedsAdmin;
                     }
                 }
-                msgText += "\n\nSome changes may require a system restart.";
+                msgText += "\n\n" + Strings.Settings_BloatwareRestartNote;
                 
                 ShowStatus(msgText, isError: false);
             }
@@ -4827,8 +4967,8 @@ namespace OmenCore.ViewModels
                     operation: "RemoveBloatwareAsync",
                     message: "Failed to remove bloatware",
                     ex: ex);
-                BloatwareList = $"❌ Removal failed: {ex.Message}";
-                ShowStatus($"Failed to remove bloatware: {ex.Message}", isError: true);
+                BloatwareList = string.Format(Strings.Settings_BloatwareRemoveFailedStatus, ex.Message);
+                ShowStatus(string.Format(Strings.Settings_RemoveBloatwareFailedFormat, ex.Message), isError: true);
             }
             finally
             {
@@ -4846,8 +4986,8 @@ namespace OmenCore.ViewModels
             {
                 var dialog = new Microsoft.Win32.OpenFileDialog
                 {
-                    Title = "Import OmenCore Profile",
-                    Filter = "OmenCore Profile (*.omencore)|*.omencore|All Files (*.*)|*.*",
+                    Title = Strings.Settings_ImportDialogTitle,
+                    Filter = Strings.Settings_ProfileFilter,
                     DefaultExt = ".omencore"
                 };
                 
@@ -4861,20 +5001,14 @@ namespace OmenCore.ViewModels
                 var profile = await _profileExportService.ImportProfileAsync(fileName);
                 if (profile == null)
                 {
-                    ShowStatus("Failed to import profile. The file may be corrupted or incompatible.", isError: true);
+                    ShowStatus(Strings.Settings_ImportFailedBody, isError: true);
                     return;
                 }
                 
                 // Show import options dialog
                 var result = MessageBox.Show(
-                    $"Import profile from {Path.GetFileName(fileName)}?\n\n" +
-                    $"This will apply:\n" +
-                    $"• {profile.FanPresets?.Count ?? 0} fan preset(s)\n" +
-                    $"• {profile.PerformanceModes?.Count ?? 0} performance mode(s)\n" +
-                    $"• {profile.GpuOcProfiles?.Count ?? 0} GPU OC profile(s)\n" +
-                    $"• Battery & hysteresis settings\n\n" +
-                    "Existing settings will be overwritten.",
-                    "Import Profile",
+                    string.Format(Strings.Settings_ImportConfirmFormat, Path.GetFileName(fileName), profile.FanPresets?.Count ?? 0, profile.PerformanceModes?.Count ?? 0, profile.GpuOcProfiles?.Count ?? 0),
+                    Strings.Settings_ImportConfirmTitle,
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
                 
@@ -4886,8 +5020,7 @@ namespace OmenCore.ViewModels
                 
                 _logging.Info($"Profile imported successfully from {fileName}");
                 
-                ShowStatus("Profile imported successfully!\n\n" +
-                    "Settings have been applied. Some changes may require restarting the app.", isError: false);
+                ShowStatus(Strings.Settings_ProfileImportCompleteBody, isError: false);
             }
             catch (Exception ex)
             {
@@ -4896,7 +5029,7 @@ namespace OmenCore.ViewModels
                     operation: "ImportProfileAsync",
                     message: "Failed to import profile",
                     ex: ex);
-                ShowStatus($"Failed to import profile: {ex.Message}", isError: true);
+                ShowStatus(string.Format(Strings.Settings_ImportErrorFormat, ex.Message), isError: true);
             }
         }
         
@@ -4906,8 +5039,8 @@ namespace OmenCore.ViewModels
             {
                 var dialog = new Microsoft.Win32.SaveFileDialog
                 {
-                    Title = "Export OmenCore Profile",
-                    Filter = "OmenCore Profile (*.omencore)|*.omencore|All Files (*.*)|*.*",
+                    Title = Strings.Settings_ExportDialogTitle,
+                    Filter = Strings.Settings_ProfileFilter,
                     DefaultExt = ".omencore",
                     FileName = $"omencore-profile-{DateTime.Now:yyyy-MM-dd}.omencore"
                 };
@@ -4919,7 +5052,7 @@ namespace OmenCore.ViewModels
                 
                 _logging.Info($"Profile exported successfully to {dialog.FileName}");
                 
-                ShowStatus($"Profile exported to {dialog.FileName}", isError: false);
+                ShowStatus(string.Format(Strings.Settings_ProfileExportedToStatusFormat, dialog.FileName), isError: false);
             }
             catch (Exception ex)
             {
@@ -4928,7 +5061,7 @@ namespace OmenCore.ViewModels
                     operation: "ExportProfileAsync",
                     message: "Failed to export profile",
                     ex: ex);
-                ShowStatus($"Failed to export profile: {ex.Message}", isError: true);
+                ShowStatus(string.Format(Strings.Settings_ExportErrorFormat, ex.Message), isError: true);
             }
         }
         
@@ -4938,8 +5071,8 @@ namespace OmenCore.ViewModels
             {
                 var dialog = new Microsoft.Win32.SaveFileDialog
                 {
-                    Title = "Export Diagnostics Bundle",
-                    Filter = "ZIP Archive (*.zip)|*.zip|All Files (*.*)|*.*",
+                    Title = Strings.Settings_ExportDiagDialogTitle,
+                    Filter = Strings.S2_DiagZipFilter,
                     DefaultExt = ".zip",
                     FileName = $"omencore-diagnostics-{DateTime.Now:yyyy-MM-dd-HHmmss}.zip"
                 };
@@ -4965,7 +5098,7 @@ namespace OmenCore.ViewModels
                 
                 _logging.Info($"Diagnostics exported successfully to {dialog.FileName}");
                 
-                ShowStatus($"Diagnostics exported to {dialog.FileName}. Attach this ZIP to a GitHub issue for troubleshooting.", isError: false);
+                ShowStatus(string.Format(Strings.Settings_DiagExportedToStatusFormat, dialog.FileName), isError: false);
             }
             catch (Exception ex)
             {
@@ -4974,7 +5107,7 @@ namespace OmenCore.ViewModels
                     operation: "ExportDiagnosticsAsync",
                     message: "Failed to export diagnostics",
                     ex: ex);
-                ShowStatus($"Failed to export diagnostics: {ex.Message}", isError: true);
+                ShowStatus(string.Format(Strings.Settings_ExportDiagErrorFormat, ex.Message), isError: true);
             }
         }
         
@@ -5050,6 +5183,7 @@ namespace OmenCore.ViewModels
                         OnPropertyChanged(nameof(IsWiFiTrigger));
                         OnPropertyChanged(nameof(IsLidTrigger));
                         OnPropertyChanged(nameof(ValidationMessage));
+                        OnPropertyChanged(nameof(IsRuleValid));
                     }
                 }
             }
@@ -5080,8 +5214,16 @@ namespace OmenCore.ViewModels
 
             public string ValidationMessage =>
                 AutomationRuleSchemaValidator.TryValidate(ToAutomationRule(), out var error)
-                    ? "Ready"
-                    : error;
+                    ? Strings.Automation_ValidationReady
+                    : DisplayNames.AutomationError(error);
+
+            /// <summary>
+            /// Canonical validity flag for the XAML state triggers. They used to compare
+            /// <see cref="ValidationMessage"/> against the English literal "Ready", which never
+            /// matches once that message is localized ("就绪"), so a valid rule kept the red
+            /// error styling under zh/ru/tr. State is derived here; the text stays display-only.
+            /// </summary>
+            public bool IsRuleValid => AutomationRuleSchemaValidator.TryValidate(ToAutomationRule(), out _);
 
             public AutomationRule ToAutomationRule()
             {
@@ -5172,6 +5314,7 @@ namespace OmenCore.ViewModels
                 if (SetProperty(ref field, value))
                 {
                     OnPropertyChanged(nameof(ValidationMessage));
+                        OnPropertyChanged(nameof(IsRuleValid));
                 }
             }
         }
@@ -5186,6 +5329,8 @@ namespace OmenCore.ViewModels
         }
     }
 
-    /// <summary>A single entry returned by the settings search feature.</summary>
-    public sealed record SettingsSearchResult(string TabName, string Description);
+    /// <summary>A single entry returned by the settings search feature. TabName/Description are the
+    /// localized strings shown in the results list; TabKey is the canonical English tab name used to
+    /// locate the target tab in <c>SettingsTabs</c>.</summary>
+    public sealed record SettingsSearchResult(string TabName, string Description, string TabKey);
 }

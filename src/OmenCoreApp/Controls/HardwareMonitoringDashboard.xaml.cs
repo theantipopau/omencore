@@ -13,6 +13,8 @@ using System.Windows.Shapes;
 using OmenCore;
 using OmenCore.Services;
 using OmenCore.Models;
+using OmenCore.Localization;
+using OmenCore.Utils;
 using OmenCore.ViewModels;
 
 namespace OmenCore.Controls
@@ -21,7 +23,9 @@ namespace OmenCore.Controls
     {
         private MainViewModel? _mainViewModel;
         private DashboardViewModel? _dashboardViewModel;
-        private readonly ObservableCollection<SystemAlert> _alerts;
+        // Display projection of Core SystemAlert objects (canonical English in Core, localized
+        // here via AlertDisplay - see Utils/AlertDisplay.cs).
+        private readonly ObservableCollection<AlertDisplayItem> _alerts;
         private readonly Queue<double> _cpuTempHistory = new(60); // Last 60 data points
         private readonly Queue<double> _gpuTempHistory = new(60);
         private readonly Queue<double> _powerHistory = new(60);
@@ -82,7 +86,7 @@ namespace OmenCore.Controls
             InitializeComponent();
             App.Logging.Info("[Dashboard] Constructor called - InitializeComponent() complete");
 
-            _alerts = new ObservableCollection<SystemAlert>();
+            _alerts = new ObservableCollection<AlertDisplayItem>();
             AlertsListBox.ItemsSource = _alerts;
 
             // Initialize data
@@ -339,22 +343,22 @@ namespace OmenCore.Controls
                 {
                     if (!hasBatteryHealth)
                     {
-                        BatteryHealthStatus.Text = "Capacity unavailable";
+                        BatteryHealthStatus.Text = Strings.HardwareMonitoringDashboard_BatteryCapacityUnavailable;
                         BatteryHealthStatus.Foreground = Brushes.Gray;
                     }
                     else if (batteryHealth >= 80)
                     {
-                        BatteryHealthStatus.Text = "Good";
+                        BatteryHealthStatus.Text = Strings.Dashboard_BatteryHealthGood;
                         BatteryHealthStatus.Foreground = Brushes.LimeGreen;
                     }
                     else if (batteryHealth >= 50)
                     {
-                        BatteryHealthStatus.Text = "Fair";
+                        BatteryHealthStatus.Text = Strings.Dashboard_BatteryHealthFair;
                         BatteryHealthStatus.Foreground = Brushes.Orange;
                     }
                     else
                     {
-                        BatteryHealthStatus.Text = "Replace";
+                        BatteryHealthStatus.Text = Strings.Dashboard_BatteryHealthReplace;
                         BatteryHealthStatus.Foreground = Brushes.Red;
                     }
                 }
@@ -378,7 +382,7 @@ namespace OmenCore.Controls
                 {
                     var cpuStatus = sample.CpuTemperatureState switch
                     {
-                        TelemetryDataState.Unavailable => "Unavailable",
+                        TelemetryDataState.Unavailable => Strings.HardwareMonitoringDashboard_StateUnavailable,
                         TelemetryDataState.Stale => "Stale",
                         TelemetryDataState.Invalid => "Invalid",
                         _ => GetTemperatureStatus(cpuTemp)
@@ -397,7 +401,7 @@ namespace OmenCore.Controls
                 {
                     GpuTempValue.Text = sample.GpuTemperatureState switch
                     {
-                        TelemetryDataState.Inactive => "Inactive",
+                        TelemetryDataState.Inactive => Strings.HardwareMonitoringDashboard_StateInactive,
                         TelemetryDataState.Unavailable => "--",
                         TelemetryDataState.Invalid => "Invalid",
                         _ => gpuTemp.ToString("F0")
@@ -408,8 +412,8 @@ namespace OmenCore.Controls
                 {
                     var gpuStatus = sample.GpuTemperatureState switch
                     {
-                        TelemetryDataState.Inactive => "Inactive",
-                        TelemetryDataState.Unavailable => "Unavailable",
+                        TelemetryDataState.Inactive => Strings.HardwareMonitoringDashboard_StateInactive,
+                        TelemetryDataState.Unavailable => Strings.HardwareMonitoringDashboard_StateUnavailable,
                         TelemetryDataState.Stale => "Stale",
                         TelemetryDataState.Invalid => "Invalid",
                         _ => GetTemperatureStatus(gpuTemp)
@@ -500,8 +504,8 @@ namespace OmenCore.Controls
                         batteryInfo.DesignedCapacityMilliwattHours is int design
                             ? $"{full:N0} of {design:N0} mWh"
                             : batteryInfo.CycleCount == null
-                                ? "Not reported by this battery"
-                                : "Capacity unavailable";
+                                ? Strings.HardwareMonitoringDashboard_BatteryNotReported
+                                : Strings.HardwareMonitoringDashboard_BatteryCapacityUnavailable;
                 }
 
                 if (ThermalStatusValue != null)
@@ -509,7 +513,7 @@ namespace OmenCore.Controls
                     ThermalStatusValue.Text = GetThermalStatus(avgTemp);
                     ThermalStatusValue.Foreground = GetTemperatureBrush(avgTemp);
                 }
-                if (ThermalEfficiency != null) ThermalEfficiency.Text = $"Fan: {CalculateFanEfficiency(sample):F0}% efficient";
+                if (ThermalEfficiency != null) ThermalEfficiency.Text = string.Format(Strings.Monitor_FanEfficientFormat, CalculateFanEfficiency(sample).ToString("F0"));
 
 
             }
@@ -527,19 +531,19 @@ namespace OmenCore.Controls
                 _showingNoDataPlaceholders = true;
             }
             if (PowerConsumptionValue != null) PowerConsumptionValue.Text = "--";
-            if (PowerConsumptionTrend != null) PowerConsumptionTrend.Text = "No data";
+            if (PowerConsumptionTrend != null) PowerConsumptionTrend.Text = Strings.DashboardChart_NoData;
             if (BatteryHealthValue != null) BatteryHealthValue.Text = "--";
-            if (BatteryHealthStatus != null) BatteryHealthStatus.Text = "Capacity unavailable";
+            if (BatteryHealthStatus != null) BatteryHealthStatus.Text = Strings.HardwareMonitoringDashboard_BatteryCapacityUnavailable;
             if (CpuTempValue != null) CpuTempValue.Text = "--";
-            if (CpuTempStatus != null) CpuTempStatus.Text = "No data";
+            if (CpuTempStatus != null) CpuTempStatus.Text = Strings.DashboardChart_NoData;
             if (GpuTempValue != null) GpuTempValue.Text = "--";
-            if (GpuTempStatus != null) GpuTempStatus.Text = "No data";
+            if (GpuTempStatus != null) GpuTempStatus.Text = Strings.DashboardChart_NoData;
             if (PowerEfficiencyValue != null) PowerEfficiencyValue.Text = "--";
-            if (PowerEfficiencyRating != null) PowerEfficiencyRating.Text = "Unknown";
+            if (PowerEfficiencyRating != null) PowerEfficiencyRating.Text = Strings.Dashboard_Unknown;
             if (BatteryCyclesValue != null) BatteryCyclesValue.Text = "--";
-            if (BatteryLifeEstimate != null) BatteryLifeEstimate.Text = "No data";
-            if (ThermalStatusValue != null) ThermalStatusValue.Text = "Unknown";
-            if (ThermalEfficiency != null) ThermalEfficiency.Text = "No data";
+            if (BatteryLifeEstimate != null) BatteryLifeEstimate.Text = Strings.DashboardChart_NoData;
+            if (ThermalStatusValue != null) ThermalStatusValue.Text = Strings.Dashboard_Unknown;
+            if (ThermalEfficiency != null) ThermalEfficiency.Text = Strings.DashboardChart_NoData;
             
             // System Activity fields
             if (CpuLoadValue != null) CpuLoadValue.Text = "--";
@@ -722,7 +726,7 @@ namespace OmenCore.Controls
                 _alerts.Clear();
                 foreach (var alert in alerts)
                 {
-                    _alerts.Add(alert);
+                    _alerts.Add(AlertDisplay.Localize(alert));
                 }
 
                 NoAlertsText.Visibility = _alerts.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -736,41 +740,41 @@ namespace OmenCore.Controls
 
         private string GetTrendIndicator(double trend)
         {
-            if (Math.Abs(trend) < 0.1) return "Stable";
+            if (Math.Abs(trend) < 0.1) return Strings.HardwareMonitoringDashboard_TrendStable;
             if (trend > 0) return $"+{trend:F1}W";
             return $"{trend:F1}W";
         }
 
         private string GetBatteryHealthStatus(double percentage)
         {
-            if (percentage >= 90) return "Excellent";
-            if (percentage >= 80) return "Good";
-            if (percentage >= 70) return "Fair";
-            return "Poor";
+            if (percentage >= 90) return Strings.Monitor_QualityExcellent;
+            if (percentage >= 80) return Strings.Monitor_QualityGood;
+            if (percentage >= 70) return Strings.Monitor_QualityFair;
+            return Strings.Monitor_QualityPoor;
         }
 
         private string GetTemperatureStatus(double temperature)
         {
-            if (temperature < 60) return "Normal";
-            if (temperature < 80) return "Warm";
-            if (temperature < 90) return "Hot";
-            return "Critical";
+            if (temperature < 60) return Strings.Monitor_TempNormal;
+            if (temperature < 80) return Strings.Monitor_TempWarm;
+            if (temperature < 90) return Strings.Monitor_TempHot;
+            return Strings.Monitor_TempCritical;
         }
 
         private string GetEfficiencyRating(double efficiency)
         {
-            if (efficiency >= 85) return "Excellent";
-            if (efficiency >= 75) return "Good";
-            if (efficiency >= 65) return "Fair";
-            return "Poor";
+            if (efficiency >= 85) return Strings.Monitor_QualityExcellent;
+            if (efficiency >= 75) return Strings.Monitor_QualityGood;
+            if (efficiency >= 65) return Strings.Monitor_QualityFair;
+            return Strings.Monitor_QualityPoor;
         }
 
         private string GetThermalStatus(double avgTemp)
         {
-            if (avgTemp < 50) return "Cool";
-            if (avgTemp < 65) return "Optimal";
-            if (avgTemp < 80) return "Warm";
-            return "Hot";
+            if (avgTemp < 50) return Strings.Monitor_ThermalCool;
+            if (avgTemp < 65) return Strings.Monitor_ThermalOptimal;
+            if (avgTemp < 80) return Strings.Monitor_TempWarm;
+            return Strings.Monitor_TempHot;
         }
 
         private async Task RefreshAllChartsAsync()
@@ -805,7 +809,7 @@ namespace OmenCore.Controls
             {
                 var noData = new TextBlock
                 {
-                    Text = "Collecting data...",
+                    Text = Strings.DashboardChart_Collecting,
                     Foreground = ChartMutedTextBrush,
                     FontSize = 14,
                     FontWeight = FontWeights.SemiBold
@@ -815,7 +819,7 @@ namespace OmenCore.Controls
                 Canvas.SetLeft(noData, Math.Max(12, emptyStateWidth / 2 - 60));
                 Canvas.SetTop(noData, emptyStateHeight / 2 - 10);
                 canvas.Children.Add(noData);
-                statsBlock.Text = "Waiting for historical data (displays after 2+ samples)";
+                statsBlock.Text = Strings.DashboardChart_WaitingForData;
                 statsBlock.Foreground = ChartMutedTextBrush;
                 return;
             }
@@ -934,9 +938,10 @@ namespace OmenCore.Controls
             // Enhanced stats with more information
             var avgValue = data.Average(p => p.Value);
             var trend = data.Count > 10 ? data[data.Count - 1].Value - data[data.Count - 10].Value : 0;
-            var trendLabel = Math.Abs(trend) < 0.1 ? "flat" : trend > 0 ? "up" : "down";
+            var trendLabel = Math.Abs(trend) < 0.1 ? Strings.Monitor_TrendFlat : trend > 0 ? Strings.Monitor_TrendUp : Strings.Monitor_TrendDown;
             
-            statsBlock.Text = $"{dataMin:F1}-{dataMax:F1} {unit} | Avg {avgValue:F1} {unit} | {data.Count} samples | Trend {trendLabel} {trend:+0.0;-0.0;0.0} {unit}";
+            // Upstream #177: the range shows the recorded values (before the axis padding).
+            statsBlock.Text = string.Format(Strings.HardwareMonitoringDashboard_StatsFormat, dataMin.ToString("F1"), dataMax.ToString("F1"), avgValue.ToString("F1"), data.Count, unit, trendLabel, trend.ToString("+0.0;-0.0;0.0"));
             statsBlock.Foreground = ChartMutedTextBrush;
         }
 
@@ -971,12 +976,12 @@ namespace OmenCore.Controls
                 if (saveDialog.ShowDialog() == true)
                 {
                     await System.IO.File.WriteAllTextAsync(saveDialog.FileName, exportData);
-                    MessageBox.Show("Data exported successfully!", "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(Strings.DashboardChart_ExportSuccess, Strings.DashboardChart_ExportCompleteTitle, MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Export failed: {ex.Message}", "Export Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(string.Format(Strings.DiagnosticExport_ExportFailedFormat, ex.Message), Strings.DiagnosticExport_ExportErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -984,11 +989,11 @@ namespace OmenCore.Controls
         {
             return chartType switch
             {
-                ChartType.PowerConsumption => "Power Consumption History",
-                ChartType.BatteryHealth => "Battery Charge History",
-                ChartType.Temperature => "Temperature History",
-                ChartType.FanSpeeds => "Fan Speeds History",
-                _ => "Historical Data"
+                ChartType.PowerConsumption => Strings.DashboardChart_PowerTitle,
+                ChartType.BatteryHealth => Strings.DashboardChart_BatteryTitle,
+                ChartType.Temperature => Strings.DashboardChart_TempTitle,
+                ChartType.FanSpeeds => Strings.DashboardChart_FanTitle,
+                _ => Strings.DashboardChart_HistoryTitle
             };
         }
 

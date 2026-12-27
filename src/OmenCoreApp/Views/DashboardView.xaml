@@ -1,6 +1,7 @@
 <UserControl x:Class="OmenCore.Views.DashboardView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:OmenCore.Localization"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:controls="clr-namespace:OmenCore.Controls"
@@ -36,8 +37,8 @@
             
             <!-- Top Row: Title & Actions -->
             <StackPanel Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
-                <TextBlock Text="System Overview" Style="{StaticResource Heading1}" Margin="0,0,0,4"/>
-                <TextBlock Text="Real-time hardware telemetry" Style="{StaticResource Caption}" Opacity="0.6"/>
+                <TextBlock Text="{x:Static loc:Strings.DashboardView_SystemOverview}" Style="{StaticResource Heading1}" Margin="0,0,0,4"/>
+                <TextBlock Text="{x:Static loc:Strings.DashboardView_RealTimeHardwareTelemetry}" Style="{StaticResource Caption}" Opacity="0.6"/>
             </StackPanel>
             
             <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -52,18 +53,18 @@
                         Margin="0,0,12,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="⚠️" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBlock Text="THROTTLING" FontSize="11" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Throttling}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
 
                 <Button Style="{StaticResource ModernOutlineButton}"
                         Command="{Binding RefreshCommand}"
-                        ToolTip="Refresh dashboard readings"
-                        AutomationProperties.Name="Refresh dashboard readings">
+                        ToolTip="{x:Static loc:Strings.DashboardView_RefreshDashboardReadings}"
+                        AutomationProperties.Name="{x:Static loc:Strings.DashboardView_RefreshDashboardReadings}">
                     <StackPanel Orientation="Horizontal">
                         <Path Data="{StaticResource IconRestore}" Width="12" Height="12" 
                               Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,6,0"/>
-                        <TextBlock Text="Refresh" FontSize="12"/>
+                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Refresh}" FontSize="12"/>
                     </StackPanel>
                 </Button>
             </StackPanel>
@@ -81,10 +82,10 @@
                 <!-- Peaks -->
                 <Border Background="{StaticResource SurfaceLightBrush}" CornerRadius="4" Padding="8,4" Margin="0,0,8,4" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="CPU Peak:" FontSize="10" Opacity="0.6" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static loc:Strings.DashboardView_CpuPeak}" FontSize="10" Opacity="0.6" Margin="0,0,4,0" VerticalAlignment="Center"/>
                         <TextBlock Text="{Binding PeakCpuTemp, StringFormat={}{0:F0}°C}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource ErrorBrush}"/>
                         <Rectangle Width="1" Height="10" Fill="{StaticResource BorderBrush}" Margin="8,0"/>
-                        <TextBlock Text="GPU Peak:" FontSize="10" Opacity="0.6" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static loc:Strings.DashboardView_GpuPeak}" FontSize="10" Opacity="0.6" Margin="0,0,4,0" VerticalAlignment="Center"/>
                         <TextBlock Text="{Binding PeakGpuTemp, StringFormat={}{0:F0}°C}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}"/>
                     </StackPanel>
                 </Border>
@@ -98,7 +99,7 @@
                                  <TextBlock Text="{Binding MonitoringHealthLabel}" Style="{StaticResource StatusVisualText}" Tag="{Binding MonitoringVisualState}"/>
                              </StackPanel>
                          </Border>
-                         <TextBlock Text="{Binding MonitoringSourceText, StringFormat=' • Source: {0}'}" FontSize="11" Opacity="0.7" Foreground="{StaticResource TextSecondaryBrush}"/>
+                         <TextBlock Text="{Binding MonitoringSourceLine}" FontSize="11" Opacity="0.7" Foreground="{StaticResource TextSecondaryBrush}"/>
                          <TextBlock Text="{Binding LastSampleAge, StringFormat=' ({0})'}" FontSize="10" Opacity="0.5" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
@@ -152,7 +153,7 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal">
                     <Path Data="{StaticResource IconFan}" Width="18" Height="18" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <StackPanel>
-                        <TextBlock Text="FANS" Style="{StaticResource Label}" FontSize="10" Opacity="0.7"/>
+                        <TextBlock Text="{x:Static loc:Strings.X2_DashboardFans}" Style="{StaticResource Label}" FontSize="10" Opacity="0.7"/>
                         <TextBlock Text="{Binding FanSummary}" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"/>
                     </StackPanel>
                 </StackPanel>
@@ -163,7 +164,7 @@
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
                     <Path Data="{StaticResource IconPerformance}" Width="18" Height="18" Fill="{StaticResource AccentBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <StackPanel>
-                        <TextBlock Text="PERFORMANCE MODE" Style="{StaticResource Label}" FontSize="10" Opacity="0.7"/>
+                        <TextBlock Text="{x:Static loc:Strings.AdvancedView_PerformanceMode}" Style="{StaticResource Label}" FontSize="10" Opacity="0.7"/>
                         <TextBlock Text="{Binding CurrentPerformanceMode, Converter={StaticResource ModeDisplayNameConverter}}" FontSize="12" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
                     </StackPanel>
                 </StackPanel>
@@ -174,8 +175,8 @@
                 <StackPanel Grid.Column="4" Orientation="Horizontal">
                     <Path Data="{StaticResource IconTune}" Width="18" Height="18" Fill="{DynamicResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <StackPanel>
-                        <TextBlock Text="FAN MODE" Style="{StaticResource Label}" FontSize="10" Opacity="0.7"/>
-                        <TextBlock Text="{Binding CurrentFanMode}" FontSize="12" Foreground="{DynamicResource AccentBlueBrush}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{x:Static loc:Strings.DashboardView_FanMode}" Style="{StaticResource Label}" FontSize="10" Opacity="0.7"/>
+                        <TextBlock Text="{Binding CurrentFanModeDisplay}" FontSize="12" Foreground="{DynamicResource AccentBlueBrush}" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding ModeLinkStatus}" FontSize="10" Foreground="{StaticResource TextSecondaryBrush}"/>
                     </StackPanel>
                 </StackPanel>
@@ -186,7 +187,7 @@
                 <StackPanel Grid.Column="6" Orientation="Horizontal">
                     <Path Data="{StaticResource IconUpdate}" Width="18" Height="18" Fill="{StaticResource SuccessBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <StackPanel>
-                        <TextBlock Text="POWER" Style="{StaticResource Label}" FontSize="10" Opacity="0.7"/>
+                        <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" Style="{StaticResource Label}" FontSize="10" Opacity="0.7"/>
                         <TextBlock FontSize="12" Foreground="{StaticResource TextPrimaryBrush}"
                                    Text="{Binding LatestMonitoringSample.IsOnAcPower, Converter={StaticResource BoolToYesNo}, ConverterParameter=AC|Battery, FallbackValue=--}"/>
                     </StackPanel>
@@ -208,7 +209,7 @@
 
             <!-- CPU Card -->
             <Border Grid.Column="0" Style="{StaticResource PremiumPanelCardAnimated}" Padding="18,16" Margin="0,0,10,0"
-                    ToolTip="CPU temperature and utilization. Green = OK, Yellow = Warm, Orange = Hot, Red = Critical">
+                    ToolTip="{x:Static loc:Strings.DashboardView_CpuTemperatureAndUtilizationGreenOkYellowW}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -220,7 +221,7 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconCpu}" Width="16" Height="16" 
                                   Fill="{StaticResource AccentBrush}" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="PROCESSOR" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.DashboardView_Processor}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Path Data="{StaticResource IconWarning}" Width="11" Height="11" Margin="0,0,4,0"
@@ -253,7 +254,7 @@
 
             <!-- GPU Card -->
             <Border Grid.Column="1" Style="{StaticResource PremiumPanelCardAnimated}" Padding="18,16" Margin="5,0"
-                    ToolTip="GPU temperature, load, and VRAM usage. GPUs can safely run hotter than CPUs.">
+                    ToolTip="{x:Static loc:Strings.DashboardView_GpuTemperatureLoadAndVramUsageGpusCanSafel}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -265,12 +266,12 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconGpu}" Width="16" Height="16" 
                                   Fill="{DynamicResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="GRAPHICS" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.DashboardView_Graphics}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <Border HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Background="{Binding LatestMonitoringSample.GpuTemperatureC, Converter={StaticResource TemperatureToColorConverter}, ConverterParameter=gpu}"
                                 CornerRadius="8" Padding="8,3"
-                                ToolTip="Temperature status">
+                                ToolTip="{x:Static loc:Strings.DashboardView_TemperatureStatus}">
                             <TextBlock Text="{Binding GpuTempChipDisplay}"
                                        Style="{StaticResource MonospaceValue}" FontSize="11" Foreground="White"/>
                         </Border>
@@ -292,7 +293,7 @@
 
             <!-- Memory Card -->
             <Border Grid.Column="2" Style="{StaticResource PremiumPanelCardAnimated}" Padding="18,16" Margin="5,0"
-                    ToolTip="System RAM usage. High usage may cause slowdowns - consider closing unused applications.">
+                    ToolTip="{x:Static loc:Strings.DashboardView_SystemRamUsageHighUsageMayCauseSlowdownsCo}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -304,12 +305,12 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconRam}" Width="16" Height="16" 
                                   Fill="#9C27B0" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="MEMORY" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.DashboardView_Memory}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <Border HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Background="{Binding LatestMonitoringSample.RamUsagePercent, Converter={StaticResource LoadToColorConverter}}"
                                 CornerRadius="8" Padding="8,3"
-                                ToolTip="Memory usage indicator">
+                                ToolTip="{x:Static loc:Strings.DashboardView_MemoryUsageIndicator}">
                             <TextBlock Text="{Binding LatestMonitoringSample.RamUsagePercent, StringFormat={}{0:F0}%, FallbackValue=--%}"
                                        Style="{StaticResource MonospaceValue}" FontSize="11" Foreground="White"/>
                         </Border>
@@ -331,7 +332,7 @@
 
             <!-- Storage Card (hidden when SSD data unavailable) -->
             <Border Grid.Column="3" Style="{StaticResource PremiumPanelCardAnimated}" Padding="18,16" Margin="5,0"
-                    ToolTip="SSD temperature and disk activity. Optimal SSD temp is below 45°C."
+                    ToolTip="{x:Static loc:Strings.DashboardView_SsdTemperatureAndDiskActivityOptimalSsdTem}"
                     Visibility="{Binding IsSsdDataAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -343,12 +344,12 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconStorage}" Width="16" Height="16"
                                   Fill="#6FCF97" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="STORAGE" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.DashboardView_Storage}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <Border HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Background="{Binding LatestMonitoringSample.SsdTemperatureC, Converter={StaticResource TemperatureToColorConverter}, ConverterParameter=ssd}"
                                 CornerRadius="8" Padding="8,3"
-                                ToolTip="SSD temperature indicator">
+                                ToolTip="{x:Static loc:Strings.DashboardView_SsdTemperatureIndicator}">
                             <TextBlock Text="{Binding SsdTempDisplay}"
                                        Style="{StaticResource MonospaceValue}" FontSize="11" Foreground="White"/>
                         </Border>
@@ -362,7 +363,7 @@
             
             <!-- Battery Card -->
             <Border Grid.Column="4" Style="{StaticResource PremiumPanelCardAnimated}" Padding="18,16" Margin="5,0"
-                    ToolTip="Battery charge level and power status. Keep battery between 20-80% for longevity.">
+                    ToolTip="{x:Static loc:Strings.DashboardView_BatteryChargeLevelAndPowerStatusKeepBatter}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -373,12 +374,12 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconUpdate}" Width="16" Height="16"
                                   Fill="{StaticResource SuccessBrush}" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="BATTERY" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.DashboardView_Battery}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <Border HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Background="{Binding LatestMonitoringSample.BatteryChargePercent, Converter={StaticResource LoadToColorConverter}}"
                                 CornerRadius="8" Padding="8,3"
-                                ToolTip="Battery level indicator">
+                                ToolTip="{x:Static loc:Strings.DashboardView_BatteryLevelIndicator}">
                             <TextBlock Text="{Binding LatestMonitoringSample.BatteryChargePercent, StringFormat={}{0:F0}%, FallbackValue=--%}"
                                        Style="{StaticResource MonospaceValue}" FontSize="11" Foreground="White"/>
                         </Border>
@@ -392,7 +393,7 @@
             
             <!-- Power Consumption Card -->
             <Border Grid.Column="5" Style="{StaticResource PremiumPanelCardAnimated}" Padding="18,16" Margin="5,0"
-                    ToolTip="System power consumption from CPU and GPU. Higher values indicate more intensive workloads.">
+                    ToolTip="{x:Static loc:Strings.DashboardView_SystemPowerConsumptionFromCpuAndGpuHigherV}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -403,12 +404,12 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconUpdate}" Width="16" Height="16"
                                   Fill="#FFD700" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="POWER" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.DashboardView_Power}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <Border HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Background="#FFD700"
                                 CornerRadius="8" Padding="8,3"
-                                ToolTip="Total system power">
+                                ToolTip="{x:Static loc:Strings.DashboardView_TotalSystemPower}">
                             <TextBlock Text="{Binding PowerTotalDisplay}"
                                        Style="{StaticResource MonospaceValue}" FontSize="11" Foreground="Black"/>
                         </Border>
@@ -422,7 +423,7 @@
             
             <!-- Fan Curve Card -->
             <Border Grid.Column="6" Style="{StaticResource PremiumPanelCardAnimated}" Padding="18,16" Margin="10,0,0,0"
-                    ToolTip="Live fan curve showing temperature vs fan speed relationship.">
+                    ToolTip="{x:Static loc:Strings.DashboardView_LiveFanCurveShowingTemperatureVsFanSpeedRe}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -433,12 +434,12 @@
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconFan}" Width="16" Height="16"
                                   Fill="#87CEEB" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="FAN CURVE" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.DashboardView_FanCurve}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <Border HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Background="#87CEEB"
                                 CornerRadius="8" Padding="8,3"
-                                ToolTip="Current fan speeds">
+                                ToolTip="{x:Static loc:Strings.DashboardView_CurrentFanSpeeds}">
                             <TextBlock Text="{Binding FanCurveChipDisplay}"
                                        Style="{StaticResource MonospaceValue}" FontSize="11" Foreground="Black"/>
                         </Border>
@@ -456,11 +457,11 @@
 
             <!-- Time range selector -->
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
-                <TextBlock Text="History:" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <RadioButton Content="1m"  IsChecked="{Binding IsTimeRange1m,  Mode=TwoWay}" GroupName="TimeRange" Style="{StaticResource TimeRangeButton}" Margin="0,0,2,0" AutomationProperties.Name="Show last 1 minute of history"/>
-                <RadioButton Content="5m"  IsChecked="{Binding IsTimeRange5m,  Mode=TwoWay}" GroupName="TimeRange" Style="{StaticResource TimeRangeButton}" Margin="0,0,2,0" AutomationProperties.Name="Show last 5 minutes of history"/>
-                <RadioButton Content="15m" IsChecked="{Binding IsTimeRange15m, Mode=TwoWay}" GroupName="TimeRange" Style="{StaticResource TimeRangeButton}" Margin="0,0,2,0" AutomationProperties.Name="Show last 15 minutes of history"/>
-                <RadioButton Content="30m" IsChecked="{Binding IsTimeRange30m, Mode=TwoWay}" GroupName="TimeRange" Style="{StaticResource TimeRangeButton}" AutomationProperties.Name="Show last 30 minutes of history"/>
+                <TextBlock Text="{x:Static loc:Strings.DashboardView_History}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <RadioButton Content="1m"  IsChecked="{Binding IsTimeRange1m,  Mode=TwoWay}" GroupName="TimeRange" Style="{StaticResource TimeRangeButton}" Margin="0,0,2,0" AutomationProperties.Name="{x:Static loc:Strings.DashboardView_ShowLast1MinuteOfHistory}"/>
+                <RadioButton Content="5m"  IsChecked="{Binding IsTimeRange5m,  Mode=TwoWay}" GroupName="TimeRange" Style="{StaticResource TimeRangeButton}" Margin="0,0,2,0" AutomationProperties.Name="{x:Static loc:Strings.DashboardView_ShowLast5MinutesOfHistory}"/>
+                <RadioButton Content="15m" IsChecked="{Binding IsTimeRange15m, Mode=TwoWay}" GroupName="TimeRange" Style="{StaticResource TimeRangeButton}" Margin="0,0,2,0" AutomationProperties.Name="{x:Static loc:Strings.DashboardView_ShowLast15MinutesOfHistory}"/>
+                <RadioButton Content="30m" IsChecked="{Binding IsTimeRange30m, Mode=TwoWay}" GroupName="TimeRange" Style="{StaticResource TimeRangeButton}" AutomationProperties.Name="{x:Static loc:Strings.DashboardView_ShowLast30MinutesOfHistory}"/>
             </StackPanel>
 
             <Grid>
@@ -481,7 +482,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Data="{StaticResource IconThermometer}" Width="16" Height="16" 
                                   Fill="{StaticResource AccentBrush}" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="CPU TEMPERATURE" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.HardwareMonitoringDashboard_CpuTemperature}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <TextBlock Text="{Binding LatestMonitoringSample.CpuTemperatureC, Converter={StaticResource ZeroDoubleToPlaceholderConverter}}" 
                                    Style="{StaticResource MonospaceValueLarge}"
@@ -500,7 +501,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Data="{StaticResource IconThermometer}" Width="16" Height="16" 
                                   Fill="{DynamicResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="GPU TEMPERATURE" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.HardwareMonitoringDashboard_GpuTemperature}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <TextBlock Text="{Binding LatestMonitoringSample.GpuTemperatureC, Converter={StaticResource ZeroDoubleToPlaceholderConverter}}" 
                                    Style="{StaticResource MonospaceValueLarge}"
@@ -519,7 +520,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Data="{StaticResource IconMonitoring}" Width="16" Height="16" 
                                   Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="UTILIZATION" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.DashboardView_Utilization}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <StackPanel Margin="0,0,16,0">
@@ -557,7 +558,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                         <Path Data="{StaticResource IconPerformance}" Width="16" Height="16" 
                               Fill="#FFD700" Stretch="Uniform" Margin="0,0,8,0"/>
-                        <TextBlock Text="CPU FREQUENCIES" Style="{StaticResource Label}"/>
+                        <TextBlock Text="{x:Static loc:Strings.DashboardView_CpuFrequencies}" Style="{StaticResource Label}"/>
                     </StackPanel>
                     <TextBlock Text="{Binding CpuClockSummary}" 
                                Style="{StaticResource MonospaceValue}"
@@ -575,11 +576,11 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Data="{StaticResource IconUpdate}" Width="16" Height="16"
                                   Fill="#FFD700" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="GPU VOLTAGE &amp; CURRENT" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.DashboardView_GpuVoltageCurrent}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <StackPanel Margin="0,0,16,0">
-                                <TextBlock Text="VOLTAGE" 
+                                <TextBlock Text="{x:Static loc:Strings.DashboardView_Voltage}" 
                                            FontSize="10" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextTertiaryBrush}"
                                            HorizontalAlignment="Center"/>
@@ -590,7 +591,7 @@
                                            HorizontalAlignment="Center"/>
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock Text="CURRENT" 
+                                <TextBlock Text="{x:Static loc:Strings.DashboardView_Current}" 
                                            FontSize="10" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextTertiaryBrush}"
                                            HorizontalAlignment="Center"/>
@@ -614,11 +615,11 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Data="{StaticResource IconFan}" Width="16" Height="16"
                                   Fill="#87CEEB" Stretch="Uniform" Margin="0,0,8,0"/>
-                            <TextBlock Text="FAN CURVE" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{x:Static loc:Strings.DashboardView_FanCurve}" Style="{StaticResource Label}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <StackPanel Margin="0,0,16,0">
-                                <TextBlock Text="CPU FAN" 
+                                <TextBlock Text="{x:Static loc:Strings.DashboardView_CpuFan}" 
                                            FontSize="10" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextTertiaryBrush}"
                                            HorizontalAlignment="Center"/>
@@ -629,7 +630,7 @@
                                            HorizontalAlignment="Center"/>
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock Text="GPU FAN" 
+                                <TextBlock Text="{x:Static loc:Strings.DashboardView_GpuFan}" 
                                            FontSize="10" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextTertiaryBrush}"
                                            HorizontalAlignment="Center"/>
@@ -660,17 +661,17 @@
                       Stretch="Uniform"
                       HorizontalAlignment="Center" 
                       Margin="0,0,0,16"/>
-                <TextBlock Text="Reduced CPU Usage Mode" 
+                <TextBlock Text="{x:Static loc:Strings.DashboardView_ReducedCpuUsageMode}" 
                            Style="{StaticResource Heading2}"
                            HorizontalAlignment="Center" 
                            Margin="0,0,0,8"/>
-                <TextBlock Text="Live charts are disabled to minimize monitoring overhead." 
+                <TextBlock Text="{x:Static loc:Strings.DashboardView_LiveChartsAreDisabledToMinimizeMonitoringO}" 
                            Style="{StaticResource Caption}"
                            FontSize="14"
                            HorizontalAlignment="Center" 
                            TextAlignment="Center"
                            Margin="0,0,0,4"/>
-                <TextBlock Text="Hardware summary information is still available above." 
+                <TextBlock Text="{x:Static loc:Strings.DashboardView_HardwareSummaryInformationIsStillAvailable}" 
                            Style="{StaticResource Caption}"
                            FontSize="14"
                            HorizontalAlignment="Center" 

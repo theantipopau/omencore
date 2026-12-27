@@ -1,3 +1,4 @@
+using OmenCore.Localization;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -223,17 +224,17 @@ namespace OmenCore.ViewModels
         {
             get
             {
-                const string always = " A running keyboard effect cannot be dimmed — the MCU draws those itself.";
+                var always = Strings.KeyboardMap_DimAlwaysSuffix;
 
                 if (!HasSelection)
-                    return "Applies on the next Apply. Select keys to dim them independently." + always;
+                    return Strings.KeyboardMap_DimNoSelection + always;
 
                 int selection = SelectionBrightness;
                 if (selection >= 100)
-                    return $"{SelectedCount} selected, at full. Applies on the next Apply." + always;
+                    return string.Format(Strings.KeyboardMap_DimFullFormat, SelectedCount) + always;
 
-                return $"{SelectedCount} selected at {selection}% — they land at " +
-                       $"{Brightness * selection / 100}% once the master's {Brightness}% is applied." + always;
+                return string.Format(Strings.KeyboardMap_DimPartialFormat, SelectedCount, selection,
+                    Brightness * selection / 100, Brightness) + always;
             }
         }
 
@@ -379,7 +380,7 @@ namespace OmenCore.ViewModels
 
             if (targets.Count == 0)
             {
-                Status = "Nothing selected. Click keys, or drag a box across them.";
+                Status = Strings.KbdMap_NothingSelected;
                 return;
             }
 
@@ -393,14 +394,14 @@ namespace OmenCore.ViewModels
             OnPropertyChanged(nameof(HasSelection));
             OnPropertyChanged(nameof(SelectionBrightness));
             OnPropertyChanged(nameof(BrightnessHint));
-            Status = $"Painted {targets.Count} key(s) {BrushColorHex}. " +
+            Status = string.Format(Strings.KbdMap_PaintedFormat, targets.Count, BrushColorHex) +
                      "Keep going, then Apply to send the whole map to the keyboard.";
         }
 
         private void ClearAllColors()
         {
             foreach (var key in Keys) key.ColorHex = "#000000";
-            Status = "All keys set to black. Apply to send it.";
+            Status = Strings.KbdMap_AllBlack;
         }
 
         private async Task ApplyAsync()
@@ -464,17 +465,17 @@ namespace OmenCore.ViewModels
             // in the LampArray spec, so the software cannot confirm a key changed - only that the
             // device took the report. The bar's colours ARE readable, but not through this call.
             var parts = new List<string>();
-            if (leds.Count > 0) parts.Add($"{leds.Count} LEDs {(ledsOk ? "accepted" : "REFUSED")}");
-            if (colors.Count > 0) parts.Add($"{colors.Count} keys {(keysOk ? "accepted" : "REFUSED")}");
-            if (anyBar) parts.Add($"4 bar zones {(barOk ? "accepted" : "REFUSED")}");
+            if (leds.Count > 0) parts.Add(string.Format(ledsOk ? Strings.KbdMap_StatusLedsAcceptedFormat : Strings.KbdMap_StatusLedsRefusedFormat, leds.Count));
+            if (colors.Count > 0) parts.Add(string.Format(keysOk ? Strings.KbdMap_StatusKeysAcceptedFormat : Strings.KbdMap_StatusKeysRefusedFormat, colors.Count));
+            if (anyBar) parts.Add(barOk ? Strings.KbdMap_StatusBarAccepted : Strings.KbdMap_StatusBarRefused);
 
-            Status = string.Join(", ", parts) + ". Only looking confirms it.";
+            Status = string.Join(Strings.KbdMap_StatusSeparator, parts) + Strings.KbdMap_StatusOnlyEyes;
 
             // A backend that cannot take brightness sends the colours at full strength, and the
             // slider sitting at 20 while the keyboard blazes is exactly the silent no-op this fix
             // was for. Say it happened rather than leaving the user to infer it from the light.
             if (!brightnessOk && Brightness < 100)
-                Status += $" Brightness {Brightness} was NOT applied - this keyboard's backend has no brightness lever.";
+                Status += " " + string.Format(Strings.KbdMap_StatusBrightnessNotAppliedFormat, Brightness);
 
             _logging.Info($"[KeyboardMap] Apply: {leds.Count} LEDs ledsOk={ledsOk}, " +
                           $"{colors.Count} keys keysOk={keysOk}, bar={anyBar} barOk={barOk}, " +
@@ -570,8 +571,8 @@ namespace OmenCore.ViewModels
                     _configService?.Config?.KeyboardLighting?.PerKeyBrightness ?? 100, 0, 100);
 
                 if (restored > 0)
-                    Status = $"Restored the last picture ({restored} cells). " +
-                             "Apply to send it to the keyboard.";
+                    Status = string.Format(Strings.KbdMap_RestoredFormat, restored) +
+                             Strings.KbdMap_StatusApplyToSend;
 
                 _logging.Info($"[KeyboardMap] Restored {restored} of {saved.Count} saved cells");
             }
@@ -613,8 +614,7 @@ namespace OmenCore.ViewModels
             {
                 // Not fatal: the banner already says what to do, this only saves them the clicks.
                 _logging.Warn($"[KeyboardMap] Could not open the Dynamic Lighting settings page: {ex.Message}");
-                Status = "Could not open Settings. It is under " +
-                         "Settings > Personalisation > Dynamic Lighting.";
+                Status = Strings.KbdMap_SettingsFailed;
             }
         }
 
@@ -634,10 +634,8 @@ namespace OmenCore.ViewModels
             bool flashed = await _keyboard.StoreDeviceLightingToFlashAsync();
 
             Status = flashed
-                ? "Saved to the keyboard. This picture now survives a power cycle, and shows with " +
-                  "OmenCore closed."
-                : "Applied, but the keyboard refused the save-to-flash — the picture is showing now " +
-                  "and will not survive a power cycle.";
+                ? Strings.KbdMap_StatusSaveOk
+                : Strings.KbdMap_StatusSaveRefused;
 
             // Not a claim that the colours are right: the flash write is acknowledged over the same
             // interface that cannot read a colour back. It says the MCU took the store command.
@@ -653,7 +651,7 @@ namespace OmenCore.ViewModels
             var map = _keyboard?.GetMeasuredKeyMap() ?? Array.Empty<HidLampArray.LampInfo>();
             if (map.Count == 0)
             {
-                Status = "No measured key map on this machine.";
+                Status = Strings.KeyboardMap_NoKeyMap;
                 return;
             }
 
@@ -742,8 +740,8 @@ namespace OmenCore.ViewModels
             AddLightBarZones(keySize);
 
             Status = HasLightBar
-                ? $"{keyCount} keys and 4 light bar zones. Click to select, or drag a box. Hold Ctrl to add."
-                : $"{keyCount} keys. Click to select, or drag a box. Hold Ctrl to add.";
+                ? string.Format(Strings.KbdMap_StatusLoadedBarFormat, keyCount)
+                : string.Format(Strings.KbdMap_StatusLoadedFormat, keyCount);
 
             _logging.Info($"[KeyboardMap] Loaded {keyCount} keys from the measured lamp map" +
                           (HasLightBar ? ", plus 4 light bar zones" : string.Empty));
@@ -823,11 +821,11 @@ namespace OmenCore.ViewModels
 
             string verified = layout.Verified
                 ? string.Empty
-                : " This layout has not been confirmed on hardware.";
+                : Strings.KbdMap_StatusLayoutUnconfirmed;
 
-            Status = $"{ledCells} LEDs across {layout.Keys.Count} keys ({layout.Id})" +
-                     (HasLightBar ? " and 4 light bar zones." : ".") +
-                     " Click to select, or drag a box. Hold Ctrl to add." + verified;
+            Status = string.Format(Strings.KbdMap_DetectedFormat, ledCells, layout.Keys.Count, layout.Id) +
+                     (HasLightBar ? Strings.KbdMap_StatusBarSuffix : Strings.KbdMap_StatusFullStop) +
+                     Strings.KbdMap_StatusClickHint + verified;
 
             _logging.Info($"[KeyboardMap] Loaded {ledCells} LED cells from layout {layout.Id} " +
                           $"({layout.Keys.Count} keys, verified={layout.Verified})" +
@@ -1005,7 +1003,7 @@ namespace OmenCore.ViewModels
                 {
                     IsLightBar = true,
                     ZoneIndex = zone,
-                    Label = $"Bar {zone + 1}",
+                    Label = string.Format(Strings.KbdMap_ZoneBarFormat, zone + 1),
                     X = zone * (zoneWidth + gap),
                     Y = top,
                     Width = zoneWidth,

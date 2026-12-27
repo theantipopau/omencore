@@ -1,6 +1,7 @@
 <UserControl x:Class="OmenCore.Views.SystemOptimizerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:OmenCore.Localization"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
@@ -74,7 +75,7 @@
                                   IsExpanded="{Binding IsDetailsExpanded, Mode=TwoWay}"
                                   Visibility="{Binding HasDetails, Converter={StaticResource BoolToVisibility}}">
                             <Expander.Header>
-                                <TextBlock Text="What changes" FontSize="11" Foreground="{StaticResource AccentBlueBrush}"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_WhatChanges}" FontSize="11" Foreground="{StaticResource AccentBlueBrush}"/>
                             </Expander.Header>
                             <StackPanel Margin="0,10,0,0">
                                 <TextBlock Text="{Binding DetailedDescription}"
@@ -85,7 +86,7 @@
 
                                 <StackPanel Margin="0,8,0,0"
                                             Visibility="{Binding HasRegistryPreview, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="Registry keys" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
+                                    <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_RegistryKeys}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
                                     <ItemsControl ItemsSource="{Binding AffectedRegistryKeys}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -97,7 +98,7 @@
 
                                 <StackPanel Margin="0,8,0,0"
                                             Visibility="{Binding HasServicePreview, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="Services or commands" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
+                                    <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_ServicesOrCommands}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
                                     <ItemsControl ItemsSource="{Binding ServiceNamesAffected}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -109,7 +110,7 @@
 
                                 <StackPanel Margin="0,8,0,0"
                                             Visibility="{Binding HasUndoInstructions, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="Manual undo" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
+                                    <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_ManualUndo}" FontSize="11" FontWeight="SemiBold" Foreground="White"/>
                                     <TextBlock Text="{Binding UndoInstructions}" FontSize="10" Foreground="{StaticResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </StackPanel>
@@ -123,7 +124,7 @@
                                       Click="OnToggleClicked"
                                       HorizontalAlignment="Center"
                                       Tag="{Binding}"/>
-                        <TextBlock Text="Applying..."
+                        <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_Applying}"
                                    FontSize="11"
                                    Margin="0,6,0,0"
                                    HorizontalAlignment="Center"
@@ -179,15 +180,15 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Data="{StaticResource IconSettings}" Width="20" Height="20" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,12,0" VerticalAlignment="Center"/>
                             <StackPanel>
-                                <TextBlock Text="System Optimizer" Style="{StaticResource Headline}"/>
-                                <TextBlock Text="Fine-tune Windows for gaming performance" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_SystemOptimizer}" Style="{StaticResource Headline}"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_FineTuneWindowsForGamingPerformance}" Style="{StaticResource Caption}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </StackPanel>
 
                         <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" Padding="12,6" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconRefresh}" Width="12" Height="12" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,6,0"/>
-                                <TextBlock Text="Refresh" FontSize="12"/>
+                                <TextBlock Text="{x:Static loc:Strings.DashboardView_Refresh}" FontSize="12"/>
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -238,12 +239,12 @@
                                                 Padding="8,4"
                                                 Margin="0,0,8,0"
                                                 Command="{Binding OpenExportedReportCommand}">
-                                            <TextBlock Text="Open" FontSize="10"/>
+                                            <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_Open}" FontSize="10"/>
                                         </Button>
                                         <Button Style="{StaticResource SecondaryButton}"
                                                 Padding="8,4"
                                                 Command="{Binding CopyExportedReportPathCommand}">
-                                            <TextBlock Text="Copy Path" FontSize="10"/>
+                                            <TextBlock Text="{x:Static loc:Strings.DiagnosticExportControl_CopyPath}" FontSize="10"/>
                                         </Button>
                                     </StackPanel>
                                 </StackPanel>
@@ -298,45 +299,45 @@
                                 <Button Style="{StaticResource Omen.Button.Toolbar.Accent}"
                                     Command="{Binding ApplyGamingMaxCommand}"
                                     Margin="0,0,8,0"
-                                    ToolTip="Apply all optimizations for maximum gaming performance">
+                                    ToolTip="{x:Static loc:Strings.SystemOptimizerView_ApplyAllOptimizationsForMaximumGamingPerfo}">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Data="{StaticResource IconGamepad}" Width="14" Height="14" Fill="#0F111C" Stretch="Uniform" Margin="0,0,6,0"/>
-                                    <TextBlock Text="Gaming Max" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_GamingMax}" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
                                 <Button Style="{StaticResource Omen.Button.Toolbar}"
                                     Command="{Binding ApplyBalancedCommand}"
                                     Margin="0,0,8,0"
-                                    ToolTip="Apply recommended optimizations only">
+                                    ToolTip="{x:Static loc:Strings.SystemOptimizerView_ApplyRecommendedOptimizationsOnly}">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Data="{StaticResource IconPerformance}" Width="14" Height="14" Fill="White" Stretch="Uniform" Margin="0,0,6,0"/>
-                                    <TextBlock Text="Balanced" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{x:Static loc:Strings.AdvancedView_Balanced}" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource Omen.Button.Toolbar}"
                                     Command="{Binding RefreshPreflightCommand}"
                                     Margin="0,0,8,0"
-                                    ToolTip="Refresh risk-tier preflight summary">
+                                    ToolTip="{x:Static loc:Strings.SystemOptimizerView_RefreshRiskTierPreflightSummary}">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Data="{StaticResource IconRefresh}" Width="14" Height="14" Fill="White" Stretch="Uniform" Margin="0,0,6,0"/>
-                                    <TextBlock Text="Preflight" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_Preflight}" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource Omen.Button.Toolbar}"
                                     Command="{Binding ExportOptimizationReportCommand}"
                                     Margin="0,0,8,0"
-                                    ToolTip="Export optimizer state and drift diagnostics report">
+                                    ToolTip="{x:Static loc:Strings.SystemOptimizerView_ExportOptimizerStateAndDriftDiagnosticsRep}">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Data="{StaticResource IconAbout}" Width="14" Height="14" Fill="White" Stretch="Uniform" Margin="0,0,6,0"/>
-                                    <TextBlock Text="Export Report" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_ExportReport}" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
                                 <Button Style="{StaticResource Omen.Button.Toolbar.Danger}"
                                     Command="{Binding RevertAllCommand}"
-                                    ToolTip="Restore all settings to Windows defaults">
+                                    ToolTip="{x:Static loc:Strings.SystemOptimizerView_RestoreAllSettingsToWindowsDefaults}">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Data="{StaticResource IconRestore}" Width="14" Height="14" Fill="White" Stretch="Uniform" Margin="0,0,6,0"/>
-                                    <TextBlock Text="Revert All" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_RevertAll}" FontSize="13" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>
                         </StackPanel>
@@ -361,10 +362,10 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.Column="0">
                                 <Path Data="{StaticResource IconPerformance}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="Power &amp; Performance" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_PowerPerformance}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
                             <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyPowerCommand}" Padding="8,4">
-                                <TextBlock Text="Apply All" FontSize="10"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_ApplyAll}" FontSize="10"/>
                             </Button>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding PowerOptimizations}" 
@@ -378,10 +379,10 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.Column="0">
                                 <Path Data="{StaticResource IconSettings}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="Windows Services" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_WindowsServices}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
                             <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyServicesCommand}" Padding="8,4">
-                                <TextBlock Text="Apply All" FontSize="10"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_ApplyAll}" FontSize="10"/>
                             </Button>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding ServiceOptimizations}" 
@@ -395,10 +396,10 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.Column="0">
                                 <Path Data="{StaticResource IconNetwork}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="Network &amp; Latency" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_NetworkLatency}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
                             <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyNetworkCommand}" Padding="8,4">
-                                <TextBlock Text="Apply All" FontSize="10"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_ApplyAll}" FontSize="10"/>
                             </Button>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding NetworkOptimizations}" 
@@ -415,10 +416,10 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.Column="0">
                                 <Path Data="{StaticResource IconMouse}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="Input &amp; Gaming" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_InputGaming}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
                             <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyInputCommand}" Padding="8,4">
-                                <TextBlock Text="Apply All" FontSize="10"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_ApplyAll}" FontSize="10"/>
                             </Button>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding InputOptimizations}" 
@@ -432,10 +433,10 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.Column="0">
                                 <Path Data="{StaticResource IconEye}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="Visual Effects" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_VisualEffects}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
                             <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyVisualCommand}" Padding="8,4">
-                                <TextBlock Text="Apply All" FontSize="10"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_ApplyAll}" FontSize="10"/>
                             </Button>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding VisualOptimizations}" 
@@ -449,10 +450,10 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" Grid.Column="0">
                                 <Path Data="{StaticResource IconStorage}" Width="14" Height="14" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="Storage &amp; Disk" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_StorageDisk}" Style="{StaticResource Omen.Text.Section.Utility}" Margin="0"/>
                             </StackPanel>
                             <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding ApplyStorageCommand}" Padding="8,4">
-                                <TextBlock Text="Apply All" FontSize="10"/>
+                                <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_ApplyAll}" FontSize="10"/>
                             </Button>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding StorageOptimizations}" 
@@ -465,14 +466,9 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                             <Path Data="{StaticResource IconAbout}" Width="14" Height="14" Fill="{StaticResource WarningBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock Text="Important Notes" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}"/>
+                            <TextBlock Text="{x:Static loc:Strings.SystemOptimizerView_ImportantNotes}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}"/>
                         </StackPanel>
-                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap">
-                            • A system restore point is created before applying presets&#x0a;
-                            • Some changes may require a restart to take effect&#x0a;
-                            • Medium/High risk optimizations may affect system stability or features&#x0a;
-                            • Use "Revert All" to restore original settings at any time
-                        </TextBlock>
+                        <TextBlock Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Text="{x:Static loc:Strings.SystemOptimizerView_ImportantNotesBody}"/>
                     </StackPanel>
                 </Border>
             </StackPanel>

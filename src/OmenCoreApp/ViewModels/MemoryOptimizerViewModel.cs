@@ -1,4 +1,5 @@
 using System;
+using OmenCore.Localization;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -56,7 +57,7 @@ namespace OmenCore.ViewModels
         // State
         private bool _isCleaning;
         private bool _isPageActive = true;
-        private string _statusMessage = "Done";
+        private string _statusMessage = Strings.MemoryOptimizerViewModel_Done;
         private string _lastCleanResult = "";
         private bool _autoCleanEnabled;
         public ICommand CopyLastCleanCommand { get; }
@@ -86,7 +87,9 @@ namespace OmenCore.ViewModels
 
             _memoryService.StatusChanged += status =>
             {
-                Application.Current?.Dispatcher.BeginInvoke(() => SetStatusAction(status.TrimEnd('.')));
+                // Core reports progress in English; map it here and show it as-is (the localised
+                // strings already carry their own ellipsis).
+                Application.Current?.Dispatcher.BeginInvoke(() => StatusMessage = LocalizeOptimizerStatus(status));
             };
 
             _memoryService.CleanCompleted += result =>
@@ -95,12 +98,12 @@ namespace OmenCore.ViewModels
                 {
                     if (result.Success)
                     {
-                        LastCleanResult = $"Freed {result.FreedMB} MB  •  {result.OperationsSucceeded} ops succeeded" +
-                            (result.OperationsFailed > 0 ? $"  •  {result.OperationsFailed} failed" : "") +
+                        LastCleanResult = string.Format(Strings.L2_CleanResultFormat, result.FreedMB, result.OperationsSucceeded) +
+                            (result.OperationsFailed > 0 ? string.Format(Strings.L2_CleanResultFailedSuffixFormat, result.OperationsFailed) : "") +
                             $"  •  {result.Timestamp:HH:mm:ss}" +
                             Environment.NewLine +
                             result.GetDeltaSummary();
-                        SetStatusDone($"Freed {result.FreedMB} MB");
+                        SetStatusDone(string.Format(Strings.Mem_FreedFormat, result.FreedMB));
 
                         // A clean that only ran because the auto/interval timer fired can freed a
                         // trivial amount on an already-quiet system - only worth interrupting the
@@ -112,7 +115,7 @@ namespace OmenCore.ViewModels
                     }
                     else
                     {
-                        LastCleanResult = $"Failed: {result.ErrorMessage}";
+                        LastCleanResult = string.Format(Strings.L2_CleanFailedFormat, result.ErrorMessage);
                         SetStatusFailed(result.ErrorMessage);
                     }
                 });
@@ -401,9 +404,9 @@ namespace OmenCore.ViewModels
         public string PageFileText => $"{UsedPageFileMB / 1024.0:F1} / {TotalPageFileMB / 1024.0:F1} GB";
         public string StandbyListText => $"{StandbyListMB} MB";
         public string ModifiedPageListText => $"{ModifiedPageListMB} MB";
-        public string CompressedMemoryText => CompressedMemoryMB.HasValue ? $"{CompressedMemoryMB.Value} MB" : (MemoryCompressionEnabled ? "Enabled" : "Unavailable");
-        public string PhysicalMemorySummary => $"Used {UsedPhysicalGB} • Available {AvailablePhysicalGB} • Cache {SystemCacheMB / 1024.0:F1} GB";
-        public string VirtualMemorySummary => $"Commit {CommitText} • Page file {PageFileText}";
+        public string CompressedMemoryText => CompressedMemoryMB.HasValue ? $"{CompressedMemoryMB.Value} MB" : (MemoryCompressionEnabled ? Strings.MemoryOptimizer_CompressionEnabled : Strings.MemoryOptimizer_CompressionUnavailable);
+        public string PhysicalMemorySummary => string.Format(Strings.MemoryOptimizerViewModel_PhysicalSummary, UsedPhysicalGB, AvailablePhysicalGB, (SystemCacheMB / 1024.0).ToString("F1"));
+        public string VirtualMemorySummary => string.Format(Strings.MemoryOptimizerViewModel_VirtualSummary, CommitText, PageFileText);
         public IEnumerable<double> RecentMemoryLoadHistory => _memoryHistory.Select(sample => (double)sample.LoadPercent);
         public bool HasMemoryHistory => _memoryHistory.Count >= 3;
         public string MemoryTrendSummary
@@ -412,7 +415,7 @@ namespace OmenCore.ViewModels
             {
                 if (_memoryHistory.Count == 0)
                 {
-                    return "No history collected yet.";
+                    return Strings.L2_NoHistory;
                 }
 
                 var loads = _memoryHistory.Select(sample => sample.LoadPercent).ToArray();
@@ -420,7 +423,7 @@ namespace OmenCore.ViewModels
                 var max = loads.Max();
                 var avg = loads.Average();
                 var span = _memoryHistory.Last().Timestamp - _memoryHistory.First().Timestamp;
-                return $"{span.TotalMinutes:F0} min history • avg {avg:F0}% • low {min}% • high {max}%";
+                return string.Format(Strings.MemoryOptimizerViewModel_TrendSummary, span.TotalMinutes.ToString("F0"), avg.ToString("F0"), min, max);
             }
         }
 
@@ -541,10 +544,10 @@ namespace OmenCore.ViewModels
                 if (AutoCleanCooldownMinutes <= 0)
                 {
                     var profile = ParseAutoCleanProfile(_selectedAutoCleanProfile);
-                    return $"Profile default ({GetAutoCleanCooldownMinutes(profile)} min)";
+                    return string.Format(Strings.L2_ProfileDefaultCooldownFormat, GetAutoCleanCooldownMinutes(profile));
                 }
 
-                return $"{AutoCleanCooldownMinutes} min";
+                return string.Format(Strings.Mem_MinutesFormat, AutoCleanCooldownMinutes);
             }
         }
 
@@ -568,7 +571,7 @@ namespace OmenCore.ViewModels
             }
         }
 
-        public string AutoCleanCheckIntervalText => $"Every {_autoCleanCheckIntervalSeconds} sec";
+        public string AutoCleanCheckIntervalText => string.Format(Strings.Mem_CheckIntervalFormat, _autoCleanCheckIntervalSeconds);
 
         public bool GameAwareQuietWindowEnabled
         {
@@ -589,9 +592,8 @@ namespace OmenCore.ViewModels
         }
 
         public string GameAwareQuietWindowSummary => GameAwareQuietWindowEnabled
-            ? "On: fullscreen and borderless games get light working-set trims unless memory pressure is critical."
-            : "Off: Smart Clean can run the full safe cleanup profile while a game is in the foreground.";
-
+            ? Strings.MemoryOptimizerViewModel_GameAwareOn
+            : Strings.MemoryOptimizerViewModel_GameAwareOff;
         public bool MemoryCompressionSupported
         {
             get => _memoryCompressionSupported;
@@ -610,8 +612,8 @@ namespace OmenCore.ViewModels
         }
 
         public string MemoryCompressionStatusText => !MemoryCompressionSupported
-            ? "Memory compression status unavailable"
-            : (MemoryCompressionEnabled ? "Enabled" : "Disabled");
+            ? Strings.MemoryOptimizer_CompressionStatusUnavailable
+            : (MemoryCompressionEnabled ? Strings.MemoryOptimizer_CompressionEnabled : Strings.MemoryOptimizer_CompressionDisabled);
 
         public string NewExcludedProcessName
         {
@@ -668,7 +670,7 @@ namespace OmenCore.ViewModels
             }
         }
 
-        public string CleanEveryMinutesText => $"Every {CleanEveryMinutes} min";
+        public string CleanEveryMinutesText => string.Format(Strings.Mem_CleanEveryFormat, CleanEveryMinutes);
 
         /// <summary>
         /// Gets or sets the selected memory cleaning profile (Conservative, Balanced, or Aggressive).
@@ -730,11 +732,11 @@ namespace OmenCore.ViewModels
                 if (suggestions.Count == 0)
                 {
                     return ExcludedProcesses.Count == 0
-                        ? "Tip: exclude apps you keep open (games, capture, chat, anti-cheat). You can add from the top-process list or type a process name without .exe."
-                        : $"{ExcludedProcesses.Count} process exclusions active. Add more from the top-process list to avoid repeated working-set trims.";
+                        ? Strings.L2_ExcludeTip
+                        : string.Format(Strings.L2_ExclusionsActiveFormat, ExcludedProcesses.Count);
                 }
 
-                return $"Suggested exclusions from current top processes: {string.Join(", ", suggestions)}.";
+                return string.Format(Strings.L2_ExcludeSuggestionsFormat, string.Join(", ", suggestions));
             }
         }
 
@@ -780,7 +782,7 @@ namespace OmenCore.ViewModels
             {
                 var flags = GetProfileFlags(_selectedProfile);
                 var preview = _memoryService.PreviewMemoryCleaning(flags, currentInfo);
-                CleanupPreviewText = $"This profile will free approximately {preview.EstimatedFreeMB} MB";
+                CleanupPreviewText = string.Format(Strings.L2_CleanupPreviewFormat, preview.EstimatedFreeMB);
             }
             catch (Exception ex)
             {
@@ -877,7 +879,7 @@ namespace OmenCore.ViewModels
 
             if (TryAddExcludedProcessName(process.ProcessName))
             {
-                SetStatusDone($"Excluded {NormalizeProcessName(process.ProcessName)} from working-set trims");
+                SetStatusDone(string.Format(Strings.Mem_ExcludedFormat, NormalizeProcessName(process.ProcessName)));
             }
         }
 
@@ -974,17 +976,17 @@ namespace OmenCore.ViewModels
             }
 
             var target = !MemoryCompressionEnabled;
-            SetStatusAction(target ? "Enabling memory compression" : "Disabling memory compression");
+            SetStatusAction(target ? Strings.Mem_EnablingCompression : Strings.Mem_DisablingCompression);
             var success = _memoryService.SetMemoryCompressionEnabled(target);
             if (!success)
             {
-                SetStatusFailed("Failed to change memory compression state");
+                SetStatusFailed(Strings.Mem_CompressionChangeFailed);
                 return;
             }
 
             MemoryCompressionEnabled = target;
             OnPropertyChanged(nameof(MemoryCompressionStatusText));
-            SetStatusDone($"Memory compression {(target ? "enabled" : "disabled")}");
+            SetStatusDone(target ? Strings.Mem_CompressionEnabled : Strings.Mem_CompressionDisabled);
         }
 
         private void RefreshMemoryInfo()
@@ -1135,7 +1137,7 @@ namespace OmenCore.ViewModels
             try
             {
                 Clipboard.SetText(process.ProcessName);
-                SetStatusDone($"Copied {process.ProcessName}");
+                SetStatusDone(string.Format(Strings.Mem_CopiedFormat, process.ProcessName));
             }
             catch (Exception ex)
             {
@@ -1170,7 +1172,7 @@ namespace OmenCore.ViewModels
             catch (Exception ex)
             {
                 _logger.Warn($"Failed to open process location: {ex.Message}");
-                SetStatusFailed("Failed to open process location");
+                SetStatusFailed(Strings.Mem_OpenProcessLocationFailed);
             }
         }
 
@@ -1179,13 +1181,13 @@ namespace OmenCore.ViewModels
             try
             {
                 IsCleaning = true;
-                SetStatusAction("Cleaning memory");
+                SetStatusAction(Strings.Mem_CleaningMemory);
 
                 var result = await _memoryService.CleanMemoryAsync(flags);
 
                 if (result.Success)
                 {
-                    SetStatusDone($"Freed {result.FreedMB} MB");
+                    SetStatusDone(string.Format(Strings.Mem_FreedFormat, result.FreedMB));
                 }
                 else
                 {
@@ -1216,14 +1218,58 @@ namespace OmenCore.ViewModels
             StatusMessage = $"{action.Trim().TrimEnd('.')}...";
         }
 
+        /// <summary>Maps the optimizer's own progress phrases; unknown text passes through.</summary>
+        private static string LocalizeOptimizerStatus(string status)
+        {
+            if (string.IsNullOrWhiteSpace(status)) return status;
+            var trimmed = status.Trim();
+            if (string.Equals(trimmed, "Cleaning memory...", StringComparison.OrdinalIgnoreCase)) return Strings.Mem_StatusCleaning;
+            if (string.Equals(trimmed, "Trimming process working sets...", StringComparison.OrdinalIgnoreCase)) return Strings.Mem_StatusTrimmingWorkingSets;
+            if (string.Equals(trimmed, "Flushing system file cache...", StringComparison.OrdinalIgnoreCase)) return Strings.Mem_StatusFlushingFileCache;
+            if (string.Equals(trimmed, "Purging low-priority standby list...", StringComparison.OrdinalIgnoreCase)) return Strings.Mem_StatusPurgingLowStandby;
+            if (string.Equals(trimmed, "Purging standby list...", StringComparison.OrdinalIgnoreCase)) return Strings.Mem_StatusPurgingStandby;
+            if (string.Equals(trimmed, "Flushing modified page list...", StringComparison.OrdinalIgnoreCase)) return Strings.Mem_StatusFlushingModifiedPageList;
+            if (string.Equals(trimmed, "Combining memory pages...", StringComparison.OrdinalIgnoreCase)) return Strings.Mem_StatusCombiningPages;
+
+            var m = System.Text.RegularExpressions.Regex.Match(trimmed, @"^Freed (\d+) MB \((\d+) operations, (\d+) failed\)$");
+            if (m.Success) return string.Format(Strings.Mem_StatusFreedDeltaFormat, m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value);
+
+            m = System.Text.RegularExpressions.Regex.Match(trimmed, @"^Auto-clean: scheduled every (\d+) minute\(s\)\.\.\.$");
+            if (m.Success) return string.Format(Strings.Mem_StatusAutoCleanScheduledFormat, m.Groups[1].Value);
+
+            m = System.Text.RegularExpressions.Regex.Match(trimmed, @"^Auto-clean: (.+)\.\.\.$");
+            if (m.Success) return string.Format(Strings.Mem_StatusAutoCleanFormat, LocalizeAutoCleanReason(m.Groups[1].Value));
+
+            return status;
+        }
+
+        /// <summary>The auto-clean decision reason is a canonical English sentence with counters.</summary>
+        private static string LocalizeAutoCleanReason(string reason)
+        {
+            var text = reason.Trim();
+            var m = System.Text.RegularExpressions.Regex.Match(text, @"^memory pressure below actionable threshold \((\d+)%\)$");
+            if (m.Success) return string.Format(Strings.Mem_ReasonPressureBelowThresholdFormat, m.Groups[1].Value);
+
+            m = System.Text.RegularExpressions.Regex.Match(text, @"^cooldown active for (\d+)s$");
+            if (m.Success) return string.Format(Strings.Mem_ReasonCooldownFormat, m.Groups[1].Value);
+
+            m = System.Text.RegularExpressions.Regex.Match(text, @"^waiting for sustained memory pressure \((\d+)s\)$");
+            if (m.Success) return string.Format(Strings.Mem_ReasonSustainedPressureFormat, m.Groups[1].Value);
+
+            m = System.Text.RegularExpressions.Regex.Match(text, @"^memory ([\d.]+)% load, ([\d.]+)% available, ([\d.]+)% commit$");
+            if (m.Success) return string.Format(Strings.Mem_ReasonMemoryStateFormat, m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value);
+
+            return reason;
+        }
+
         private void SetStatusDone(string? details = null)
         {
-            StatusMessage = string.IsNullOrWhiteSpace(details) ? "Done" : $"Done: {details}";
+            StatusMessage = string.IsNullOrWhiteSpace(details) ? Strings.MemoryOptimizerViewModel_Done : $"{Strings.MemoryOptimizerViewModel_Done}: {details}";
         }
 
         private void SetStatusFailed(string? reason)
         {
-            StatusMessage = $"Failed: {reason}";
+            StatusMessage = string.Format(Strings.Mem_FailedFormat, reason);
         }
 
         public void Dispose()

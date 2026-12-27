@@ -11,13 +11,22 @@ using Xunit;
 namespace OmenCoreApp.Tests.ViewModels
 {
     [Collection("Config Isolation")]
-    public class LightingViewModelTests
+    public class LightingViewModelTests : IDisposable
     {
+        private readonly System.Globalization.CultureInfo _originalUICulture = System.Globalization.CultureInfo.CurrentUICulture;
+
         public LightingViewModelTests()
         {
+            // Status text is localized; pin to en for canonical substring assertions.
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
             var tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "OmenCoreTests", Guid.NewGuid().ToString());
             System.IO.Directory.CreateDirectory(tmp);
             Environment.SetEnvironmentVariable("OMENCORE_CONFIG_DIR", tmp);
+        }
+
+        public void Dispose()
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = _originalUICulture;
         }
 
         [Fact]
@@ -68,15 +77,24 @@ namespace OmenCoreApp.Tests.ViewModels
             Environment.SetEnvironmentVariable("OMENCORE_DISABLE_FILE_LOG", "1");
             var logging = new LoggingService { Level = LogLevel.Info };
             var configService = new ConfigurationService();
+            var original = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("en");
             var vm = new LightingViewModel(null, null, logging, keyboardLightingService: null, configService: configService);
 
-            vm.KeyboardRestoreStatusText.Should().Contain("Ready");
+            try
+            {
+                vm.KeyboardRestoreStatusText.Should().Contain("Ready");
 
-            vm.RestoreKeyboardLightingCommand.Execute(null);
-            await Task.Delay(50);
+                vm.RestoreKeyboardLightingCommand.Execute(null);
+                await Task.Delay(50);
 
-            vm.KeyboardRestoreStatusText.Should().Contain("unavailable");
-            vm.KeyboardRestoreStatusText.Should().Contain("Settings");
+                vm.KeyboardRestoreStatusText.Should().Contain("unavailable");
+                vm.KeyboardRestoreStatusText.Should().Contain("Settings");
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = original;
+            }
         }
 
         [Fact]

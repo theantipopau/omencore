@@ -32,6 +32,75 @@
             <local:LatestFanSpeedConverter x:Key="LatestFanSpeedConverter" xmlns:local="clr-namespace:OmenCore.Utils" />
             <local:ZeroDoubleToPlaceholderConverter x:Key="ZeroDoubleToPlaceholderConverter" xmlns:local="clr-namespace:OmenCore.Utils" />
             <local:ModeDisplayNameConverter x:Key="ModeDisplayNameConverter" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:SceneDisplayNameConverter x:Key="SceneDisplayName" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:PlatformFilterDisplayConverter x:Key="PlatformFilterDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:CorsairPresetNameDisplayConverter x:Key="CorsairPresetNameDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:AudioVizModeDisplayConverter x:Key="AudioVizModeDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:FxNameDisplayConverter x:Key="FxNameDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:RiskLevelDisplayConverter x:Key="RiskLevelDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:ModelNameDisplayConverter x:Key="ModelNameDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:GpuSwitchModeDisplayConverter x:Key="GpuSwitchModeDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:GpuBoostLevelDisplayConverter x:Key="GpuBoostLevelDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <DataTemplate x:Key="GpuSwitchModeItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource GpuSwitchModeDisplay}}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="GpuBoostLevelItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource GpuBoostLevelDisplay}}"/>
+            </DataTemplate>
+            <local:SettingsTokenDisplayConverter x:Key="SettingsTokenDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:MinutesDisplayConverter x:Key="MinutesDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:BloatwareCategoryDisplayConverter x:Key="BloatwareCategoryDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:BloatwareTypeDisplayConverter x:Key="BloatwareTypeDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:DiagnosticTextDisplayConverter x:Key="DiagnosticTextDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:AutomationTriggerDisplayConverter x:Key="AutomationTriggerDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <local:DefaultRuleNameDisplayConverter x:Key="DefaultRuleNameDisplay" xmlns:local="clr-namespace:OmenCore.Utils" />
+            <DataTemplate x:Key="AutomationTriggerItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource AutomationTriggerDisplay}}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="SettingsTokenItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="FanPresetItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=FanPreset}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="PerfModeItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=PerfMode}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="KeyboardProfileItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=KeyboardProfile}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="PeripheralProfileItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=Peripheral}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="CleanProfileItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=CleanProfile}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="SpeedItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=Speed}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="BatteryConditionItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=BatteryCondition}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="AcPowerItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=AcPower}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="LidItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=Lid}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="MaxAutoReturnItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=MaxAutoReturn}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="RgbSurfaceItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource SettingsTokenDisplay}, ConverterParameter=RgbSurface}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="CorsairPresetItemTemplate">
+                <TextBlock Text="{Binding Name, Converter={StaticResource CorsairPresetNameDisplay}}"/>
+            </DataTemplate>
+            <DataTemplate x:Key="PlatformFilterItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource PlatformFilterDisplay}}"/>
+            </DataTemplate>            <DataTemplate x:Key="MinutesItemTemplate">
+                <TextBlock Text="{Binding Converter={StaticResource MinutesDisplay}}"/>
+            </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

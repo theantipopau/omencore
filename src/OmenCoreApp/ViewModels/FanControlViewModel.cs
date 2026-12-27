@@ -1,4 +1,5 @@
 using System;
+using OmenCore.Localization;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -34,9 +35,9 @@ namespace OmenCore.ViewModels
         private IEnumerable<FanCurvePoint>? _hoveredPresetCurve;
         private bool _isApplyingCustomCurve;
         private volatile bool _isApplyingConstantSpeed;
-        private string _curveApplyStatus = "Ready to apply";
+        private string _curveApplyStatus = Strings.FanControl_CurveStatusReadyToApply;
         private string _fanCalibrationModelId = "unknown";
-        private string _fanCalibrationModelName = "Unknown Model";
+        private string _fanCalibrationModelName = Strings.FanControl_UnknownModelName;
         private bool _showRpmSanityWarning = false;
         private string _rpmSanityWarningMessage = string.Empty;
         private readonly SemaphoreSlim _fanApplySemaphore = new(1, 1);
@@ -158,7 +159,7 @@ namespace OmenCore.ViewModels
             get
             {
                 if (CustomFanCurve == null || CustomFanCurve.Count < 2)
-                    return "⚠️ Curve needs at least 2 points";
+                    return Strings.D2_CurveNeedsTwoPoints;
                 
                 var sorted = CustomFanCurve.OrderBy(p => p.TemperatureC).ToList();
                 
@@ -296,7 +297,23 @@ namespace OmenCore.ViewModels
             }
         }
         
-        public string CurrentFanModeName => IsConstantSelected ? "Direct" : SelectedPreset?.Name ?? "Auto";
+        public string CurrentFanModeName => IsConstantSelected
+            ? Strings.FanControl_ModeDirect
+            : FanModePresetDisplayName(SelectedPreset?.Name);
+
+        /// <summary>Localized fan preset label for the page chip; unknown presets fall back to Auto.</summary>
+        private static string FanModePresetDisplayName(string? name) => name switch
+        {
+            "Quiet" => Strings.FanPreset_Quiet,
+            "Silent" => Strings.FanPreset_Silent,
+            "Extreme" => Strings.FanPreset_Extreme,
+            "Max" => Strings.FanPreset_Max,
+            "Default" => Strings.FanPreset_Default,
+            "Balanced" => Strings.FanPreset_Balanced,
+            "Performance" => Strings.FanPreset_Performance,
+            "Gaming" => Strings.FanPreset_Gaming,
+            _ => Strings.FanPreset_Auto
+        };
         
         // Unified preset selection state for RadioButton cards
         private string _activeFanMode = "Auto";
@@ -425,25 +442,37 @@ namespace OmenCore.ViewModels
             }
         }
 
+        /// <summary>Localized fan mode label for status sentences; unknown modes pass through.</summary>
+        private static string FanModeDisplayName(string? mode) => mode switch
+        {
+            "Auto" => Strings.TrayIcon_ModeAuto,
+            "Max" => Strings.TrayIcon_ModeMax,
+            "Quiet" => Strings.TrayIcon_ModeQuiet,
+            "Custom" => Strings.TrayIcon_ModeCustom,
+            "Curve" => Strings.TrayIcon_ModeCurve,
+            "Constant" => Strings.FanControl_ModeConstant,
+            _ => mode ?? string.Empty
+        };
+
         public string FanOwnershipSummary
         {
             get
             {
                 if (IsApplyingCustomCurve)
-                    return "Applying custom curve";
+                    return Strings.FanControl_ApplyingCustomCurve;
 
                 if (IsCurveActive)
                     return ActiveFanMode == "Custom"
-                        ? "Custom curve is actively managing fans"
-                        : $"{ActiveFanMode} curve is actively managing fans";
+                        ? Strings.FanControl_CurveCustomActive
+                        : string.Format(Strings.FanControl_CurveActiveFormat, FanModeDisplayName(ActiveFanMode));
 
                 return ActiveFanMode switch
                 {
-                    "Auto" => "Auto mode: firmware owns fan control",
-                    "Max" => "Max mode: OmenCore requests full cooling",
-                    "Constant" => $"Constant mode: OmenCore requests {ConstantFanPercent}%",
-                    "Custom" => "Custom curve loaded, not actively applied",
-                    _ => $"{ActiveFanMode} preset selected"
+                    "Auto" => Strings.FanControl_ModeAutoDesc,
+                    "Max" => Strings.FanControl_ModeMaxDesc,
+                    "Constant" => string.Format(Strings.FanControl_ModeConstantFormat, ConstantFanPercent),
+                    "Custom" => Strings.FanControl_ModeCustomDesc,
+                    _ => string.Format(Strings.FanControl_PresetSelectedFormat, FanModeDisplayName(ActiveFanMode))
                 };
             }
         }
@@ -452,14 +481,14 @@ namespace OmenCore.ViewModels
         {
             get
             {
-                var backend = string.IsNullOrWhiteSpace(RpmSourceDisplay) ? "unknown backend" : RpmSourceDisplay;
-                var status = string.IsNullOrWhiteSpace(CurveApplyStatus) ? "Ready" : CurveApplyStatus;
+                var backend = string.IsNullOrWhiteSpace(RpmSourceDisplay) ? Strings.FanControl_UnknownBackend : RpmSourceDisplay;
+                var status = string.IsNullOrWhiteSpace(CurveApplyStatus) ? Strings.FanControl_Ready : CurveApplyStatus;
                 if (ProfileOnlyFanControl)
                 {
-                    return $"Backend: {backend}. Profile-only firmware control; custom curves and fixed fan levels are unavailable. {status}";
+                    return string.Format(Strings.FanControl_DetailProfileOnlyFormat, backend, status);
                 }
 
-                return $"Backend: {backend}. {status}";
+                return string.Format(Strings.FanControl_DetailBackendFormat, backend, status);
             }
         }
 
@@ -479,9 +508,9 @@ namespace OmenCore.ViewModels
 
         public string FanOwnershipVisualLabel => FanOwnershipVisualState switch
         {
-            "blocked" => "Blocked",
-            "degraded" => "Degraded",
-            _ => "Confirmed"
+            "blocked" => Strings.FanControlViewModel_StateBlocked,
+            "degraded" => Strings.FanControlViewModel_StateDegraded,
+            _ => Strings.FanControlViewModel_StateConfirmed
         };
 
         public bool FanCurvesAvailable => _fanService.FanCurvesAvailable;
@@ -494,29 +523,29 @@ namespace OmenCore.ViewModels
 
         public bool ShowConstantControl => IsConstantSelected && ManualFanControlAvailable;
 
-        public string FanCapabilityBadgeText => ProfileOnlyFanControl ? "Profile-only" : "Curves";
+        public string FanCapabilityBadgeText => ProfileOnlyFanControl ? Strings.FanControlViewModel_BadgeProfileOnly : Strings.FanControlViewModel_BadgeCurves;
 
         public string FanCapabilityVisualState => ProfileOnlyFanControl ? "degraded" : "confirmed";
 
         public string FanProfileHeaderHint => ProfileOnlyFanControl
-            ? "Select an OEM fan profile"
-            : "Select a preset, direct fan level, or custom curve";
+            ? Strings.FanControlViewModel_HeaderHintProfileOnly
+            : Strings.FanControlViewModel_HeaderHintPresets;
 
-        public string ExtremePresetSubtitle => ProfileOnlyFanControl ? "Profile" : "@75C";
+        public string ExtremePresetSubtitle => ProfileOnlyFanControl ? Strings.FanControlViewModel_SubtitleProfile : "@75C";
 
-        public string GamingPresetSubtitle => ProfileOnlyFanControl ? "Profile" : "@80C";
+        public string GamingPresetSubtitle => ProfileOnlyFanControl ? Strings.FanControlViewModel_SubtitleProfile80 : "@80C";
 
-        public string CustomPresetSubtitle => FanCurvesAvailable ? "Editor" : "Unavailable";
+        public string CustomPresetSubtitle => FanCurvesAvailable ? Strings.FanControlViewModel_SubtitleEditor : Strings.FanControlViewModel_SubtitleUnavailable;
 
-        public string DirectPresetSubtitle => ManualFanControlAvailable ? $"{ConstantFanPercent}%" : "Unavailable";
+        public string DirectPresetSubtitle => ManualFanControlAvailable ? $"{ConstantFanPercent}%" : Strings.FanControlViewModel_SubtitleUnavailableDirect;
 
         public string CustomCurveTooltip => FanCurvesAvailable
-            ? "Apply your custom fan curve defined in the editor below."
-            : "This model's fan controller doesn't expose a custom-curve interface — a hardware/firmware limitation, not related to whether the model profile is verified. Use OEM fan profiles instead.";
+            ? Strings.FanControlViewModel_CustomCurveTooltipOk
+            : Strings.FanControlViewModel_CustomCurveTooltipNo;
 
         public string DirectFanControlTooltip => ManualFanControlAvailable
-            ? "Hold fans at a fixed requested level using manual fan control."
-            : "This model's fan controller doesn't expose direct fixed-level control — a hardware/firmware limitation, not related to whether the model profile is verified. Use OEM fan profiles instead.";
+            ? Strings.FanControlViewModel_DirectTooltipOk
+            : Strings.FanControlViewModel_DirectTooltipNo;
 
         public string CustomPresetName
         {
@@ -729,11 +758,11 @@ namespace OmenCore.ViewModels
         
         /// <summary>Human-readable thermal protection status.</summary>
         public string ThermalProtectionStatusText => ThermalProtectionActive 
-            ? $"⚠️ Active - CPU at {CurrentTemperature:F0}°C" 
-            : "✓ Normal";
+            ? string.Format(Strings.FanControlViewModel_ThermalActive, CurrentTemperature.ToString("F0"))
+            : Strings.FanControlViewModel_ThermalNormal;
         
         /// <summary>When the fan telemetry was last updated.</summary>
-        public string LastTelemetryUpdatedText => $"Updated: {DateTime.Now:HH:mm:ss}";
+        public string LastTelemetryUpdatedText => string.Format(Strings.FanControlViewModel_LastUpdatedFormat, DateTime.Now.ToString("HH:mm:ss"));
         
         /// <summary>Shows which source is being used for RPM readings.</summary>
         public string RpmSourceDisplay => _fanService.Backend;
@@ -750,16 +779,16 @@ namespace OmenCore.ViewModels
             {
                 if (!IsFanCalibrationAvailable)
                 {
-                    return $"Calibration unavailable: {FanCalibrationUnavailableReason}";
+                    return string.Format(Strings.FanCalib_StatusUnavailableFormat, FanCalibrationUnavailableReason);
                 }
 
                 var calibration = _fanCalibrationStorage.GetCalibration(_fanCalibrationModelId);
                 if (calibration == null)
                 {
-                    return $"No calibration data stored for {_fanCalibrationModelName}. Run the wizard to build a duty-to-RPM map.";
+                    return string.Format(Strings.FanCalib_StatusNoDataFormat, _fanCalibrationModelName);
                 }
 
-                return $"Calibration available for {calibration.ModelName} from {calibration.CreatedDate:g}. {calibration.FanCalibrations.Count} fan map(s) stored.";
+                return string.Format(Strings.FanCalib_StatusAvailableFormat, calibration.ModelName, calibration.CreatedDate, calibration.FanCalibrations.Count);
             }
         }
 
@@ -769,33 +798,33 @@ namespace OmenCore.ViewModels
             {
                 if (_fanVerificationService == null)
                 {
-                    return "fan verification service is not initialized in this runtime context.";
+                    return Strings.FanCalib_ReasonNoService;
                 }
 
                 if (!_fanVerificationService.IsAvailable)
                 {
-                    return $"fan verification backend is inactive (active fan backend: {_fanService.Backend}).";
+                    return string.Format(Strings.FanCalib_ReasonBackendInactiveFormat, _fanService.Backend);
                 }
 
-                return "fan verification is available.";
+                return Strings.FanCalib_ReasonAvailable;
             }
         }
 
-        public string FanCalibrationActionText => HasFanCalibrationData ? "Recalibrate" : "Start Calibration";
+        public string FanCalibrationActionText => HasFanCalibrationData ? Strings.FanControlViewModel_CalibrateRecalibrate : Strings.FanControlViewModel_CalibrateStart;
 
         public string FanCalibrationMapSummary => HasFanCalibrationMap
-            ? "Measured duty-to-RPM map from the latest calibration run."
-            : "No duty-to-RPM map available yet.";
+            ? Strings.FanControlViewModel_CalibrationMapOk
+            : Strings.FanControlViewModel_CalibrationMapNone;
 
         public bool IsFanPerformanceLinked => _configService.Config.LinkFanToPerformanceMode;
 
         public string FanPerformanceLinkBadgeText => IsFanPerformanceLinked
-            ? "Linked: performance may change fan mode"
-            : "Independent: fan mode stays under fan controls";
+            ? Strings.FanControlViewModel_LinkBadgeLinked
+            : Strings.FanControlViewModel_LinkBadgeIndependent;
 
         public string FanPerformanceLinkDescription => IsFanPerformanceLinked
-            ? "When linked, selecting a performance profile can also switch the active fan mode. Use this only if you want profile-driven fan behavior."
-            : "When independent, performance profile changes do not rewrite fan policy. Your selected fan preset/curve remains active until you change fan controls directly.";
+            ? Strings.FanControlViewModel_LinkDescLinked
+            : Strings.FanControlViewModel_LinkDescIndependent;
 
         public bool ShowFanPerformanceInfoBanner => !IsFanPerformanceLinked && !_configService.Config.DismissedFanPerformanceDecouplingNotice;
 
@@ -811,8 +840,8 @@ namespace OmenCore.ViewModels
         public bool ShowStartupRestoreHint => !WillFanStateReapplyAtStartup && !_configService.Config.DismissedStartupRestoreHint;
 
         public string StartupRestoreHintText => !_configService.Config.EnableStartupHardwareRestore
-            ? "Startup Hardware Restore is off in Settings, so this preset/curve won't be reapplied automatically after a restart - you'll need to reselect it, or turn that on."
-            : "The Fans category of Startup Hardware Restore is off in Settings, so this preset/curve won't be reapplied automatically after a restart - you'll need to reselect it, or turn that category back on.";
+            ? Strings.FanControlViewModel_StartupHintOff
+            : Strings.FanControlViewModel_StartupHintCategoryOff;
 
         public ICommand DismissStartupRestoreHintCommand { get; }
 
@@ -990,8 +1019,8 @@ namespace OmenCore.ViewModels
             ActiveFanMode = "Auto";
             SelectPresetByNameNoApplyAndSave("Auto");
             CurveApplyStatus = success
-                ? "OEM auto restored"
-                : "OEM auto restore did not report success";
+                ? Strings.FanControlViewModel_OemAutoRestored
+                : Strings.FanControlViewModel_OemAutoFailed;
             NotifyFanOwnershipChanged();
         }
 
@@ -1010,7 +1039,7 @@ namespace OmenCore.ViewModels
 
                 if (string.IsNullOrWhiteSpace(_fanCalibrationModelName))
                 {
-                    _fanCalibrationModelName = "Unknown Model";
+                    _fanCalibrationModelName = Strings.FanControl_UnknownModelName;
                 }
 
                 _fanCalibrationModelId = GenerateFanCalibrationModelId(_fanCalibrationModelName);
@@ -1018,7 +1047,7 @@ namespace OmenCore.ViewModels
             catch (Exception ex)
             {
                 _logging.Warn($"Failed to initialize fan calibration model context: {ex.Message}");
-                _fanCalibrationModelName = "Unknown Model";
+                _fanCalibrationModelName = Strings.FanControl_UnknownModelName;
                 _fanCalibrationModelId = "unknown";
             }
         }
@@ -1063,7 +1092,7 @@ namespace OmenCore.ViewModels
         {
             if (!IsFanCalibrationAvailable)
             {
-                CurveApplyStatus = $"Calibration is unavailable: {FanCalibrationUnavailableReason}";
+                CurveApplyStatus = string.Format(Strings.FanControl_CalibrationUnavailableFormat, FanCalibrationUnavailableReason);
                 return;
             }
 
@@ -1071,7 +1100,7 @@ namespace OmenCore.ViewModels
             {
                 var window = new Window
                 {
-                    Title = "Fan Calibration Wizard",
+                    Title = Strings.FanControl_WizardTitle,
                     Width = 920,
                     Height = 760,
                     MinWidth = 820,
@@ -1084,12 +1113,12 @@ namespace OmenCore.ViewModels
                 window.ShowDialog();
                 RefreshFanCalibrationStatus();
                 CurveApplyStatus = HasFanCalibrationData
-                    ? "Fan calibration map refreshed from the latest wizard run."
-                    : "Fan calibration wizard closed.";
+                    ? Strings.FanControlViewModel_CalibrationMapRefreshed
+                    : Strings.FanControlViewModel_CalibrationWizardClosed;
             }
             catch (Exception ex)
             {
-                CurveApplyStatus = $"Failed to open calibration wizard: {ex.Message}";
+                CurveApplyStatus = string.Format(Strings.FanControl_WizardOpenFailedFormat, ex.Message);
                 _logging.Error("Failed to open fan calibration wizard", ex);
             }
         }
@@ -1277,7 +1306,7 @@ namespace OmenCore.ViewModels
                 var code = OmenCore.Utils.FanCurveShareCode.Generate(CustomFanCurve, SelectedPreset?.Name ?? "Custom Curve");
                 if (code == null)
                 {
-                    CurveApplyStatus = "Need at least 2 curve points to generate a share code.";
+                    CurveApplyStatus = Strings.FanControl_ShareCodeNeedPoints;
                     return;
                 }
 
@@ -1287,7 +1316,7 @@ namespace OmenCore.ViewModels
             catch (Exception ex)
             {
                 _logging.Error($"Failed to copy curve share code: {ex.Message}", ex);
-                CurveApplyStatus = $"Failed to copy share code: {ex.Message}";
+                CurveApplyStatus = string.Format(Strings.FanControl_CopyFailedFormat, ex.Message);
             }
         }
 
@@ -1302,14 +1331,14 @@ namespace OmenCore.ViewModels
             {
                 if (!System.Windows.Clipboard.ContainsText())
                 {
-                    CurveApplyStatus = "Clipboard doesn't contain text.";
+                    CurveApplyStatus = Strings.FanControl_ClipboardNoText;
                     return;
                 }
 
                 var clipboardText = System.Windows.Clipboard.GetText();
                 if (!OmenCore.Utils.FanCurveShareCode.TryParse(clipboardText, out var points, out var name))
                 {
-                    CurveApplyStatus = "Clipboard doesn't contain a valid fan curve share code.";
+                    CurveApplyStatus = Strings.FanControl_ClipboardInvalidCode;
                     return;
                 }
 
@@ -1320,12 +1349,12 @@ namespace OmenCore.ViewModels
                 }
 
                 _logging.Info($"📥 Imported fan curve '{name}' from share code ({points.Count} points)");
-                CurveApplyStatus = $"Imported curve \"{name}\" ({points.Count} points). Remember to apply/save it.";
+                CurveApplyStatus = string.Format(Strings.FanControl_ImportedCurveFormat, name, points.Count);
             }
             catch (Exception ex)
             {
                 _logging.Error($"Failed to import curve from clipboard: {ex.Message}", ex);
-                CurveApplyStatus = $"Failed to import share code: {ex.Message}";
+                CurveApplyStatus = string.Format(Strings.FanControl_ImportCodeFailedFormat, ex.Message);
             }
         }
 
@@ -1528,12 +1557,14 @@ namespace OmenCore.ViewModels
             await _fanApplySemaphore.WaitAsync();
             try
             {
-                CurveApplyStatus = $"Applying '{preset.Name}'… (transitioning)";
+                // Status text shows the localized preset label; the canonical name stays in config/logs.
+                var presetDisplayName = DisplayNames.FanPresetName(preset.Name);
+                CurveApplyStatus = string.Format(Strings.FanControl_StatusApplyingPresetFormat, presetDisplayName);
                 var immediateApply = ImmediateApplyOnApply || (preset.Curve?.Count > 0);
                 var applied = await Task.Run(() => _fanService.ApplyPreset(preset, immediate: immediateApply));
                 if (!applied)
                 {
-                    CurveApplyStatus = $"Preset '{preset.Name}' failed verification";
+                    CurveApplyStatus = string.Format(Strings.FanControl_StatusPresetFailedVerifyFormat, presetDisplayName);
                     _logging.Warn($"Preset '{preset.Name}' was not saved because fan service reported apply failure");
                     return;
                 }
@@ -1558,7 +1589,7 @@ namespace OmenCore.ViewModels
                     }
                     else
                     {
-                        CurveApplyStatus = $"Preset '{preset.Name}' applied";
+                        CurveApplyStatus = string.Format(Strings.FanControl_StatusPresetAppliedFormat, presetDisplayName);
                     }
                 });
             }
@@ -1576,7 +1607,7 @@ namespace OmenCore.ViewModels
         {
             if (IsApplyingCustomCurve)
             {
-                CurveApplyStatus = "Verification already in progress...";
+                CurveApplyStatus = Strings.FanControl_StatusVerificationInProgress;
                 return;
             }
 
@@ -1584,13 +1615,13 @@ namespace OmenCore.ViewModels
             try
             {
                 await RunCurveVerificationKickAsync(
-                    sourceLabel: $"Preset '{preset.Name}'",
+                    sourceLabel: string.Format(Strings.FanControl_SourcePresetFormat, DisplayNames.FanPresetName(preset.Name)),
                     curvePoints: preset.Curve,
                     reapplyCurveAction: () => _fanService.ApplyPreset(preset, ImmediateApplyOnApply));
             }
             catch (Exception ex)
             {
-                CurveApplyStatus = $"Preset '{preset.Name}' apply failed: {ex.Message}";
+                CurveApplyStatus = string.Format(Strings.FanControl_StatusPresetApplyFailedFormat, DisplayNames.FanPresetName(preset.Name), ex.Message);
                 _logging.Error($"Preset '{preset.Name}' verification kick failed", ex);
             }
             finally
@@ -1598,7 +1629,7 @@ namespace OmenCore.ViewModels
                 IsApplyingCustomCurve = false;
             }
         }
-        
+
         /// <summary>
         /// Save the last applied preset name to config for restoration on next startup.
         /// </summary>
@@ -1627,7 +1658,7 @@ namespace OmenCore.ViewModels
 
             if (!FanCurvesAvailable)
             {
-                CurveApplyStatus = "Custom curves unavailable on this model";
+                CurveApplyStatus = Strings.FanControl_StatusCurvesUnavailable;
                 _logging.Warn("Skipped custom curve apply request because this model is limited to OEM fan profiles");
                 return;
             }
@@ -1637,7 +1668,7 @@ namespace OmenCore.ViewModels
             if (validationError != null)
             {
                 _logging.Warn($"Invalid fan curve: {validationError}");
-                CurveApplyStatus = $"{validationError} The fan curve was not applied. Please fix the issues and try again.";
+                CurveApplyStatus = string.Format(Strings.FanControl_InvalidCurveMessageFormat, validationError);
                 return;
             }
 
@@ -1652,11 +1683,11 @@ namespace OmenCore.ViewModels
             IsApplyingCustomCurve = true;
             try
             {
-                CurveApplyStatus = "Applying custom curve...";
+                CurveApplyStatus = Strings.FanControl_StatusApplyingCustomCurve;
                 var applied = await Task.Run(() => _fanService.ApplyPreset(customPreset, immediate: true));
                 if (!applied)
                 {
-                    CurveApplyStatus = "Custom curve failed verification";
+                    CurveApplyStatus = Strings.FanControl_StatusCustomCurveFailedVerify;
                     _logging.Warn("Custom curve was not saved because fan service reported apply failure");
                     return;
                 }
@@ -1666,13 +1697,13 @@ namespace OmenCore.ViewModels
                 OnPropertyChanged(nameof(CurrentFanModeName));
 
                 await RunCurveVerificationKickAsync(
-                    sourceLabel: "Custom curve",
+                    sourceLabel: Strings.FanControl_SourceCustomCurve,
                     curvePoints: CustomFanCurve,
                     reapplyCurveAction: () => _fanService.ApplyPreset(customPreset, immediate: true));
             }
             catch (Exception ex)
             {
-                CurveApplyStatus = $"Custom curve apply failed: {ex.Message}";
+                CurveApplyStatus = string.Format(Strings.FanControl_StatusCustomCurveApplyFailedFormat, ex.Message);
                 _logging.ErrorWithContext(
                     component: "FanControlViewModel",
                     operation: "ApplyCustomCurve",
@@ -1692,13 +1723,13 @@ namespace OmenCore.ViewModels
         {
             if (_fanVerificationService?.IsAvailable != true)
             {
-                CurveApplyStatus = $"{sourceLabel} applied";
+                CurveApplyStatus = string.Format(Strings.FanControl_StatusSourceAppliedFormat, sourceLabel);
                 return;
             }
 
             if (FanTelemetry.Count == 0)
             {
-                CurveApplyStatus = $"{sourceLabel} applied; verification skipped (no RPM telemetry)";
+                CurveApplyStatus = string.Format(Strings.FanControl_StatusSourceAppliedNoTelemetryFormat, sourceLabel);
                 return;
             }
 
@@ -1710,14 +1741,14 @@ namespace OmenCore.ViewModels
             var targetPercent = ApplySafetyFloor(requestedPercent, controlTemp);
             var verificationTargetText = requestedPercent == targetPercent
                 ? $"{targetPercent}%"
-                : $"{targetPercent}% (curve requested {requestedPercent}%; thermal guard raised it)";
+                : string.Format(Strings.FanControl_ThermalGuardRaiseFormat, targetPercent, requestedPercent);
 
             var verificationKey = $"{sourceLabel}|{targetPercent}";
             var nowUtc = DateTime.UtcNow;
             if (string.Equals(_lastCurveVerificationKickKey, verificationKey, StringComparison.Ordinal) &&
                 nowUtc - _lastCurveVerificationKickUtc < CurveVerificationKickCooldown)
             {
-                CurveApplyStatus = $"{sourceLabel} applied; verification recently checked";
+                CurveApplyStatus = string.Format(Strings.FanControl_StatusSourceAppliedRecentFormat, sourceLabel);
                 _logging.Info($"[FanCurve] Skipped post-apply verification kick for {sourceLabel}; recent check still inside cooldown");
                 return;
             }
@@ -1725,7 +1756,7 @@ namespace OmenCore.ViewModels
             _lastCurveVerificationKickKey = verificationKey;
             _lastCurveVerificationKickUtc = nowUtc;
 
-            CurveApplyStatus = $"Verifying {sourceLabel.ToLowerInvariant()} at {controlTemp:F0}C -> {verificationTargetText}...";
+            CurveApplyStatus = string.Format(Strings.FanControl_StatusVerifyingFormat, sourceLabel, controlTemp.ToString("F0"), verificationTargetText);
             _logging.Info($"[FanCurve] Running post-apply verification kick for {sourceLabel} at {controlTemp:F1}C -> {verificationTargetText}");
 
             var fanCount = Math.Min(CurveVerificationKickFanLimit, FanTelemetry.Count);
@@ -1742,7 +1773,7 @@ namespace OmenCore.ViewModels
             }
             catch (OperationCanceledException)
             {
-                CurveApplyStatus = $"{sourceLabel} applied; verification timed out";
+                CurveApplyStatus = string.Format(Strings.FanControl_StatusSourceAppliedTimeoutFormat, sourceLabel);
                 _logging.Warn($"[FanCurve] Post-apply verification kick for {sourceLabel} timed out after {CurveVerificationKickTimeout.TotalSeconds:F0}s; curve was restored");
                 return;
             }
@@ -1756,19 +1787,19 @@ namespace OmenCore.ViewModels
             if (passedCount == results.Count)
             {
                 CurveApplyStatus = results.Count == 1
-                    ? $"{sourceLabel} verified at {verificationTargetText} ({results[0].ActualRpmAfter} RPM)"
-                    : $"{sourceLabel} verified on both fans at {verificationTargetText}";
+                    ? string.Format(Strings.FanControl_StatusVerifiedOneFormat, sourceLabel, verificationTargetText, results[0].ActualRpmAfter)
+                    : string.Format(Strings.FanControl_StatusVerifiedBothFormat, sourceLabel, verificationTargetText);
             }
             else if (passedCount > 0)
             {
-                CurveApplyStatus = $"{sourceLabel} applied; verification partial ({passedCount}/{results.Count} fans passed)";
+                CurveApplyStatus = string.Format(Strings.FanControl_StatusVerifyPartialFormat, sourceLabel, passedCount, results.Count);
             }
             else
             {
-                var firstFailure = results.FirstOrDefault(r => !r.VerificationPassed)?.ErrorMessage;
+                var firstFailure = DisplayNames.FanVerificationError(results.FirstOrDefault(r => !r.VerificationPassed)?.ErrorMessage);
                 CurveApplyStatus = string.IsNullOrWhiteSpace(firstFailure)
-                    ? $"{sourceLabel} applied; verification did not confirm RPM change"
-                    : $"{sourceLabel} applied; verification warning: {firstFailure}";
+                    ? string.Format(Strings.FanControl_StatusVerifyNoChangeFormat, sourceLabel)
+                    : string.Format(Strings.FanControl_StatusVerifyWarningFormat, sourceLabel, firstFailure);
             }
         }
 
@@ -1867,7 +1898,7 @@ namespace OmenCore.ViewModels
             if (!FanCurvesAvailable)
             {
                 _logging.Warn("Skipped custom fan preset save because this model is limited to OEM fan profiles");
-                CurveApplyStatus = "Custom fan curves are unavailable for this model. Use the OEM fan profiles instead.";
+                CurveApplyStatus = Strings.FanControl_StatusNoCustomCurvesModel;
                 return;
             }
 
@@ -1876,14 +1907,14 @@ namespace OmenCore.ViewModels
             if (validationError != null)
             {
                 _logging.Warn($"Cannot save invalid fan curve: {validationError}");
-                CurveApplyStatus = $"{validationError} Please fix the issues before saving.";
+                CurveApplyStatus = string.Format(Strings.FanControl_StatusFixBeforeSaveFormat, validationError);
                 return;
             }
             
             if (string.IsNullOrWhiteSpace(CustomPresetName))
             {
                 _logging.Warn("Cannot save preset with empty name");
-                CurveApplyStatus = "Please enter a name for the preset.";
+                CurveApplyStatus = Strings.FanControl_StatusPresetNameRequired;
                 return;
             }
 
@@ -2224,7 +2255,7 @@ namespace OmenCore.ViewModels
             var saved = _configService.Config.LastFanPresetName;
             if (string.IsNullOrEmpty(saved))
             {
-                CurveApplyStatus = "No saved fan preset found in configuration.";
+                CurveApplyStatus = Strings.FanControl_NoSavedPreset;
                 return;
             }
 
@@ -2300,7 +2331,7 @@ namespace OmenCore.ViewModels
 
             if (!ManualFanControlAvailable)
             {
-                CurveApplyStatus = "Fixed fan speed unavailable on this model";
+                CurveApplyStatus = Strings.FanControl_StatusFixedUnavailable;
                 _logging.Warn("Skipped constant fan speed apply request because manual fan levels are disabled for this model");
                 return;
             }
@@ -2433,7 +2464,7 @@ namespace OmenCore.ViewModels
                 var dialog = new OpenFileDialog
                 {
                     Filter = "JSON Files (*.json)|*.json|All Files (*.*)|*.*",
-                    Title = "Import Fan Presets"
+                    Title = Strings.FanControl_ImportPresetsTitle
                 };
 
                 if (dialog.ShowDialog() == true)
@@ -2446,7 +2477,7 @@ namespace OmenCore.ViewModels
 
                     if (imported?.Presets == null || imported.Presets.Count == 0)
                     {
-                        CurveApplyStatus = "No valid fan presets found in file.";
+                        CurveApplyStatus = Strings.FanControl_NoValidPresets;
                         return;
                     }
 
@@ -2472,13 +2503,13 @@ namespace OmenCore.ViewModels
                     SavePresetsToConfig();
                     
                     _logging.Info($"📥 Imported {count} fan preset(s) from {dialog.FileName}");
-                    CurveApplyStatus = $"Imported {count} fan preset(s)";
+                    CurveApplyStatus = string.Format(Strings.FanControl_ImportedPresetsFormat, count);
                 }
             }
             catch (Exception ex)
             {
                 _logging.Error($"Failed to import fan presets: {ex.Message}", ex);
-                CurveApplyStatus = $"Failed to import presets: {ex.Message}";
+                CurveApplyStatus = string.Format(Strings.FanControl_ImportPresetsFailedFormat, ex.Message);
             }
         }
 
@@ -2492,7 +2523,7 @@ namespace OmenCore.ViewModels
                 var dialog = new SaveFileDialog
                 {
                     Filter = "JSON Files (*.json)|*.json|All Files (*.*)|*.*",
-                    Title = "Export Fan Presets",
+                    Title = Strings.FanControl_ExportPresetsTitle,
                     FileName = $"omencore-fan-presets-{DateTime.Now:yyyy-MM-dd}.json"
                 };
 
@@ -2513,13 +2544,13 @@ namespace OmenCore.ViewModels
                     File.WriteAllText(dialog.FileName, json);
                     
                     _logging.Info($"📤 Exported {export.Presets.Count} fan preset(s) to {dialog.FileName}");
-                    CurveApplyStatus = $"Exported {export.Presets.Count} fan preset(s)";
+                    CurveApplyStatus = string.Format(Strings.FanControl_ExportedPresetsFormat, export.Presets.Count);
                 }
             }
             catch (Exception ex)
             {
                 _logging.Error($"Failed to export fan presets: {ex.Message}", ex);
-                CurveApplyStatus = $"Failed to export presets: {ex.Message}";
+                CurveApplyStatus = string.Format(Strings.FanControl_ExportPresetsFailedFormat, ex.Message);
             }
         }
     }

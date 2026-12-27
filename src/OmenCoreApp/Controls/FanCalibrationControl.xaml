@@ -1,6 +1,7 @@
 <UserControl x:Class="OmenCore.Controls.FanCalibrationControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="clr-namespace:OmenCore.Localization"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:OmenCore.Controls"
@@ -32,9 +33,9 @@
         <!-- Header -->
         <Border Grid.Row="0" Background="{DynamicResource SurfaceDarkBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Margin="0,0,0,10">
             <StackPanel Margin="15">
-                <TextBlock Text="Fan Calibration" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
-                <TextBlock Text="Calibrate fan RPM curves for accurate speed control on your specific laptop model." FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-                <TextBlock Text="This process will test fan speeds from 0% to 100% and may take several minutes." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                <TextBlock Text="{x:Static loc:Strings.FanCalibrationControl_FanCalibration}" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+                <TextBlock Text="{x:Static loc:Strings.FanCalibrationControl_CalibrateFanRpmCurvesForAccurateSpeedContr}" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                <TextBlock Text="{x:Static loc:Strings.FanCalibrationControl_ThisProcessWillTestFanSpeedsFrom0To100AndM}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
 
@@ -44,46 +45,46 @@
                 <StackPanel Margin="15">
 
                     <!-- Model Info -->
-                    <GroupBox Header="Model Information" Margin="0,0,0,15">
+                    <GroupBox Header="{x:Static loc:Strings.FanCalibrationControl_ModelInformation}" Margin="0,0,0,15">
                         <StackPanel Margin="10">
-                            <TextBlock x:Name="ModelInfoText" Text="Detecting laptop model..." Style="{StaticResource StatusTextStyle}"/>
-                            <TextBlock x:Name="CalibrationStatusText" Text="No calibration data found" Style="{StaticResource StatusTextStyle}" Foreground="{DynamicResource WarningBrush}"/>
+                            <TextBlock x:Name="ModelInfoText" Text="{x:Static loc:Strings.FanCalibrationControl_DetectingLaptopModel}" Style="{StaticResource StatusTextStyle}"/>
+                            <TextBlock x:Name="CalibrationStatusText" Text="{x:Static loc:Strings.FanCalibrationControl_NoCalibrationDataFound}" Style="{StaticResource StatusTextStyle}" Foreground="{DynamicResource WarningBrush}"/>
                         </StackPanel>
                     </GroupBox>
 
                     <!-- Fan Selection -->
-                    <GroupBox Header="Fan Selection" Margin="0,0,0,15">
+                    <GroupBox Header="{x:Static loc:Strings.FanCalibrationControl_FanSelection}" Margin="0,0,0,15">
                         <StackPanel Margin="10">
-                            <TextBlock Text="Select which fan to calibrate:" Style="{StaticResource StatusTextStyle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="{x:Static loc:Strings.FanCalibrationControl_SelectWhichFanToCalibrate}" Style="{StaticResource StatusTextStyle}" Margin="0,0,0,10"/>
                             <ComboBox x:Name="FanSelector" SelectionChanged="FanSelector_SelectionChanged" Margin="0,0,0,10">
-                                <ComboBoxItem Content="CPU Fan (Fan 0)" Tag="0"/>
-                                <ComboBoxItem Content="GPU Fan (Fan 1)" Tag="1"/>
+                                <ComboBoxItem Content="{x:Static loc:Strings.FanCalibrationControl_CpuFanFan0}" Tag="0"/>
+                                <ComboBoxItem Content="{x:Static loc:Strings.FanCalibrationControl_GpuFanFan1}" Tag="1"/>
                             </ComboBox>
-                            <TextBlock x:Name="FanStatusText" Text="Select a fan to see current status" Style="{StaticResource StatusTextStyle}"/>
+                            <TextBlock x:Name="FanStatusText" Text="{x:Static loc:Strings.FanCalibrationControl_SelectAFanToSeeCurrentStatus}" Style="{StaticResource StatusTextStyle}"/>
                         </StackPanel>
                     </GroupBox>
 
                     <!-- Calibration Progress -->
-                    <GroupBox Header="Calibration Progress" Margin="0,0,0,15" x:Name="ProgressGroup" Visibility="Collapsed">
+                    <GroupBox Header="{x:Static loc:Strings.FanCalibrationControl_CalibrationProgress}" Margin="0,0,0,15" x:Name="ProgressGroup" Visibility="Collapsed">
                         <StackPanel Margin="10">
                             <ProgressBar x:Name="CalibrationProgress" Height="20" Margin="0,0,0,10"/>
-                            <TextBlock x:Name="ProgressText" Text="Preparing calibration..." Style="{StaticResource StatusTextStyle}"/>
+                            <TextBlock x:Name="ProgressText" Text="{x:Static loc:Strings.FanCalibrationControl_PreparingCalibration}" Style="{StaticResource StatusTextStyle}"/>
                             <TextBlock x:Name="CurrentTestText" Text="" Style="{StaticResource StatusTextStyle}" FontWeight="SemiBold"/>
                         </StackPanel>
                     </GroupBox>
 
                     <!-- Results Display -->
-                    <GroupBox Header="Calibration Results" Margin="0,0,0,15" x:Name="ResultsGroup" Visibility="Collapsed">
+                    <GroupBox Header="{x:Static loc:Strings.FanCalibrationControl_CalibrationResults}" Margin="0,0,0,15" x:Name="ResultsGroup" Visibility="Collapsed">
                         <StackPanel Margin="10">
-                            <TextBlock x:Name="ResultsSummaryText" Text="Calibration completed successfully" Style="{StaticResource StatusTextStyle}" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="ResultsSummaryText" Text="{x:Static loc:Strings.FanCalibrationControl_CalibrationCompletedSuccessfully}" Style="{StaticResource StatusTextStyle}" FontWeight="SemiBold"/>
                             <DataGrid x:Name="CalibrationResultsGrid" AutoGenerateColumns="False" Height="200" Margin="0,10,0,0" IsReadOnly="True">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Target %" Binding="{Binding RequestedPercent}" Width="80"/>
-                                    <DataGridTextColumn Header="Applied Level" Binding="{Binding AppliedLevel}" Width="130"/>
-                                    <DataGridTextColumn Header="Measured RPM" Binding="{Binding MeasuredRpm}" Width="140"/>
-                                    <DataGridTextColumn Header="RPM Range" Binding="{Binding RpmRange}" Width="100"/>
-                                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="80"/>
-                                    <DataGridTextColumn Header="Duration" Binding="{Binding DurationFormatted}" Width="100"/>
+                                    <DataGridTextColumn Header="{x:Static loc:Strings.FanCalibrationControl_Target}" Binding="{Binding RequestedPercent}" Width="80"/>
+                                    <DataGridTextColumn Header="{x:Static loc:Strings.FanCalibrationControl_AppliedLevel}" Binding="{Binding AppliedLevel}" Width="130"/>
+                                    <DataGridTextColumn Header="{x:Static loc:Strings.FanCalibrationControl_MeasuredRpm}" Binding="{Binding MeasuredRpm}" Width="140"/>
+                                    <DataGridTextColumn Header="{x:Static loc:Strings.FanCalibrationControl_RpmRange}" Binding="{Binding RpmRange}" Width="100"/>
+                                    <DataGridTextColumn Header="{x:Static loc:Strings.FanCalibrationControl_Status}" Binding="{Binding Status}" Width="80"/>
+                                    <DataGridTextColumn Header="{x:Static loc:Strings.FanCalibrationControl_Duration}" Binding="{Binding DurationFormatted}" Width="100"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </StackPanel>
@@ -92,12 +93,12 @@
                     <!-- Warnings -->
                     <Border Background="{DynamicResource WarningBackgroundBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1" CornerRadius="4" Margin="0,0,0,15" Padding="10">
                         <StackPanel>
-                            <TextBlock Text="⚠️ Important Notes:" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" Margin="0,0,0,5"/>
-                            <TextBlock Text="• Calibration may take 5-10 minutes per fan" Style="{StaticResource StatusTextStyle}"/>
-                            <TextBlock Text="• Fans will run at various speeds - ensure proper ventilation" Style="{StaticResource StatusTextStyle}"/>
-                            <TextBlock Text="• Do not interrupt the calibration process" Style="{StaticResource StatusTextStyle}"/>
-                            <TextBlock Text="• OmenCore restores BIOS auto fan control when calibration ends; use Restore Auto if fans still sound pinned high" Style="{StaticResource StatusTextStyle}"/>
-                            <TextBlock Text="• Calibration data is stored locally and can be shared with the community" Style="{StaticResource StatusTextStyle}"/>
+                            <TextBlock Text="{x:Static loc:Strings.FanCalibrationControl_ImportantNotes}" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" Margin="0,0,0,5"/>
+                            <TextBlock Text="{x:Static loc:Strings.FanCalibrationControl_CalibrationMayTake510MinutesPerFan}" Style="{StaticResource StatusTextStyle}"/>
+                            <TextBlock Text="{x:Static loc:Strings.FanCalibrationControl_FansWillRunAtVariousSpeedsEnsureProperVent}" Style="{StaticResource StatusTextStyle}"/>
+                            <TextBlock Text="{x:Static loc:Strings.FanCalibrationControl_DoNotInterruptTheCalibrationProcess}" Style="{StaticResource StatusTextStyle}"/>
+                            <TextBlock Text="{x:Static loc:Strings.FanCalibrationControl_OmencoreRestoresBiosAutoFanControlWhenCali}" Style="{StaticResource StatusTextStyle}"/>
+                            <TextBlock Text="{x:Static loc:Strings.FanCalibrationControl_CalibrationDataIsStoredLocallyAndCanBeShar}" Style="{StaticResource StatusTextStyle}"/>
                         </StackPanel>
                     </Border>
 
@@ -108,12 +109,12 @@
         <!-- Action Buttons -->
         <Border Grid.Row="2" Background="{DynamicResource SurfaceDarkBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Margin="0,10,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="15">
-                <Button x:Name="StartCalibrationButton" Content="Start Calibration" Style="{StaticResource CalibrationButtonStyle}" Background="{DynamicResource AccentBrush}" Foreground="White" Click="StartCalibrationButton_Click"/>
-                <Button x:Name="StopCalibrationButton" Content="Stop" Style="{StaticResource CalibrationButtonStyle}" Background="{DynamicResource ErrorBrush}" Foreground="White" Click="StopCalibrationButton_Click" Visibility="Collapsed"/>
-                <Button x:Name="LoadCalibrationButton" Content="Load Existing" Style="{StaticResource CalibrationButtonStyle}" Click="LoadCalibrationButton_Click"/>
-                <Button x:Name="SaveCalibrationButton" Content="Save Results" Style="{StaticResource CalibrationButtonStyle}" Click="SaveCalibrationButton_Click" Visibility="Collapsed"/>
-                <Button x:Name="RestoreAutoButton" Content="Restore Auto" Style="{StaticResource CalibrationButtonStyle}" Click="RestoreAutoButton_Click" ToolTip="Release calibration/manual fan ownership and return fans to BIOS automatic control"/>
-                <Button x:Name="ClearCalibrationButton" Content="Clear Data" Style="{StaticResource CalibrationButtonStyle}" Background="{DynamicResource WarningBrush}" Foreground="White" Click="ClearCalibrationButton_Click"/>
+                <Button x:Name="StartCalibrationButton" Content="{x:Static loc:Strings.FanCalibrationControl_StartCalibration}" Style="{StaticResource CalibrationButtonStyle}" Background="{DynamicResource AccentBrush}" Foreground="White" Click="StartCalibrationButton_Click"/>
+                <Button x:Name="StopCalibrationButton" Content="{x:Static loc:Strings.FanCalibrationControl_Stop}" Style="{StaticResource CalibrationButtonStyle}" Background="{DynamicResource ErrorBrush}" Foreground="White" Click="StopCalibrationButton_Click" Visibility="Collapsed"/>
+                <Button x:Name="LoadCalibrationButton" Content="{x:Static loc:Strings.FanCalibrationControl_LoadExisting}" Style="{StaticResource CalibrationButtonStyle}" Click="LoadCalibrationButton_Click"/>
+                <Button x:Name="SaveCalibrationButton" Content="{x:Static loc:Strings.FanCalibrationControl_SaveResults}" Style="{StaticResource CalibrationButtonStyle}" Click="SaveCalibrationButton_Click" Visibility="Collapsed"/>
+                <Button x:Name="RestoreAutoButton" Content="{x:Static loc:Strings.FanCalibrationControl_RestoreAuto}" Style="{StaticResource CalibrationButtonStyle}" Click="RestoreAutoButton_Click" ToolTip="{x:Static loc:Strings.FanCalibrationControl_ReleaseCalibrationManualFanOwnershipAndRet}"/>
+                <Button x:Name="ClearCalibrationButton" Content="{x:Static loc:Strings.FanCalibrationControl_ClearData}" Style="{StaticResource CalibrationButtonStyle}" Background="{DynamicResource WarningBrush}" Foreground="White" Click="ClearCalibrationButton_Click"/>
             </StackPanel>
         </Border>
     </Grid>

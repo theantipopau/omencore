@@ -1,4 +1,5 @@
 using System;
+using OmenCore.Localization;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -143,8 +144,8 @@ namespace OmenCore.Views
 
             _curvePresetName = presetName;
             var tooltip = string.IsNullOrWhiteSpace(presetName)
-                ? "Apply saved fan curve"
-                : $"Curve: {presetName}";
+                ? Strings.QuickPopup_ApplySavedCurve
+                : string.Format(Strings.QuickPopup_CurveTooltipFormat, DisplayNames.FanPresetName(presetName));
             if (!string.Equals(FanCustomBtn.ToolTip as string, tooltip, StringComparison.Ordinal))
             {
                 FanCustomBtn.ToolTip = tooltip;
@@ -201,7 +202,7 @@ namespace OmenCore.Views
             }
 
             _monitoringHealth = normalizedHealth;
-            var healthText = $"Monitoring: {_monitoringHealth}";
+            var healthText = string.Format(Strings.QuickPopup_MonitoringFormat, LocalizeHealth(_monitoringHealth));
             if (!string.Equals(HealthStatusText.Text, healthText, StringComparison.Ordinal))
             {
                 HealthStatusText.Text = healthText;
@@ -228,8 +229,8 @@ namespace OmenCore.Views
                 ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x00, 0xC8, 0xC8))
                 : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x9C, 0xA3, 0xAF));
             LinkModeText.ToolTip = linked
-                ? "Linked mode is enabled. Performance changes may also rewrite fan policy."
-                : "Decoupled mode is enabled. Performance changes leave your current fan preset or curve untouched.";
+                ? Strings.QuickPopup_LinkedMode
+                : Strings.QuickPopup_DecoupledMode;
             UpdatePerformanceModeTooltips();
         }
 
@@ -263,9 +264,19 @@ namespace OmenCore.Views
                 sample.GpuTemperatureC > 0 ? sample.GpuTemperatureC.ToString("0") : "—",
                 $"{sample.CpuLoadPercent:0}%",
                 $"{sample.GpuLoadPercent:0}%",
-                $"Monitoring: {_monitoringHealth}",
+                string.Format(Strings.QuickPopup_MonitoringTelemetryFormat, LocalizeHealth(_monitoringHealth)),
                 BuildLinkModeText());
         }
+
+        /// <summary>Localized monitoring health used by the header and telemetry block.</summary>
+        private static string LocalizeHealth(string? health) => health switch
+        {
+            "Healthy" => Strings.TrayIcon_HealthHealthy,
+            "Degraded" => Strings.TrayIcon_HealthDegraded,
+            "Stale" => Strings.TrayIcon_HealthStale,
+            "Unknown" => Strings.TrayIcon_HealthUnknown,
+            _ => health ?? string.Empty
+        };
 
         private void UpdateLinkModeText()
         {
@@ -279,23 +290,37 @@ namespace OmenCore.Views
         private string BuildLinkModeText()
         {
             return _isFanPerformanceLinked
-                ? "Fan/Perf: Linked"
-                : "Fan/Perf: Decoupled";
+                ? Strings.QuickPopup_FanPerfLinked
+                : Strings.QuickPopup_FanPerfDecoupled;
         }
 
         private void UpdatePerformanceModeTooltips()
         {
+            // Each button names the mode it will switch to, so the hover text says exactly what
+            // happens instead of "this performance mode" three times.
+            QuickQuietBtn.ToolTip = BuildPerformanceModeTooltip("Quiet");
+            QuickBalancedBtn.ToolTip = BuildPerformanceModeTooltip("Balanced");
+            QuickPerformanceBtn.ToolTip = BuildPerformanceModeTooltip("Performance");
+        }
+
+        private string BuildPerformanceModeTooltip(string mode)
+        {
+            var modeName = DisplayNames.PerformanceModeName(mode);
+            if (string.Equals(PerformanceModeNameResolver.ToDisplayName(_currentPerformanceMode), mode, StringComparison.Ordinal))
+            {
+                return string.Format(Strings.QuickPopup_ModeAlreadyActiveFormat, modeName);
+            }
+
+            if (_isFanPerformanceLinked)
+            {
+                return string.Format(Strings.QuickPopup_ApplyLinkedModeFormat, modeName);
+            }
+
             var preservedFanText = string.IsNullOrWhiteSpace(_curvePresetName)
-                ? "your current fan preset"
-                : $"the active curve preset '{_curvePresetName}'";
+                ? Strings.QuickPopup_PresetCurrent
+                : string.Format(Strings.QuickPopup_PresetActiveFormat, DisplayNames.FanPresetName(_curvePresetName));
 
-            var tooltip = _isFanPerformanceLinked
-                ? "Apply this performance mode. Linked mode can also update fan policy."
-                : $"Apply this performance mode. Decoupled mode keeps {preservedFanText} active.";
-
-            QuickQuietBtn.ToolTip = tooltip;
-            QuickBalancedBtn.ToolTip = tooltip;
-            QuickPerformanceBtn.ToolTip = tooltip;
+            return string.Format(Strings.QuickPopup_ApplyModeFormat, preservedFanText, modeName);
         }
 
         private void UpdateFanModeButtons()
@@ -354,14 +379,14 @@ namespace OmenCore.Views
 
             if (target == null)
             {
-                RefreshRateText.Text = currentRate > 0 ? $"{currentRate}Hz" : "N/A";
-                RefreshRateBtn.ToolTip = "Toggle refresh rate";
+                RefreshRateText.Text = currentRate > 0 ? $"{currentRate}Hz" : "—";
+                RefreshRateBtn.ToolTip = Strings.QuickPopup_ToggleRefreshRate;
                 return;
             }
 
             var targetLabel = _displayTargets.Count > 1 ? $"D{_activeDisplayTargetIndex + 1} " : string.Empty;
-            RefreshRateText.Text = currentRate > 0 ? $"{targetLabel}{currentRate}Hz" : $"{targetLabel}N/A";
-            RefreshRateBtn.ToolTip = $"Toggle refresh rate for {target.FriendlyName}. Click again to move to the next display.";
+            RefreshRateText.Text = currentRate > 0 ? $"{targetLabel}{currentRate}Hz" : $"{targetLabel}{Strings.Common_NotAvailable}";
+            RefreshRateBtn.ToolTip = string.Format(Strings.QuickPopup_ToggleRefreshRateFormat, target.FriendlyName);
         }
 
         private void RefreshDisplayTargets()
@@ -455,16 +480,16 @@ namespace OmenCore.Views
                 case "LockWindows":
                     DisplayOffBtn.Visibility = Visibility.Visible;
                     DisplayOffBtn.Tag = "LockWindows";
-                    DisplayOffBtn.ToolTip = "Lock Windows";
+                    DisplayOffBtn.ToolTip = Strings.QuickPopupWindow_ActionLockTip;
                     QuickActionIcon.Text = "🔒";
-                    QuickActionText.Text = "Lock";
+                    QuickActionText.Text = Strings.QuickPopupWindow_ActionLockText;
                     break;
                 default:
                     DisplayOffBtn.Visibility = Visibility.Visible;
                     DisplayOffBtn.Tag = "DisplayOff";
-                    DisplayOffBtn.ToolTip = "Turn off display";
+                    DisplayOffBtn.ToolTip = Strings.QuickPopupWindow_ActionDisplayOffTip;
                     QuickActionIcon.Text = "🌙";
-                    QuickActionText.Text = "Display Off";
+                    QuickActionText.Text = Strings.QuickPopupWindow_ActionDisplayOffText;
                     break;
             }
         }

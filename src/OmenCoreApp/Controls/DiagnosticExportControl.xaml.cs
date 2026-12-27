@@ -1,3 +1,4 @@
+using OmenCore.Localization;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -61,7 +62,7 @@ namespace OmenCore.Controls
         {
             var saveDialog = new SaveFileDialog
             {
-                Title = "Save Diagnostic Export",
+                Title = Strings.DiagnosticExport_SaveDialogTitle,
                 Filter = GetFileFilter(),
                 FileName = $"OmenCore_Diagnostics_{DateTime.Now:yyyyMMdd_HHmmss}",
                 DefaultExt = GetDefaultExtension()
@@ -88,14 +89,14 @@ namespace OmenCore.Controls
                 CopyPathButton.Visibility = Visibility.Collapsed;
 
                 ExportProgress.Value = 0;
-                ProgressText.Text = "Starting diagnostic export...";
+                ProgressText.Text = Strings.DiagnosticExport_Starting;
 
                 // Perform export
                 var exportResult = await PerformDiagnosticExportAsync(filePath, _exportCts.Token);
 
                 // Update progress
                 ExportProgress.Value = 100;
-                ProgressText.Text = "Export completed";
+                ProgressText.Text = Strings.DiagnosticExport_Completed;
 
                 // Show results
                 DisplayExportResults(exportResult);
@@ -105,14 +106,14 @@ namespace OmenCore.Controls
             }
             catch (OperationCanceledException)
             {
-                ProgressText.Text = "Export cancelled";
+                ProgressText.Text = Strings.DiagnosticExport_Cancelled;
                 _logging.Info("Diagnostic export cancelled by user");
             }
             catch (Exception ex)
             {
-                ProgressText.Text = $"Export failed: {ex.Message}";
+                ProgressText.Text = string.Format(Strings.DiagnosticExport_ExportFailedFormat, ex.Message);
                 _logging.Error($"Diagnostic export failed: {ex.Message}", ex);
-                MessageBox.Show($"Export failed: {ex.Message}", "Export Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(string.Format(Strings.DiagnosticExport_ExportFailedFormat, ex.Message), Strings.DiagnosticExport_ExportErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
@@ -145,7 +146,7 @@ namespace OmenCore.Controls
                 // Collect system information
                 if (IncludeSystemInfoCheck.IsChecked == true)
                 {
-                    UpdateProgress("Collecting system information...", 10);
+                    UpdateProgress(Strings.DiagnosticExport_ProgressSystemInfo, 10);
                     diagnosticData.Sections["SystemInfo"] = await CollectSystemInfoAsync(ct);
                     result.Sections.Add("System Information");
                 }
@@ -153,7 +154,7 @@ namespace OmenCore.Controls
                 // Collect hardware data
                 if (IncludeHardwareDataCheck.IsChecked == true)
                 {
-                    UpdateProgress("Collecting hardware monitoring data...", 30);
+                    UpdateProgress(Strings.DiagnosticExport_ProgressHardware, 30);
                     diagnosticData.Sections["HardwareData"] = await CollectHardwareDataAsync(ct);
                     result.Sections.Add("Hardware Monitoring Data");
                 }
@@ -161,7 +162,7 @@ namespace OmenCore.Controls
                 // Collect logs
                 if (IncludeLogsCheck.IsChecked == true)
                 {
-                    UpdateProgress("Collecting application logs...", 50);
+                    UpdateProgress(Strings.DiagnosticExport_ProgressLogs, 50);
                     diagnosticData.Sections["Logs"] = await CollectLogsAsync(ct);
                     result.Sections.Add("Application Logs");
                 }
@@ -169,7 +170,7 @@ namespace OmenCore.Controls
                 // Collect settings
                 if (IncludeSettingsCheck.IsChecked == true)
                 {
-                    UpdateProgress("Collecting settings and configuration...", 70);
+                    UpdateProgress(Strings.DiagnosticExport_ProgressSettings, 70);
                     diagnosticData.Sections["Settings"] = CollectSettings();
                     result.Sections.Add("Settings & Configuration");
                 }
@@ -177,19 +178,19 @@ namespace OmenCore.Controls
                 // Collect performance data
                 if (IncludePerformanceDataCheck.IsChecked == true)
                 {
-                    UpdateProgress("Collecting performance mode data...", 85);
+                    UpdateProgress(Strings.DiagnosticExport_ProgressPerformance, 85);
                     diagnosticData.Sections["PerformanceData"] = CollectPerformanceData();
                     result.Sections.Add("Performance Mode Data");
                 }
 
-                UpdateProgress("Collecting core control readiness...", 90);
+                UpdateProgress(Strings.DiagnosticExport_ProgressReadiness, 90);
                 diagnosticData.Sections["CoreControlReadiness"] = CollectCoreControlReadinessData();
                 result.Sections.Add("Core Control Readiness");
 
                 // Collect fan calibration
                 if (IncludeFanCalibrationCheck.IsChecked == true)
                 {
-                    UpdateProgress("Collecting fan calibration data...", 95);
+                    UpdateProgress(Strings.DiagnosticExport_ProgressCalibration, 95);
                     diagnosticData.Sections["FanCalibration"] = CollectFanCalibrationData();
                     result.Sections.Add("Fan Calibration Data");
                 }
@@ -197,7 +198,7 @@ namespace OmenCore.Controls
                 // Optional: Run quick fan verification to check 'Max' preset application
                 if (IncludeFanVerificationCheck.IsChecked == true)
                 {
-                    UpdateProgress("Running fan Max verification...", 96);
+                    UpdateProgress(Strings.DiagnosticExport_ProgressFanMax, 96);
                     try
                     {
                         if (_fanService != null)
@@ -237,19 +238,19 @@ namespace OmenCore.Controls
                 // Anonymize if requested
                 if (AnonymizeDataCheck.IsChecked == true)
                 {
-                    UpdateProgress("Anonymizing data...", 98);
+                    UpdateProgress(Strings.DiagnosticExport_ProgressAnonymizing, 98);
                     AnonymizeData(diagnosticData);
                 }
 
                 // Save to file
-                UpdateProgress("Saving diagnostic file...", 99);
+                UpdateProgress(Strings.DiagnosticExport_ProgressSaving, 99);
                 await SaveDiagnosticDataAsync(diagnosticData, filePath, ct);
 
                 result.EndTime = DateTime.Now;
                 result.Success = true;
                 result.FileSize = new FileInfo(filePath).Length;
 
-                UpdateProgress("Export completed successfully", 100);
+                UpdateProgress(Strings.DiagnosticExport_ProgressDone, 100);
             }
             catch (Exception ex)
             {
@@ -541,7 +542,7 @@ namespace OmenCore.Controls
 
             if (_fanService == null)
             {
-                data.Status = "Fan service unavailable";
+                data.Status = Strings.DiagnosticExport_FanServiceUnavailable;
                 return data;
             }
 
@@ -591,7 +592,7 @@ namespace OmenCore.Controls
             {
                 return new RgbReadinessData
                 {
-                    Status = "Keyboard lighting service unavailable",
+                    Status = Strings.DiagnosticExport_KeyboardLightingUnavailable,
                     ObservedSurface = FormatDiagnosticValue(observed.ObservedSurface),
                     ObservedAtUtc = FormatDiagnosticDate(observed.ObservedAtUtc),
                     ObservedProbeColor = FormatDiagnosticValue(observed.ObservedProbeColorHex),
@@ -624,14 +625,14 @@ namespace OmenCore.Controls
 
             if (_performanceService == null)
             {
-                data.Status = "Performance/tuning service unavailable";
+                data.Status = Strings.DiagnosticExport_PerfServiceUnavailable;
                 return data;
             }
 
             try
             {
                 var trace = _performanceService.GetApplyTraceSnapshot();
-                data.Status = "Performance mode service available";
+                data.Status = Strings.DiagnosticExport_PerfServiceAvailable;
                 data.CurrentMode = _performanceService.CurrentMode?.ToString() ?? "Unknown";
                 data.AvailableModes = _performanceService.GetAvailableModes()
                     .Select(m => m.ToString())
@@ -645,7 +646,7 @@ namespace OmenCore.Controls
             }
             catch (Exception ex)
             {
-                data.Status = "Performance/tuning readiness failed";
+                data.Status = Strings.DiagnosticExport_PerfReadinessFailed;
                 data.ErrorMessage = ex.Message;
             }
 
@@ -658,7 +659,7 @@ namespace OmenCore.Controls
             {
                 return new MonitoringReadinessData
                 {
-                    Status = "Hardware monitoring service unavailable"
+                    Status = Strings.DiagnosticExport_HardwareMonitoringUnavailable
                 };
             }
 
@@ -844,15 +845,15 @@ namespace OmenCore.Controls
 
             if (result.Success)
             {
-                ResultsText.Text = "Export completed successfully";
+                ResultsText.Text = Strings.DiagnosticExport_CompletedSuccessfully;
                 ResultsText.Foreground = System.Windows.Media.Brushes.Green;
-                FilePathText.Text = $"File saved to: {result.ExportPath}";
-                FileSizeText.Text = $"File size: {FormatFileSize(result.FileSize)}";
-                ExportSummaryText.Text = $"Contains: {string.Join(", ", result.Sections)}";
+                FilePathText.Text = string.Format(Strings.DiagnosticExport_FileSavedToFormat, result.ExportPath);
+                FileSizeText.Text = string.Format(Strings.DiagnosticExport_FileSizeFormat, FormatFileSize(result.FileSize));
+                ExportSummaryText.Text = string.Format(Strings.DiagnosticExport_ContainsFormat, string.Join(", ", result.Sections));
             }
             else
             {
-                ResultsText.Text = $"Export failed: {result.ErrorMessage}";
+                ResultsText.Text = string.Format(Strings.DiagnosticExport_ExportFailedFormat, result.ErrorMessage);
                 ResultsText.Foreground = System.Windows.Media.Brushes.Red;
             }
         }
@@ -923,7 +924,7 @@ namespace OmenCore.Controls
             if (!string.IsNullOrEmpty(_lastExportPath))
             {
                 Clipboard.SetText(_lastExportPath);
-                MessageBox.Show("File path copied to clipboard", "Copied", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Strings.DiagnosticExport_FilePathCopied, Strings.DiagnosticExport_CopiedTitle, MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
