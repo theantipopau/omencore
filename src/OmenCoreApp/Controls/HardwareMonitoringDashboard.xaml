@@ -109,7 +109,7 @@
                             <TextBlock Text="POWER CONSUMPTION" Style="{StaticResource MetricTitleStyle}"/>
                             <TextBlock x:Name="PowerConsumptionValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="{DynamicResource WarningBrush}"/>
                             <TextBlock Text="Watts" Style="{StaticResource MetricUnitStyle}"/>
-                            <TextBlock x:Name="PowerConsumptionTrend" Text="→ Stable" FontSize="12" FontWeight="Medium" Foreground="#6B7394"/>
+                            <TextBlock x:Name="PowerConsumptionTrend" Text="→ Stable" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextMutedBrush}"/>
                         </StackPanel>
                     </Border>
 
@@ -152,9 +152,9 @@
                     <Border Style="{StaticResource MetricCardStyle}">
                         <StackPanel>
                             <TextBlock Text="CPU LOAD" Style="{StaticResource MetricTitleStyle}"/>
-                            <TextBlock x:Name="CpuLoadValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="#FF005C"/>
+                            <TextBlock x:Name="CpuLoadValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="{StaticResource AccentBrush}"/>
                             <TextBlock Text="%" Style="{StaticResource MetricUnitStyle}"/>
-                            <ProgressBar x:Name="CpuLoadBar" Height="6" Background="#1A1D2E" Foreground="#FF005C" Margin="0,8,0,0">
+                            <ProgressBar x:Name="CpuLoadBar" Height="6" Background="#1A1D2E" Foreground="{StaticResource AccentBrush}" Margin="0,8,0,0">
                                 <ProgressBar.Resources>
                                     <Style TargetType="ProgressBar">
                                         <Setter Property="Template">
@@ -202,7 +202,7 @@
                             <TextBlock Text="CPU CLOCK" Style="{StaticResource MetricTitleStyle}"/>
                             <TextBlock x:Name="CpuClockValue" Text="--" Style="{StaticResource MetricValueStyle}" Foreground="#FFD700"/>
                             <TextBlock Text="MHz" Style="{StaticResource MetricUnitStyle}"/>
-                            <TextBlock Text="Average core clock" FontSize="11" Foreground="#6B7394"/>
+                            <TextBlock Text="Average core clock" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
                         </StackPanel>
                     </Border>
 
@@ -215,8 +215,8 @@
                                 <TextBlock Text=" GB" FontSize="16" FontWeight="SemiBold" Foreground="#9C27B0" VerticalAlignment="Bottom" Margin="4,0,0,8"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Name="RamUsagePercent" Text="--" FontSize="13" FontWeight="Medium" Foreground="#6B7394"/>
-                                <TextBlock Text="% used" FontSize="13" Foreground="#6B7394"/>
+                                <TextBlock x:Name="RamUsagePercent" Text="--" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextMutedBrush}"/>
+                                <TextBlock Text="% used" FontSize="13" Foreground="{StaticResource TextMutedBrush}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>

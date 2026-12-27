@@ -15,6 +15,18 @@ namespace OmenCoreApp.Tests.Hardware
     public class HpWmiBiosAdapterDecodeTests
     {
         [Fact]
+        public void PausedCommands_LetOneThroughPerInterval()
+        {
+            long retryAt = 1_000;
+
+            HpWmiBios.MayTryCommand(false, ref retryAt, 0).Should().BeTrue();
+            HpWmiBios.MayTryCommand(true, ref retryAt, 999).Should().BeFalse();
+            HpWmiBios.MayTryCommand(true, ref retryAt, 1_000).Should().BeTrue();
+            HpWmiBios.MayTryCommand(true, ref retryAt, 1_001).Should().BeFalse();
+            HpWmiBios.MayTryCommand(true, ref retryAt, 1_000 + HpWmiBios.WmiRetryIntervalMs).Should().BeTrue();
+        }
+
+        [Fact]
         public void DecodeAdapterData_Decodes_330W_Adapter_Capture()
         {
             // Measured: 330 W supply. 0x42 * 5 = 330.

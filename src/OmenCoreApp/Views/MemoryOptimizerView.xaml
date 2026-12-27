@@ -10,7 +10,7 @@
              Background="Transparent">
 
     <Grid>
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <ScrollViewer Style="{StaticResource SmoothScrollViewer}">
         <StackPanel Margin="24">
 
             <!-- Header -->
@@ -267,7 +267,7 @@
                                   Foreground="{StaticResource TextPrimaryBrush}"
                                   BorderBrush="{StaticResource BorderBrush}">
                             <ListView.ItemContainerStyle>
-                                <Style TargetType="ListViewItem">
+                                <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
                                     <Setter Property="Tag" Value="{Binding DataContext, ElementName=Root}"/>
                                     <Setter Property="ContextMenu">
                                         <Setter.Value>
@@ -288,10 +288,10 @@
                             </ListView.ItemContainerStyle>
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="Process" Width="150" DisplayMemberBinding="{Binding ProcessName}"/>
-                                    <GridViewColumn Header="Working Set" Width="90" DisplayMemberBinding="{Binding WorkingSetText}"/>
-                                    <GridViewColumn Header="Private" Width="90" DisplayMemberBinding="{Binding PrivateMemoryText}"/>
-                                    <GridViewColumn Header="RAM %" Width="60" DisplayMemberBinding="{Binding MemoryPercentText}"/>
+                                    <GridViewColumn Header="Process" Width="190" DisplayMemberBinding="{Binding ProcessName}"/>
+                                    <GridViewColumn Header="Working Set" Width="120" DisplayMemberBinding="{Binding WorkingSetText}"/>
+                                    <GridViewColumn Header="Private" Width="100" DisplayMemberBinding="{Binding PrivateMemoryText}"/>
+                                    <GridViewColumn Header="RAM %" Width="80" DisplayMemberBinding="{Binding MemoryPercentText}"/>
                                 </GridView>
                             </ListView.View>
                         </ListView>

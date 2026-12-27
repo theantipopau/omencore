@@ -17,8 +17,17 @@ namespace OmenCoreApp.Tests.Services
 {
     public class FanSafetyClampingTests
     {
-        private static double InvokeApplySafetyBoundsClamping(FanService service, double fanPercent, double temperatureC)
+        /// <summary>
+        /// Calls the clamp with the emergency already confirmed (two polls held 10 s, #286), so these tests
+        /// check the thresholds themselves. Pass <paramref name="emergencyConfirmed"/> false for a lone reading.
+        /// </summary>
+        private static double InvokeApplySafetyBoundsClamping(FanService service, double fanPercent, double temperatureC, bool emergencyConfirmed = true)
         {
+            typeof(FanService).GetField("_thermalEmergencySamples", BindingFlags.NonPublic | BindingFlags.Instance)!
+                .SetValue(service, emergencyConfirmed ? 2 : 0);
+            typeof(FanService).GetField("_thermalEmergencySince", BindingFlags.NonPublic | BindingFlags.Instance)!
+                .SetValue(service, emergencyConfirmed ? System.DateTime.UtcNow.AddSeconds(-11) : System.DateTime.MinValue);
+
             var method = typeof(FanService).GetMethod(
                 "ApplySafetyBoundsClamping",
                 BindingFlags.NonPublic | BindingFlags.Instance);
@@ -168,6 +177,9 @@ namespace OmenCoreApp.Tests.Services
             var svc = CreateFanService();
             svc.SetHysteresis(new FanHysteresisSettings { ThermalProtectionEnabled = false });
             svc.SetHysteresis(new FanHysteresisSettings { ThermalProtectionEnabled = true });
+
+            // Unconfirmed (#286): one reading at the emergency temperature gets the 80 % critical floor, not 100 %.
+            InvokeApplySafetyBoundsClamping(svc, 0.0, 95.0, emergencyConfirmed: false).Should().Be(80.0);
 
             var result = InvokeApplySafetyBoundsClamping(svc, 0.0, 95.0);
 

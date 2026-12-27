@@ -110,6 +110,12 @@ namespace OmenCore.Services
 
         public bool IsPerKey => _useV2Backend && (_v2Service?.IsPerKey ?? false);
 
+        /// <summary>True when the keyboard database marks EC keyboard writes as harmful on this board (they turned the 8C9C backlight off, #283).</summary>
+        public bool EcKeyboardWritesBlocked => _ecKeyboardWritesBlocked;
+
+        /// <summary>Zones the active backend declares (1 on single-zone keyboards); 4 when no V2 backend is active.</summary>
+        public int ZoneCount => _v2Service?.ZoneCount is > 0 and var zones ? zones : 4;
+
         public string LastApplyStatus { get; private set; } = "No keyboard lighting apply attempted this session.";
 
         public string LastApplySurface { get; private set; } = "Unknown";

@@ -159,6 +159,41 @@ jobs:
         path: dist/OmenCore-*-linux-x64.checksums
         retention-days: 30
     
+  gui-startup-smoke:
+    runs-on: ubuntu-24.04 # pinned: ubuntu-latest moves to a newer image on 2026-10-19; move on purpose after a CI check
+    name: Linux GUI starts under X11
+    # 5.0.5 shipped a GUI that crashed inside Avalonia's X11 setup (#292, #293) because nothing ever launched it.
+    # Publish it the way build-linux-package.ps1 does and require it to still be running after 20 s.
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Setup .NET 8
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Install Xvfb
+      run: sudo apt-get update && sudo apt-get install -y xvfb
+
+    - name: Publish GUI (self-contained single file, as released)
+      run: |
+        dotnet publish src/OmenCore.Avalonia/OmenCore.Avalonia.csproj \
+          -c Release -r linux-x64 --self-contained true \
+          -p:PublishSingleFile=true -o "$GITHUB_WORKSPACE/artifacts/gui"
+
+    - name: Launch GUI for 20 s
+      run: |
+        set +e
+        timeout 20s xvfb-run -a "$GITHUB_WORKSPACE/artifacts/gui/omencore-gui"
+        rc=$?
+        cat ~/.config/OmenCore/logs/gui-startup.log 2>/dev/null | tail -40
+        if [ "$rc" -ne 124 ]; then
+          echo "::error::omencore-gui exited with code $rc before the 20 s timeout (startup crash?)"
+          exit 1
+        fi
+        echo "GUI still running after 20 s"
+
   run-unit-tests:
     runs-on: ubuntu-24.04 # pinned: ubuntu-latest moves to a newer image on 2026-10-19; move on purpose after a CI check
     name: Run Unit Tests

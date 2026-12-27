@@ -87,6 +87,30 @@ namespace OmenCore.Hardware
         /// Age of the last successful sample
         /// </summary>
         public TimeSpan SampleAge => DateTime.Now - _lastSuccessfulRead;
+
+        /// <summary>
+        /// How long the last sample may stand in for a failed read. Without a limit, a worker that stopped
+        /// answering left its last CPU temperature and power on screen, and in the fan logic, indefinitely.
+        /// </summary>
+        internal static readonly TimeSpan MaxReusableSampleAge = TimeSpan.FromSeconds(10);
+
+        // How long a running worker may fail to answer before it is terminated and replaced. Longer than a slow
+        // first hardware scan or a resume from sleep, which also leave requests unanswered for a few seconds.
+        internal static readonly TimeSpan UnresponsiveWorkerLimit = TimeSpan.FromSeconds(20);
+
+        private DateTime _unresponsiveSinceUtc = DateTime.MinValue;
+        private readonly SemaphoreSlim _recoveryGate = new(1, 1);
+
+        private HardwareSample? ReusableSample() => SampleAge < MaxReusableSampleAge ? _cachedSample : null;
+
+        /// <summary>
+        /// Whether requests must be refused. After too many failed restarts the worker is only paused, so once the
+        /// pause is over a request has to get through for the restart to be tried again. A worker that was never
+        /// found (no pause recorded) stays off.
+        /// </summary>
+        internal static bool IsRefusingRequests(bool enabled, DateTime pausedAt, DateTime now) =>
+            !enabled && (pausedAt == DateTime.MinValue ||
+                         now - pausedAt < TimeSpan.FromMinutes(PermanentDisableCooldownMinutes));
         
         public HardwareWorkerClient(Action<string>? logger = null, bool orphanTimeoutEnabled = true, int orphanTimeoutMinutes = 5)
         {
@@ -434,22 +458,34 @@ namespace OmenCore.Hardware
         /// </summary>
         public async Task<HardwareSample?> GetSampleAsync()
         {
-            if (!_enabled) return null;
+            if (IsRefusingRequests(_enabled, _lastPermanentDisable, DateTime.Now)) return null;
             
             // Check if we need to restart worker
             if (ShouldRecoverConnection(IsConnected, _ownsWorkerProcess, _workerProcess?.HasExited == true))
             {
-                var reconnectCorrelationId = CreateOperationCorrelationId("recover");
-                // Try connecting to an existing worker first (may have survived a parent restart)
-                if (await TryConnectToExistingWorkerAsync(reconnectCorrelationId))
+                // One recovery at a time: overlapping polls each opened a connection and disposed the other's.
+                if (!await _recoveryGate.WaitAsync(0))
                 {
-                    LogWorker("Reconnected to existing worker on demand", reconnectCorrelationId);
-                    _restartAttempts = 0; // Reset on successful reconnect
+                    return ReusableSample();
                 }
-                else if (!await TryRestartWorkerAsync(reconnectCorrelationId))
+
+                try
                 {
-                    // Return cached sample if available
-                    return SampleAge < TimeSpan.FromSeconds(10) ? _cachedSample : null;
+                    var reconnectCorrelationId = CreateOperationCorrelationId("recover");
+                    // Try connecting to an existing worker first (may have survived a parent restart)
+                    if (_enabled && await TryConnectToExistingWorkerAsync(reconnectCorrelationId))
+                    {
+                        LogWorker("Reconnected to existing worker on demand", reconnectCorrelationId);
+                        _restartAttempts = 0; // Reset on successful reconnect
+                    }
+                    else if (!await TryRestartWorkerAsync(reconnectCorrelationId))
+                    {
+                        return ReusableSample();
+                    }
+                }
+                finally
+                {
+                    _recoveryGate.Release();
                 }
             }
             
@@ -459,7 +495,7 @@ namespace OmenCore.Hardware
                 if (string.IsNullOrEmpty(json) || json == "UNKNOWN")
                 {
                     _logger?.Invoke($"[Worker] Empty/unknown response from worker");
-                    return _cachedSample;
+                    return ReusableSample();
                 }
                 
                 // Note: deliberately no per-poll "received JSON" log line here. The previous
@@ -473,18 +509,19 @@ namespace OmenCore.Hardware
                     _logger?.Invoke($"[Worker] Deserialized sample: CPU={sample.CpuTemperature}°C, GPU={sample.GpuTemperature}°C, CPULoad={sample.CpuLoad}%, GPULoad={sample.GpuLoad}%, RAM={sample.RamUsage}GB");
                     _cachedSample = sample;
                     _lastSuccessfulRead = DateTime.Now;
+                    _unresponsiveSinceUtc = DateTime.MinValue;
                 }
                 else
                 {
                     _logger?.Invoke($"[Worker] Failed to deserialize sample from JSON");
                 }
                 
-                return sample ?? _cachedSample;
+                return sample ?? ReusableSample();
             }
             catch (Exception ex)
             {
                 _logger?.Invoke($"[Worker] Error getting sample: {ex.Message}");
-                return _cachedSample;
+                return ReusableSample();
             }
         }
 
@@ -615,6 +652,24 @@ namespace OmenCore.Hardware
                 return false;
             }
             
+            // The usual worker was started by the app, not by this client, so there is no owned handle to kill. While
+            // it hangs it still holds the single-instance mutex, and every replacement exits at once. Give it time to
+            // answer, then terminate it.
+            if (_workerProcess == null && _attachedToWorker)
+            {
+                using var running = FindRunningWorker(_logger);
+                if (running != null)
+                {
+                    var nowUtc = DateTime.UtcNow;
+                    if (_unresponsiveSinceUtc == DateTime.MinValue) _unresponsiveSinceUtc = nowUtc;
+                    if (nowUtc - _unresponsiveSinceUtc < UnresponsiveWorkerLimit) return false;
+
+                    LogWorker($"Worker PID {running.Id} has not answered for {(nowUtc - _unresponsiveSinceUtc).TotalSeconds:F0}s; replacing it", correlationId);
+                    await StopWorkerProcessAsync(null, _logger);
+                }
+                _unresponsiveSinceUtc = DateTime.MinValue;
+            }
+
             _restartAttempts++;
             _lastRestartAttempt = DateTime.Now;
             LogWorker($"Attempting restart ({_restartAttempts}/{MaxRestartAttempts})", correlationId);

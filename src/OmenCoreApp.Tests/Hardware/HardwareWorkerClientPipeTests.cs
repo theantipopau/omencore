@@ -70,6 +70,42 @@ namespace OmenCoreApp.Tests.Hardware
                 "a timed-out read must tear the connection down rather than leave a pipe that may still receive a late, now-unmatched response");
         }
 
+        /// <summary>
+        /// Discord, 5.0.5 (16-ap0053dx, 8DCD): CPU temperature stayed at 82-83 C while HWiNFO read 40-58 C. A failed
+        /// request returned the last sample whatever its age, so a worker that stopped answering froze the reading.
+        /// </summary>
+        [Theory]
+        [InlineData(2, true)]
+        [InlineData(60, false)]
+        public async Task GetSampleAsync_ReusesLastSampleOnlyWhileRecent_WhenWorkerDoesNotAnswer(int ageSeconds, bool reused)
+        {
+            var (server, clientStream) = await CreateConnectedTestPipeAsync();
+            using var serverDisposable = server;
+
+            var (client, pipeField, _) = CreateClientWithReflectionAccess();
+            pipeField.SetValue(client, clientStream);
+            typeof(HardwareWorkerClient).GetField("_cachedSample", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .SetValue(client, new HardwareSample { CpuTemperature = 83 });
+            typeof(HardwareWorkerClient).GetField("_lastSuccessfulRead", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .SetValue(client, DateTime.Now.AddSeconds(-ageSeconds));
+
+            // The server never replies, so the request times out.
+            var sample = await client.GetSampleAsync();
+
+            (sample != null).Should().Be(reused);
+        }
+
+        [Fact]
+        public void PausedWorker_AcceptsRequestsAgainAfterThePause()
+        {
+            var now = new DateTime(2026, 12, 22, 12, 0, 0);
+
+            HardwareWorkerClient.IsRefusingRequests(true, DateTime.MinValue, now).Should().BeFalse();
+            HardwareWorkerClient.IsRefusingRequests(false, now.AddMinutes(-1), now).Should().BeTrue("still paused");
+            HardwareWorkerClient.IsRefusingRequests(false, now.AddMinutes(-6), now).Should().BeFalse("the pause is over");
+            HardwareWorkerClient.IsRefusingRequests(false, DateTime.MinValue, now).Should().BeTrue("the worker was never found");
+        }
+
         [Fact]
         public async Task SendRequestAsync_SerializesConcurrentCalls_SoEachCallerGetsItsOwnMatchingResponse()
         {

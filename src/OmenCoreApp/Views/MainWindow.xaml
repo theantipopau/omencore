@@ -220,17 +220,12 @@
 
                     <!-- Utility buttons -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Command="{Binding ExportConfigurationCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,4" Margin="0,0,8,0" ToolTip="Export your settings">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconExport}" Width="12" Height="12" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,5,0"/>
-                                <TextBlock Text="Export" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
+                        <!-- Audit item 6: Export/Import icon-only; About lives in Settings > About. -->
+                        <Button Command="{Binding ExportConfigurationCommand}" Style="{StaticResource SecondaryButton}" Width="34" Height="30" Padding="0" Margin="0,0,6,0" ToolTip="Export your settings" AutomationProperties.Name="Export settings">
+                            <Path Data="{StaticResource IconExport}" Width="12" Height="12" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform"/>
                         </Button>
-                        <Button Command="{Binding ImportConfigurationCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,4" Margin="0,0,8,0" ToolTip="Import settings file">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconImport}" Width="12" Height="12" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform" Margin="0,0,5,0"/>
-                                <TextBlock Text="Import" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
+                        <Button Command="{Binding ImportConfigurationCommand}" Style="{StaticResource SecondaryButton}" Width="34" Height="30" Padding="0" Margin="0,0,8,0" ToolTip="Import settings file" AutomationProperties.Name="Import settings">
+                            <Path Data="{StaticResource IconImport}" Width="12" Height="12" Fill="{StaticResource TextSecondaryBrush}" Stretch="Uniform"/>
                         </Button>
                         <Button Command="{Binding OpenGameProfileManagerCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,4" Margin="0,0,8,0" ToolTip="Manage per-game settings">
                             <StackPanel Orientation="Horizontal">
@@ -238,25 +233,7 @@
                                 <TextBlock Text="Profiles" FontSize="11" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button Command="{Binding OpenAboutCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,4" Margin="0,0,8,0" ToolTip="About OmenCore">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconAbout}" Width="12" Height="12" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,5,0"/>
-                                <TextBlock Text="About" FontSize="11" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Command="{Binding Update.CheckForUpdatesCommand}" Height="30" Padding="10,4" ToolTip="Manually check for a new version">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-                                    <Setter Property="Background">
-                                        <Setter.Value>
-                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="#1A2332" Offset="0"/>
-                                                <GradientStop Color="#1E2940" Offset="1"/>
-                                            </LinearGradientBrush>
-                                        </Setter.Value>
-                                    </Setter>
-                                </Style>
-                            </Button.Style>
+                        <Button Command="{Binding Update.CheckForUpdatesCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,4" ToolTip="Manually check for a new version">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconUpdate}" Width="12" Height="12" Fill="{StaticResource SuccessBrush}" Stretch="Uniform" Margin="0,0,6,0"/>
                                 <TextBlock Text="Check for Updates" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -297,7 +274,7 @@
                                     </Border>
                                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Text="OmenCore" Foreground="{StaticResource TextPrimaryBrush}" FontSize="20" FontWeight="Bold" />
-                                        <TextBlock Text="C O N T R O L   C E N T E R" Foreground="{StaticResource AccentBrush}" FontSize="8" FontWeight="Bold" Opacity="0.9"/>
+                                        <TextBlock Text="C O N T R O L   C E N T E R" Foreground="{StaticResource AccentBrush}" FontSize="10" FontWeight="Bold" Opacity="0.9"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -327,7 +304,7 @@
                                     <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,0">
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                             <Path Data="{StaticResource IconPerformance}" Width="12" Height="12" Fill="{DynamicResource ModeAccentBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBlock Text="PERFORMANCE" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="PERFORMANCE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <TextBlock Text="{Binding Dashboard.CurrentPerformanceMode, Converter={StaticResource ModeDisplayNameConverter}, FallbackValue=--}" 
                                                    FontSize="13" FontWeight="SemiBold" 
@@ -339,14 +316,14 @@
                                     <StackPanel Grid.Row="0" Grid.Column="1" Margin="8,0,0,0">
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                             <Path Data="{StaticResource IconFan}" Width="12" Height="12" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBlock Text="FAN MODE" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="FAN MODE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                         <TextBlock Text="{Binding Dashboard.CurrentFanMode, FallbackValue=--}" 
                                                    FontSize="13" FontWeight="SemiBold" 
                                                    Foreground="{StaticResource TextPrimaryBrush}"
                                                    TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Text="{Binding FanPerformanceLinkStatus}"
-                                                   FontSize="9"
+                                                   FontSize="10"
                                                    Foreground="{StaticResource TextMutedBrush}"
                                                    Margin="0,2,0,0"
                                                    TextTrimming="CharacterEllipsis"/>
@@ -362,13 +339,13 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                                                <TextBlock Text="CPU" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="CPU" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
                                                 <TextBlock Text="{Binding Dashboard.CpuTempChipDisplay, FallbackValue=--°C}"
                                                            FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"
                                                            FontFamily="{StaticResource MonospaceFontFamily}">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                            <Setter Property="Foreground" Value="{Binding Dashboard.CpuTemperature, Converter={StaticResource TemperatureToColorConverter}, ConverterParameter=cpu}"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding Dashboard.IsCpuTempAvailable}" Value="False">
                                                                     <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
@@ -381,13 +358,13 @@
                                             </StackPanel>
                                             <Rectangle Grid.Column="1" Width="1" Fill="{StaticResource BorderBrush}" Margin="8,2"/>
                                             <StackPanel Grid.Column="2" HorizontalAlignment="Center">
-                                                <TextBlock Text="GPU" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="GPU" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
                                                 <TextBlock Text="{Binding Dashboard.GpuTempChipDisplay, FallbackValue=--°C}"
                                                            FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"
                                                            FontFamily="{StaticResource MonospaceFontFamily}">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="{StaticResource AccentBlueBrush}"/>
+                                                            <Setter Property="Foreground" Value="{Binding Dashboard.GpuTemperature, Converter={StaticResource TemperatureToColorConverter}, ConverterParameter=gpu}"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding Dashboard.IsGpuTempAvailable}" Value="False">
                                                                     <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
@@ -425,7 +402,7 @@
                                                 <Ellipse Grid.Column="0" Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,5,0"
                                                          Fill="{Binding Dashboard.MonitoringHealthColor, Converter={StaticResource HexToBrushConverter}, FallbackValue=#95A5A6}"/>
                                                 <TextBlock Grid.Column="1" Text="{Binding Dashboard.MonitoringSourceText, FallbackValue=No source}"
-                                                           FontSize="9" Foreground="{StaticResource TextMutedBrush}"
+                                                           FontSize="10" Foreground="{StaticResource TextMutedBrush}"
                                                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             </Grid>
                                             <!-- EC backend badge -->
@@ -444,7 +421,7 @@
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
-                                                <TextBlock FontSize="9" FontWeight="Bold" VerticalAlignment="Center">
+                                                <TextBlock FontSize="10" FontWeight="Bold" VerticalAlignment="Center">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
@@ -678,7 +655,7 @@
                                 <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">
                                     <Path Data="{StaticResource IconUpdate}" Width="20" Height="20" Fill="{StaticResource AccentBlueBrush}" Stretch="Uniform" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                     <StackPanel>
-                                        <TextBlock Text="Update Ready" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <TextBlock Text="Update Ready" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
                                         <TextBlock Text="{Binding Update.UpdateBannerMessage}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </StackPanel>

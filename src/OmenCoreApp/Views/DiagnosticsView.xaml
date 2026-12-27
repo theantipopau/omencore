@@ -318,7 +318,7 @@
                                FontSize="11" Foreground="{StaticResource TextTertiaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                     <UniformGrid Columns="2">
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Custom fan curves" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
@@ -328,7 +328,7 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Independent CPU/GPU fan curves" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
@@ -338,14 +338,14 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Real fan RPM readback" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" Text="{Binding RpmReadbackLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextTertiaryBrush}"/>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="GPU MUX switch" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
@@ -355,7 +355,7 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="GPU power boost (TGP)" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
@@ -365,7 +365,7 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Advanced Optimus GPU switching" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
@@ -375,7 +375,7 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="4-zone keyboard RGB" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
@@ -385,7 +385,7 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Per-key RGB" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
@@ -395,7 +395,7 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,6,6">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Light bar" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
@@ -405,7 +405,7 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="CPU undervolting" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
@@ -415,14 +415,14 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,6,0">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,6,0">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Power limit (PL1/PL2) adjustment" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" Text="{Binding PowerLimitReadbackLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                             </Grid>
                         </Border>
-                        <Border Background="#0D0D0F" CornerRadius="6" Padding="10,8" Margin="0,0,0,0">
+                        <Border Background="{StaticResource SurfaceDarkBrush}" CornerRadius="6" Padding="10,8" Margin="0,0,0,0">
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Text="Overboost mode" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>

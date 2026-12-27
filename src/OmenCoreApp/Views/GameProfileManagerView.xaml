@@ -42,7 +42,7 @@
             </Style.Triggers>
         </Style>
 
-        <Style TargetType="TextBox">
+        <Style TargetType="TextBox" BasedOn="{StaticResource ModernTextBox}">
             <Setter Property="Background" Value="{DynamicResource SurfaceMediumBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
@@ -91,7 +91,7 @@
             </Setter>
         </Style>
 
-        <Style TargetType="CheckBox">
+        <Style TargetType="CheckBox" BasedOn="{StaticResource ModernCheckBox}">
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="FontSize" Value="14"/>
         </Style>
@@ -191,7 +191,7 @@
                                     <TextBlock Grid.Row="1"
                                                Text="{Binding ExecutableName}"
                                                FontSize="11"
-                                               Foreground="#999999"/>
+                                               Foreground="{StaticResource TextTertiaryBrush}"/>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -388,22 +388,22 @@
                                    Margin="0,0,0,12"/>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <TextBlock Text="Launch Count: " Foreground="#999999"/>
+                            <TextBlock Text="Launch Count: " Foreground="{StaticResource TextTertiaryBrush}"/>
                             <TextBlock Text="{Binding SelectedProfile.LaunchCount}" Foreground="White" FontWeight="SemiBold"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <TextBlock Text="Total Playtime: " Foreground="#999999"/>
+                            <TextBlock Text="Total Playtime: " Foreground="{StaticResource TextTertiaryBrush}"/>
                             <TextBlock Text="{Binding SelectedProfile.FormattedPlaytime}" Foreground="White" FontWeight="SemiBold"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <TextBlock Text="Created: " Foreground="#999999"/>
+                            <TextBlock Text="Created: " Foreground="{StaticResource TextTertiaryBrush}"/>
                             <TextBlock Text="{Binding SelectedProfile.CreatedAt, StringFormat='{}{0:MMM d, yyyy h:mm tt}'}" Foreground="White"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Modified: " Foreground="#999999"/>
+                            <TextBlock Text="Modified: " Foreground="{StaticResource TextTertiaryBrush}"/>
                             <TextBlock Text="{Binding SelectedProfile.ModifiedAt, StringFormat='{}{0:MMM d, yyyy h:mm tt}'}" Foreground="White"/>
                         </StackPanel>
                     </StackPanel>
