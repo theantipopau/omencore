@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using OmenCore.Models;
 using OmenCore.Services;
+using OmenCore.Utils;
 
 namespace OmenCore.Hardware
 {
@@ -20,11 +21,9 @@ namespace OmenCore.Hardware
     /// Data Sources:
     /// - CPU/GPU Temperature: HP WMI BIOS (command 0x23) - same as OmenMon
     /// - Fan RPM: HP WMI BIOS (command 0x38) - hardware-accurate
-    /// - CPU Load: Windows PerformanceCounter
+    /// - CPU Load, CPU clock, RAM, battery: Windows itself (see NativeSystemStatus)
     /// - GPU Load/Temp/Clocks/VRAM/Power: NVAPI (via NvAPIWrapper)
     /// - CPU Throttling: PawnIO MSR 0x19C (if available)
-    /// - RAM: WMI Win32_OperatingSystem / Win32_ComputerSystem
-    /// - Battery: WMI Win32_Battery + SystemInformation.PowerStatus
     /// - SSD Temperature: WMI MSStorageDriver (if available)
     ///
     /// PawnIO is used ONLY for MSR-based throttling detection - NOT for core monitoring.
@@ -58,7 +57,7 @@ namespace OmenCore.Hardware
         private double _cachedCpuClockMhz;
         
         // ACPI thermal zone for higher-precision CPU temp
-        private bool _acpiThermalAvailable = true; // Try ACPI first, disable on failure
+        private readonly SensorRetry _acpiRetry = new();
         private string? _cpuThermalZoneInstance;
         private string? _lastLoggedAcpiZoneInstance;
         
@@ -248,28 +247,18 @@ namespace OmenCore.Hardware
         // connection, which is more expensive than a same-namespace query. The value changes
         // slowly, so it does not need to be re-queried on every monitoring tick (previously was).
         private double _cachedSsdTemp;
-        private bool _ssdTempAvailable = true; // Optimistic, disable on first failure
+        private readonly SensorRetry _ssdRetry = new();
         private DateTime _lastSsdTempQueryUtc = DateTime.MinValue;
         private static readonly TimeSpan SsdTempQueryInterval = TimeSpan.FromSeconds(5);
 
-        // CPU clock speed (Win32_Processor) is telemetry/display-only (not used by any control
-        // or safety decision); throttling its WMI query reduces redundant polling pressure
-        // without any user-visible change at typical monitoring cadence.
-        private DateTime _lastCpuClockQueryUtc = DateTime.MinValue;
-        private static readonly TimeSpan CpuClockQueryInterval = TimeSpan.FromSeconds(2);
-        
         // Battery
         private double _cachedBatteryDischargeRate;
         private double _cachedBatteryChargePercent = -1;
         private bool _batteryMonitoringDisabled;
-        private bool _batteryDischargeRateSupported = true;
         private int _consecutiveZeroBatteryReads;
         private const int MaxZeroBatteryReadsBeforeDisable = 3;
         private DateTime _lastBatteryQuery = DateTime.MinValue;
         private readonly TimeSpan _batteryQueryCooldown = TimeSpan.FromSeconds(10);
-        private DateTime _lastBatteryDischargeRateWarnAt = DateTime.MinValue;
-        private int _suppressedBatteryDischargeRateWarnCount;
-        private static readonly TimeSpan BatteryDischargeRateWarnInterval = TimeSpan.FromMinutes(2);
         
         // NVAPI failure tracking — disable after repeated failures, then auto-recover after cooldown
         private int _nvapiConsecutiveFailures;
@@ -290,9 +279,11 @@ namespace OmenCore.Hardware
         private DateTime _lastNvapiGpuTempUtc = DateTime.MinValue;
         private TimeSpan _currentExpensiveGpuInterval = TimeSpan.Zero;
 
-        // CPU PerformanceCounter — persistent instance avoids 100ms sleep + allocation every poll
-        private System.Diagnostics.PerformanceCounter? _cpuPerfCounter;
-        private bool _cpuPerfCounterAvailable = true;
+        private readonly CpuLoadMeter _cpuLoadMeter = new();
+
+        // Polls in a row without a CPU temperature from the HP firmware or the ACPI zone.
+        private int _pollsWithoutCpuTempSource;
+        internal const int PollsWithoutCpuTempBeforeAskingWorker = 3;
         private static int _workerPrelaunchAttempted;
         
         public bool IsAvailable => _wmiBios.IsAvailable;
@@ -386,25 +377,7 @@ namespace OmenCore.Hardware
             // shortly after app startup rather than only on first fallback event.
             _ = EnsureTempFallbackMonitor();
 
-            // Initialise the CPU PerformanceCounter on a background thread — the constructor +
-            // first NextValue() call can block the calling thread for 8-10 seconds on some machines.
-            // The read path already guards with (_cpuPerfCounterAvailable && _cpuPerfCounter != null)
-            // so missing the first few poll cycles is harmless.
-            _ = System.Threading.Tasks.Task.Run(() =>
-            {
-                try
-                {
-                    var pc = new System.Diagnostics.PerformanceCounter("Processor", "% Processor Time", "_Total", true);
-                    pc.NextValue(); // baseline — must be called before first real read
-                    _cpuPerfCounter = pc; // assign after warm-up so read path never sees a cold counter
-                    _logging?.Info("[WmiBiosMonitor] ✓ CPU PerformanceCounter initialised (persistent, background)");
-                }
-                catch (Exception ex)
-                {
-                    _cpuPerfCounterAvailable = false;
-                    _logging?.Warn($"[WmiBiosMonitor] CPU PerformanceCounter not available: {ex.Message}");
-                }
-            });
+            _cpuLoadMeter.Read(); // baseline; the load is the average since the previous read
         }
         
         /// <summary>
@@ -930,35 +903,16 @@ namespace OmenCore.Hardware
                 }
                 
                 // ═══════════════════════════════════════════════════════════════
+                // SOURCE 3: CPU load, averaged since the previous poll
                 // ═══════════════════════════════════════════════════════════════
-                // SOURCE 3: Windows PerformanceCounter — CPU load
-                // Uses a persistent counter (initialised in constructor) so no
-                // Thread.Sleep() or per-poll allocation is needed. Each NextValue()
-                // call returns the average CPU utilisation since the previous call,
-                // which at 2-second poll intervals gives the correct interval average.
-                // ═══════════════════════════════════════════════════════════════
+                _cachedCpuLoad = _cpuLoadMeter.Read() ?? _cachedCpuLoad;
 
-                if (_cpuPerfCounterAvailable && _cpuPerfCounter != null)
-                {
-                    try
-                    {
-                        var load = _cpuPerfCounter.NextValue();
-                        if (load >= 0 && load <= 100)
-                            _cachedCpuLoad = load;
-                    }
-                    catch
-                    {
-                        // Counter became unavailable (e.g. performance counter service reset)
-                        _cpuPerfCounterAvailable = false;
-                    }
-                }
-                
                 // ═══════════════════════════════════════════════════════════════
                 // SOURCE 3b: ACPI Thermal Zone — Higher-precision CPU temp
                 // WMI BIOS returns integer-only temps; ACPI gives 0.1°C precision.
                 // ═══════════════════════════════════════════════════════════════
                 
-                if (_acpiThermalAvailable && !_acpiZoneExcludedForSession)
+                if (!_acpiZoneExcludedForSession && _acpiRetry.IsDue(DateTime.UtcNow))
                 {
                     try
                     {
@@ -1038,12 +992,13 @@ namespace OmenCore.Hardware
                             }
                         }
                     }
-                    catch
+                    catch (Exception ex)
                     {
-                        _acpiThermalAvailable = false;
+                        AcpiReadFailed(ex);
                     }
                 }
 
+                _pollsWithoutCpuTempSource = primaryCpuAuthoritySource == null ? _pollsWithoutCpuTempSource + 1 : 0;
                 var fallbackApplied = TryApplyCpuTemperatureFallback();
                 if (fallbackApplied)
                 {
@@ -1060,25 +1015,8 @@ namespace OmenCore.Hardware
                     RequestCpuTemperatureAuthority(primaryCpuAuthoritySource, primaryCpuAuthorityReason ?? "Primary CPU temperature accepted");
                 }
                 
-                // ═══════════════════════════════════════════════════════════════
-                // SOURCE 3c: WMI Win32_Processor — CPU clock speed
-                // Provides current CPU frequency in MHz.
-                // ═══════════════════════════════════════════════════════════════
-                
-                if (DateTime.UtcNow - _lastCpuClockQueryUtc >= CpuClockQueryInterval)
-                {
-                    _lastCpuClockQueryUtc = DateTime.UtcNow;
-                    try
-                    {
-                        var clockMhz = GetCpuCurrentClockMhz();
-                        if (clockMhz > 0) _cachedCpuClockMhz = clockMhz;
-                    }
-                    catch
-                    {
-                        // WMI query may fail
-                    }
-                }
-                
+                _cachedCpuClockMhz = NativeSystemStatus.GetCpuClockMhz() ?? _cachedCpuClockMhz;
+
                 // ═══════════════════════════════════════════════════════════════
                 // SOURCE 4: PawnIO MSR — CPU throttling detection
                 // Only if PawnIO is available. NOT required for core monitoring.
@@ -1112,26 +1050,19 @@ namespace OmenCore.Hardware
                 SanitizeGpuTelemetry();
                 
                 // ═══════════════════════════════════════════════════════════════
-                // SOURCE 5: WMI — SSD Temperature + Battery Discharge Rate
+                // SOURCE 5: SSD temperature (WMI) + battery drain
                 // ═══════════════════════════════════════════════════════════════
                 
-                if (_ssdTempAvailable && DateTime.UtcNow - _lastSsdTempQueryUtc >= SsdTempQueryInterval)
+                if (_ssdRetry.IsDue(DateTime.UtcNow) && DateTime.UtcNow - _lastSsdTempQueryUtc >= SsdTempQueryInterval)
                 {
                     _lastSsdTempQueryUtc = DateTime.UtcNow;
-                    try
-                    {
-                        _cachedSsdTemp = GetSsdTemperature();
-                    }
-                    catch
-                    {
-                        _ssdTempAvailable = false;
-                    }
+                    _cachedSsdTemp = GetSsdTemperature();
                 }
                 
                 // Battery discharge rate (only when on battery)
                 if (!_batteryMonitoringDisabled && !IsOnAcPower())
                 {
-                    _cachedBatteryDischargeRate = GetBatteryDischargeRate();
+                    _cachedBatteryDischargeRate = NativeSystemStatus.GetBatteryDischargeWatts() ?? 0;
                 }
                 else
                 {
@@ -1147,7 +1078,7 @@ namespace OmenCore.Hardware
             _updateReadingsCount++;
             if (_updateReadingsCount % 10 == 0)
             {
-                _logging?.Info($"[WmiBiosMonitor] Periodic telemetry — CPU load: {_cachedCpuLoad:F0}% ({(_cpuPerfCounter != null ? "PerfCounter" : "unavailable")}), GPU load: {_cachedGpuLoad:F0}% ({_gpuLoadSource}), PCtr active: {_cpuPerfCounterAvailable}");
+                _logging?.Info($"[WmiBiosMonitor] Periodic telemetry — CPU load: {_cachedCpuLoad:F0}%, GPU load: {_cachedGpuLoad:F0}% ({_gpuLoadSource})");
             }
         }
 
@@ -1188,6 +1119,8 @@ namespace OmenCore.Hardware
                 ? TelemetryDataState.Inactive
                 : GetTemperatureState(_cachedGpuTemp, _gpuTempFrozen, false);
 
+            var memory = NativeSystemStatus.GetMemory() ?? default;
+
             return new MonitoringSample
             {
                 Timestamp = DateTime.Now,
@@ -1209,7 +1142,7 @@ namespace OmenCore.Hardware
                 Fan1RpmSource = _cachedFanRpmSource,
                 Fan2RpmSource = _cachedFanRpmSource,
                 
-                // PerformanceCounter — CPU load
+                // CPU load
                 CpuLoadPercent = _cachedCpuLoad,
                 
                 // PawnIO MSR — CPU package power (Intel RAPL)
@@ -1229,11 +1162,10 @@ namespace OmenCore.Hardware
                 GpuVramTotalMb = _cachedGpuVramTotalMb,
                 GpuName = _cachedGpuName,
                 
-                // WMI — RAM
-                RamUsageGb = GetUsedMemoryGB(),
-                RamTotalGb = GetTotalPhysicalMemoryGB(),
+                RamUsageGb = memory.UsedGb,
+                RamTotalGb = memory.TotalGb,
                 
-                // WMI — Battery
+                // Battery
                 BatteryChargePercent = GetBatteryCharge(),
                 IsOnAcPower = IsOnAcPower(),
                 BatteryDischargeRateW = _cachedBatteryDischargeRate,
@@ -1283,11 +1215,16 @@ namespace OmenCore.Hardware
             _cpuTempWasFrozen = _cpuTempFrozen;
             bool preferWorkerAfterFreezes = PreferWorkerAfterFreezes(_cpuTempFreezeEpisodes);
 
+            // Neither the firmware nor the ACPI zone gave a CPU temperature for several polls: what is shown is an old
+            // value, so ask the CPU's own sensor instead of holding it.
+            bool noCpuTempSource = _pollsWithoutCpuTempSource >= PollsWithoutCpuTempBeforeAskingWorker;
+
             bool shouldFallback = _workerBackedCpuTempOverrideEnabled ||
                                   preferWorkerAfterFreezes ||
                                   _cpuTempFrozen ||
                                   lowAndLoaded ||
                                   lowAndHighPower ||
+                                  noCpuTempSource ||
                                   fallbackHoldActive;
 
             bool suspectAuthorityMismatch = _cachedCpuTemp > 0 &&
@@ -1394,6 +1331,7 @@ namespace OmenCore.Hardware
 
                     bool shouldApplyFallback = _workerBackedCpuTempOverrideEnabled ||
                                                preferWorkerAfterFreezes ||
+                                               noCpuTempSource ||
                                                _cachedCpuTemp <= 0 ||
                                                Math.Abs(fallbackCpuTemp - _cachedCpuTemp) >= 1.0;
 
@@ -2283,126 +2221,52 @@ namespace OmenCore.Hardware
             }
         }
         
-        // Total physical RAM cannot change while Windows is running, so it is safe (and much
-        // cheaper) to query WMI for it once and reuse the value forever, instead of re-querying
-        // on every monitoring tick (this was previously called twice per tick from this class
-        // alone: once directly and once nested inside GetUsedMemoryGB).
-        private static double? _cachedTotalPhysicalMemoryGB;
-
-        private static double GetTotalPhysicalMemoryGB()
-        {
-            if (_cachedTotalPhysicalMemoryGB.HasValue)
-            {
-                return _cachedTotalPhysicalMemoryGB.Value;
-            }
-
-            try
-            {
-                using var searcher = new System.Management.ManagementObjectSearcher(
-                    "SELECT TotalPhysicalMemory FROM Win32_ComputerSystem");
-                using var wmiResults2 = searcher.Get();
-                foreach (var obj in wmiResults2)
-                {
-                    using (obj)
-                    {
-                        if (obj["TotalPhysicalMemory"] is ulong bytes)
-                        {
-                            _cachedTotalPhysicalMemoryGB = bytes / (1024.0 * 1024 * 1024);
-                            return _cachedTotalPhysicalMemoryGB.Value;
-                        }
-                    }
-                }
-            }
-            catch
-            {
-                // WMI query failed — return safe default; static method has no access to instance logger
-            }
-            return 16; // Not cached: a transient WMI failure can retry on the next call.
-        }
-
-        private static double GetUsedMemoryGB()
-        {
-            try
-            {
-                using var searcher = new System.Management.ManagementObjectSearcher(
-                    "SELECT FreePhysicalMemory FROM Win32_OperatingSystem");
-                using var wmiResults3 = searcher.Get();
-                foreach (var obj in wmiResults3)
-                {
-                    using (obj)
-                    {
-                        if (obj["FreePhysicalMemory"] is ulong freeKb)
-                        {
-                            double totalGb = GetTotalPhysicalMemoryGB();
-                            double freeGb = freeKb / (1024.0 * 1024);
-                            return totalGb - freeGb;
-                        }
-                    }
-                }
-            }
-            catch
-            {
-                // WMI query failed — return safe default; static method has no access to instance logger
-            }
-            return 8; // Default assumption
-        }
-        
         private double GetBatteryCharge()
         {
-            // If battery monitoring is disabled (dead/removed battery), skip WMI query entirely
+            // If battery monitoring is disabled (dead/removed battery), skip the query entirely
             if (_batteryMonitoringDisabled) return _cachedBatteryChargePercent >= 0 ? _cachedBatteryChargePercent : 100;
             
-            // Cooldown: don't query Win32_Battery more than once every 10 seconds
+            // Cooldown: don't query the battery more than once every 10 seconds
             if (DateTime.Now - _lastBatteryQuery < _batteryQueryCooldown) return _cachedBatteryChargePercent >= 0 ? _cachedBatteryChargePercent : 100;
             _lastBatteryQuery = DateTime.Now;
             
             try
             {
-                using var searcher = new System.Management.ManagementObjectSearcher(
-                    "SELECT EstimatedChargeRemaining FROM Win32_Battery");
-                using var results = searcher.Get();
-                bool foundBattery = false;
-                
-                foreach (var obj in results)
+                if (OmenCore.Utils.PowerStatusHelper.HasNoBattery())
                 {
-                    foundBattery = true;
-                    if (obj["EstimatedChargeRemaining"] is ushort charge)
-                    {
-                        _cachedBatteryChargePercent = charge;
-                        if (charge == 0 && IsOnAcPower())
-                        {
-                            _consecutiveZeroBatteryReads++;
-                            if (_consecutiveZeroBatteryReads >= MaxZeroBatteryReadsBeforeDisable)
-                            {
-                                _batteryMonitoringDisabled = true;
-                                _logging?.Warn("[WmiBiosMonitor] Dead battery detected (0% on AC for 3+ reads) — disabling battery WMI queries to prevent EC timeouts");
-                                return _cachedBatteryChargePercent;
-                            }
-                        }
-                        else
-                        {
-                            _consecutiveZeroBatteryReads = 0;
-                        }
-                        return charge;
-                    }
-                }
-                
-                if (!foundBattery)
-                {
-                    // No battery found in WMI — likely removed or not present
+                    // Likely removed or not present
                     _batteryMonitoringDisabled = true;
-                    _logging?.Info("[WmiBiosMonitor] No battery detected in Win32_Battery — disabling battery queries");
+                    _logging?.Info("[WmiBiosMonitor] No battery detected — disabling battery queries");
                     return _cachedBatteryChargePercent >= 0 ? _cachedBatteryChargePercent : 100;
+                }
+
+                if (OmenCore.Utils.PowerStatusHelper.GetBatteryLifePercent() is int charge)
+                {
+                    _cachedBatteryChargePercent = charge;
+                    if (charge == 0 && IsOnAcPower())
+                    {
+                        _consecutiveZeroBatteryReads++;
+                        if (_consecutiveZeroBatteryReads >= MaxZeroBatteryReadsBeforeDisable)
+                        {
+                            _batteryMonitoringDisabled = true;
+                            _logging?.Warn("[WmiBiosMonitor] Dead battery detected (0% on AC for 3+ reads) — disabling battery queries to prevent EC timeouts");
+                        }
+                    }
+                    else
+                    {
+                        _consecutiveZeroBatteryReads = 0;
+                    }
+                    return charge;
                 }
             }
             catch (Exception ex)
             {
-                // WMI query failed — could be EC timeout on dead battery
+                // Query failed — could be EC timeout on dead battery
                 _consecutiveZeroBatteryReads++;
                 if (_consecutiveZeroBatteryReads >= MaxZeroBatteryReadsBeforeDisable)
                 {
                     _batteryMonitoringDisabled = true;
-                    _logging?.Warn($"[WmiBiosMonitor] Battery WMI queries failing repeatedly ({ex.Message}) — disabling to prevent EC timeouts");
+                    _logging?.Warn($"[WmiBiosMonitor] Battery queries failing repeatedly ({ex.Message}) — disabling to prevent EC timeouts");
                 }
                 return _cachedBatteryChargePercent >= 0 ? _cachedBatteryChargePercent : 100;
             }
@@ -2472,71 +2336,20 @@ namespace OmenCore.Hardware
                     using var wmiObject5 = obj;
                     if (obj["Temperature"] is uint temp && temp > 0 && temp < 100)
                     {
+                        _ssdRetry.Succeeded();
                         return temp;
-                    }
-                }
-            }
-            catch
-            {
-                // Storage WMI namespace may not be available
-            }
-            
-            _ssdTempAvailable = false;
-            return 0;
-        }
-        
-        /// <summary>
-        /// Get battery discharge rate in watts via WMI.
-        /// </summary>
-        private double GetBatteryDischargeRate()
-        {
-            if (_batteryMonitoringDisabled || !_batteryDischargeRateSupported) return 0;
-            
-            try
-            {
-                using var searcher = new System.Management.ManagementObjectSearcher(
-                    "SELECT DischargeRate FROM Win32_Battery");
-                using var wmiResults6 = searcher.Get();
-                foreach (var obj in wmiResults6)
-                {
-                    using var wmiObject6 = obj;
-                    if (obj["DischargeRate"] is uint rate && rate > 0 && rate < 500000)
-                    {
-                        // DischargeRate is in milliwatts
-                        return rate / 1000.0;
                     }
                 }
             }
             catch (Exception ex)
             {
-                // Some systems/providers do not expose DischargeRate and throw Invalid query every poll.
-                if (ex.Message.IndexOf("Invalid query", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    _batteryDischargeRateSupported = false;
-                    _logging?.Info($"[WmiBiosMonitor] {nameof(GetBatteryDischargeRate)} unavailable on this system (Invalid query) — disabling discharge-rate polling");
-                    return 0;
-                }
-
-                var now = DateTime.UtcNow;
-                if (now - _lastBatteryDischargeRateWarnAt >= BatteryDischargeRateWarnInterval)
-                {
-                    if (_suppressedBatteryDischargeRateWarnCount > 0)
-                    {
-                        _logging?.Warn($"[WmiBiosMonitor] {nameof(GetBatteryDischargeRate)} failed: {ex.Message} (suppressed {_suppressedBatteryDischargeRateWarnCount} repeats)");
-                        _suppressedBatteryDischargeRateWarnCount = 0;
-                    }
-                    else
-                    {
-                        _logging?.Warn($"[WmiBiosMonitor] {nameof(GetBatteryDischargeRate)} failed: {ex.Message}");
-                    }
-
-                    _lastBatteryDischargeRateWarnAt = now;
-                }
-                else
-                {
-                    _suppressedBatteryDischargeRateWarnCount++;
-                }
+                // Storage WMI namespace may not be available
+                if (_ssdRetry.Failed(DateTime.UtcNow))
+                    _logging?.Info($"[WmiBiosMonitor] SSD temperature not readable ({ex.Message}); trying again later");
+                return 0;
             }
+            
+            _ssdRetry.Failed(DateTime.UtcNow);
             return 0;
         }
         
@@ -2604,6 +2417,7 @@ namespace OmenCore.Hardware
             try
             {
                 var zones = ReadAcpiZones();
+                _acpiRetry.Succeeded();
 
                 var selection = SelectCpuThermalZone(zones, _cpuThermalZoneInstance);
                 _cpuThermalZoneInstance = selection.LatchedInstance;
@@ -2616,11 +2430,17 @@ namespace OmenCore.Hardware
 
                 return selection.SelectedInstance != null ? selection.TempC : 0;
             }
-            catch
+            catch (Exception ex)
             {
-                _acpiThermalAvailable = false;
+                AcpiReadFailed(ex);
                 return 0;
             }
+        }
+
+        private void AcpiReadFailed(Exception ex)
+        {
+            if (_acpiRetry.Failed(DateTime.UtcNow))
+                _logging?.Info($"[WmiBiosMonitor] ACPI thermal zone not readable ({ex.Message}); trying again later");
         }
 
         /// <summary>
@@ -2925,39 +2745,12 @@ namespace OmenCore.Hardware
             _logging?.Info($"[WmiBiosMonitor] ACPI CPU thermal zone: {selection.SelectedInstance} ({confidence}) — all zones this poll: [{zoneSummary}]");
         }
         
-        /// <summary>
-        /// Get CPU current clock speed in MHz via WMI Win32_Processor.
-        /// </summary>
-        private static double GetCpuCurrentClockMhz()
-        {
-            try
-            {
-                using var searcher = new System.Management.ManagementObjectSearcher(
-                    "SELECT CurrentClockSpeed FROM Win32_Processor");
-                using var wmiResults8 = searcher.Get();
-                foreach (var obj in wmiResults8)
-                {
-                    using var wmiObject8 = obj;
-                    if (obj["CurrentClockSpeed"] is uint clockMhz && clockMhz > 0)
-                    {
-                        return clockMhz;
-                    }
-                }
-            }
-            catch
-            {
-                // WMI query failed — return safe default; static method has no access to instance logger
-            }
-            return 0;
-        }
-        
         public void Dispose()
         {
             if (_disposed) return;
             _disposed = true;
             _updateGate.Dispose();
             _wmiBios.Dispose();
-            _cpuPerfCounter?.Dispose();
             _tempFallbackMonitor?.Dispose();
         }
     }

@@ -48,6 +48,12 @@
          and a poll from either process landing on that transition can hang it (0x9F). -->
     <Compile Include="..\OmenCore.Core\Hardware\DisplayStateMonitor.cs"
              Link="Hardware\DisplayStateMonitor.cs" />
+
+    <!-- Pacing of the sensor loop (tested with the Core tests) and the memory call that replaced WMI. -->
+    <Compile Include="..\OmenCore.Core\Hardware\WorkerPollPacing.cs"
+             Link="Hardware\WorkerPollPacing.cs" />
+    <Compile Include="..\OmenCore.Core\Utils\NativeSystemStatus.cs"
+             Link="Hardware\NativeSystemStatus.cs" />
   </ItemGroup>
 
 </Project>

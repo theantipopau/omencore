@@ -21,9 +21,8 @@ namespace OmenCore.HardwareWorker;
 class Program
 {
     private const string PipeName = "OmenCore_HardwareWorker";
-    private const int UpdateIntervalMs = 500;
-    private const int IdleUpdateIntervalMs = 1500;
-    private const int OrphanIdleUpdateIntervalMs = 3000;
+    private static readonly SemaphoreSlim _wakeUpdateLoop = new(0, 1);
+    private static DateTime _lastUpdateUtc = DateTime.MinValue;
     private const int DefaultOrphanTimeoutMs = 5 * 60 * 1000; // 5 minutes with no client before self-exit
     private const string MutexName = "Global\\OmenCore_HardwareWorker_Mutex";
     
@@ -61,7 +60,7 @@ class Program
     // Frozen temperature recovery: detect implausible "stuck hot" readings and force re-probe.
     private static int _consecutiveCpuTempFrozenReads = 0;
     private static DateTime _lastCpuTempRecoveryAttemptUtc = DateTime.MinValue;
-    private const int FrozenCpuTempTriggerCycles = 120; // ~60s at 500ms active poll
+    private const int FrozenCpuTempTriggerCycles = 60; // ~60s at 1000ms active poll
     private const double FrozenCpuTempThresholdC = 75.0;
     private const double FrozenCpuLoadMaxPercent = 25.0;
     private const int FrozenCpuRecoveryCooldownSeconds = 120;
@@ -608,30 +607,31 @@ class Program
                 LogToFile($"[{DateTime.Now:O}] Update error: {ex.Message}\n");
             }
 
-            await Task.Delay(GetAdaptiveUpdateDelayMs());
+            _lastUpdateUtc = DateTime.UtcNow;
+
+            // A worker nobody has spoken to polls slower, whatever the parent's state: the polling is what wakes a
+            // parked dGPU. See OrphanWatchdog for how a parent-liveness check here ended.
+            await _wakeUpdateLoop.WaitAsync(OmenCore.Hardware.WorkerPollPacing.DelayMs(DateTime.Now - _lastClientActivity));
         }
     }
 
-    private static int GetAdaptiveUpdateDelayMs()
+    /// <summary>
+    /// After a long pause the last sample is old. Wakes the update loop and waits briefly for a new one.
+    /// Returns false when none arrived in time, so the old values are not handed out as current.
+    /// </summary>
+    private static async Task<bool> EnsureRecentSampleAsync()
     {
-        var idleSeconds = (DateTime.Now - _lastClientActivity).TotalSeconds;
+        static bool IsRecent() => DateTime.UtcNow - _lastUpdateUtc <= OmenCore.Hardware.WorkerPollPacing.OldestAnswer;
 
-        // A worker nobody has spoken to in half a minute can poll slower, whatever the parent's
-        // state. This used to require _parentAlive to be false as well, which meant a worker whose
-        // parent-liveness guess was stuck kept polling at the full rate with no client to serve -
-        // and the polling is what wakes a parked dGPU. See OrphanWatchdog for how that ended.
-        if (idleSeconds >= 30)
+        if (IsRecent()) return true;
+        if (_wakeUpdateLoop.CurrentCount == 0) _wakeUpdateLoop.Release();
+
+        var deadline = DateTime.UtcNow + OmenCore.Hardware.WorkerPollPacing.RefreshWait;
+        while (!IsRecent() && DateTime.UtcNow < deadline)
         {
-            return OrphanIdleUpdateIntervalMs;
+            await Task.Delay(10);
         }
-
-        // No recent client requests; keep telemetry warm but reduce overhead.
-        if (idleSeconds >= 15)
-        {
-            return IdleUpdateIntervalMs;
-        }
-
-        return UpdateIntervalMs;
+        return IsRecent();
     }
 
     /// <summary>
@@ -1254,7 +1254,7 @@ class Program
                 var ramAvail = GetSensorValue(hardware, SensorType.Data, "Memory Available");
                 
                 // LibreHardwareMonitor sometimes returns garbage values (e.g. 16MB instead of 16GB)
-                // Use WMI fallback if values are unreasonable (< 1GB total is clearly wrong)
+                // Ask Windows if values are unreasonable (< 1GB total is clearly wrong)
                 var sensorTotal = ramUsed + ramAvail;
                 if (sensorTotal >= 1.0) // At least 1 GB - seems valid
                 {
@@ -1262,14 +1262,13 @@ class Program
                     sample.RamTotal = sensorTotal;
                 }
                 
-                // Always use WMI if sensor data is missing or unreasonable
+                // Ask Windows if sensor data is missing or unreasonable
                 if (sample.RamTotal < 1.0)
                 {
-                    var (wmiTotal, wmiUsed) = GetRamFromWmi();
-                    if (wmiTotal > 0)
+                    if (OmenCore.Utils.NativeSystemStatus.GetMemory() is var (totalGb, usedGb))
                     {
-                        sample.RamTotal = wmiTotal;
-                        sample.RamUsage = wmiUsed > 0 ? wmiUsed : wmiTotal * 0.5; // Estimate 50% if usage unknown
+                        sample.RamTotal = totalGb;
+                        sample.RamUsage = usedGb;
                     }
                 }
                 break;
@@ -1472,50 +1471,6 @@ class Program
         return amdCandidate;
     }
 
-    /// <summary>
-    /// Get RAM information directly from WMI when LibreHardwareMonitor sensors unavailable.
-    /// This fixes the "0/0 GB" RAM display issue on some systems.
-    /// </summary>
-    private static (double TotalGb, double UsedGb) GetRamFromWmi()
-    {
-        try
-        {
-            double totalGb = 0;
-            double freeGb = 0;
-            
-            // Get total RAM from Win32_ComputerSystem
-            using (var searcher = new System.Management.ManagementObjectSearcher(
-                "SELECT TotalPhysicalMemory FROM Win32_ComputerSystem"))
-            {
-                foreach (System.Management.ManagementObject obj in searcher.Get())
-                {
-                    var bytes = Convert.ToUInt64(obj["TotalPhysicalMemory"]);
-                    totalGb = bytes / 1024.0 / 1024.0 / 1024.0;
-                    break;
-                }
-            }
-            
-            // Get free RAM from Win32_OperatingSystem
-            using (var searcher = new System.Management.ManagementObjectSearcher(
-                "SELECT FreePhysicalMemory FROM Win32_OperatingSystem"))
-            {
-                foreach (System.Management.ManagementObject obj in searcher.Get())
-                {
-                    var freeKb = Convert.ToUInt64(obj["FreePhysicalMemory"]);
-                    freeGb = freeKb / 1024.0 / 1024.0;
-                    break;
-                }
-            }
-            
-            double usedGb = totalGb > 0 ? totalGb - freeGb : 0;
-            return (totalGb, usedGb);
-        }
-        catch
-        {
-            return (16, 8); // Default assumption: 16 GB total, 8 GB used
-        }
-    }
-
     private static async Task RunPipeServer()
     {
         Console.WriteLine($"Starting named pipe server: {PipeName}");
@@ -1580,6 +1535,11 @@ class Program
                 if (request == "PING")
                 {
                     response = "PONG";
+                }
+                else if (request == "GET" && !await EnsureRecentSampleAsync())
+                {
+                    // Same answer as before the first reading: no values, and no reason to restart the worker.
+                    response = JsonSerializer.Serialize(new HardwareSample { IsFresh = false, StaleCount = 999 });
                 }
                 else if (request == "GET")
                 {

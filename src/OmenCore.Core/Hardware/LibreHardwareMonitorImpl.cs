@@ -10,6 +10,7 @@ using Microsoft.Win32;
 using LibreHardwareMonitor.Hardware;
 using OmenCore.Models;
 using OmenCore.Services;
+using OmenCore.Utils;
 using System.Diagnostics;
 
 namespace OmenCore.Hardware
@@ -126,9 +127,6 @@ namespace OmenCore.Hardware
 
         // PawnIO CPU temperature fallback
         private PawnIOCpuTemp? _pawnIoCpuTemp;
-
-        // System RAM total for fallback when sensors are missing
-        private double _systemRamTotalGb = 0;
 
         /// <summary>
         /// Create an in-process hardware monitor (default).
@@ -298,9 +296,6 @@ namespace OmenCore.Hardware
                 _computer.Open();
                 _initialized = true;
                 _consecutiveZeroTempReadings = 0;
-                
-                // Cache system RAM total for fallback when sensors are missing
-                _systemRamTotalGb = GetTotalPhysicalMemoryGB();
                 
                 _logger?.Invoke("LibreHardwareMonitor initialized successfully");
 
@@ -652,27 +647,7 @@ namespace OmenCore.Hardware
                 // Immediate fallback if worker returned 0/0 GB
                 else if (_cachedRamTotal <= 0)
                 {
-                    var totalGb = GetTotalPhysicalMemoryGB();
-                    if (totalGb > 0)
-                    {
-                        _cachedRamTotal = totalGb;
-                        // Estimate usage via WMI
-                        try
-                        {
-                            using var searcher = new System.Management.ManagementObjectSearcher(
-                                "SELECT FreePhysicalMemory FROM Win32_OperatingSystem");
-                            foreach (System.Management.ManagementObject obj in searcher.Get())
-                            {
-                                using (obj)
-                                {
-                                    var freeKb = Convert.ToUInt64(obj["FreePhysicalMemory"]);
-                                    _cachedRamUsage = totalGb - (freeKb / 1024.0 / 1024.0);
-                                }
-                                break;
-                            }
-                        }
-                        catch { _cachedRamUsage = totalGb * 0.5; }
-                    }
+                    UseWindowsMemoryStatus();
                 }
                 
                 _cachedSsdTemp = workerSample.SsdTemperature;
@@ -1448,31 +1423,7 @@ namespace OmenCore.Hardware
                             }
                             else
                             {
-                                // Fallback to WMI for accurate RAM info
-                                if (_systemRamTotalGb > 0)
-                                {
-                                    _cachedRamTotal = _systemRamTotalGb;
-                                    // Calculate usage via WMI
-                                    try
-                                    {
-                                        using var searcher = new System.Management.ManagementObjectSearcher(
-                                            "SELECT FreePhysicalMemory FROM Win32_OperatingSystem");
-                                        foreach (System.Management.ManagementObject obj in searcher.Get())
-                                        {
-                                            using (obj)
-                                            {
-                                                var freeKb = Convert.ToUInt64(obj["FreePhysicalMemory"]);
-                                                _cachedRamUsage = _systemRamTotalGb - (freeKb / 1024.0 / 1024.0);
-                                            }
-                                            break;
-                                        }
-                                    }
-                                    catch { _cachedRamUsage = _systemRamTotalGb * 0.5; }
-                                }
-                                else
-                                {
-                                    _cachedRamTotal = 16; // Default fallback
-                                }
+                                UseWindowsMemoryStatus();
                             }
                             break;
 
@@ -1564,15 +1515,11 @@ namespace OmenCore.Hardware
 
                 // Performance counters for CPU/RAM
                 using var cpuCounter = new System.Diagnostics.PerformanceCounter("Processor", "% Processor Time", "_Total");
-                using var ramCounter = new System.Diagnostics.PerformanceCounter("Memory", "Available MBytes");
                 cpuCounter.NextValue(); // First call returns 0
                 System.Threading.Thread.Sleep(100);
                 _cachedCpuLoad = cpuCounter.NextValue();
 
-                var availableMb = ramCounter.NextValue();
-                var totalRamGb = GetTotalPhysicalMemoryGB();
-                _cachedRamTotal = totalRamGb;
-                _cachedRamUsage = totalRamGb - (availableMb / 1024.0);
+                UseWindowsMemoryStatus();
             }
             catch
             {
@@ -1580,59 +1527,21 @@ namespace OmenCore.Hardware
             }
         }
 
-        private double GetTotalPhysicalMemoryGB()
+        /// <summary>Keeps the previous values when Windows gives no answer.</summary>
+        private void UseWindowsMemoryStatus()
         {
-            // Total physical RAM cannot change while Windows is running. Several fallback paths
-            // in this class each called this method independently every tick; memoize into
-            // _systemRamTotalGb so only the first call ever queries WMI.
-            if (_systemRamTotalGb > 0)
+            if (NativeSystemStatus.GetMemory() is var (totalGb, usedGb))
             {
-                return _systemRamTotalGb;
+                _cachedRamTotal = totalGb;
+                _cachedRamUsage = usedGb;
             }
-
-            try
-            {
-                using var searcher = new System.Management.ManagementObjectSearcher("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem");
-                foreach (System.Management.ManagementObject obj in searcher.Get())
-                {
-                    using (obj)
-                    {
-                        var bytes = Convert.ToUInt64(obj["TotalPhysicalMemory"]);
-                        _systemRamTotalGb = bytes / 1024.0 / 1024.0 / 1024.0; // Convert to GB
-                        return _systemRamTotalGb;
-                    }
-                }
-            }
-            catch
-            {
-                return 16; // Not cached: a transient WMI failure can retry on the next call.
-            }
-            return 16;
         }
 
         private MonitoringSample BuildSampleFromCache()
         {
-            // RAM fallback: if worker reported 0 RAM usage, try PerformanceCounter fallback
             if (_cachedRamUsage <= 0 && _useWorker)
             {
-                try
-                {
-                    using var ramCounter = new System.Diagnostics.PerformanceCounter("Memory", "Available MBytes");
-                    ramCounter.NextValue(); // First call returns 0
-                    System.Threading.Thread.Sleep(10);
-                    var availableMb = ramCounter.NextValue();
-                    var totalRamGb = GetTotalPhysicalMemoryGB();
-                    if (totalRamGb > 0)
-                    {
-                        _cachedRamUsage = totalRamGb - (availableMb / 1024.0);
-                        _cachedRamTotal = totalRamGb;
-                        _logger?.Invoke($"[Monitor] RAM fallback used: {availableMb:F0} MB available, {totalRamGb:F1} GB total, { _cachedRamUsage:F1} GB used");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger?.Invoke($"[Monitor] RAM fallback failed: {ex.Message}");
-                }
+                UseWindowsMemoryStatus();
             }
 
             return new MonitoringSample

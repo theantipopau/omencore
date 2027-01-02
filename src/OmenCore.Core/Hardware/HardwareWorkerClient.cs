@@ -221,6 +221,10 @@ namespace OmenCore.Hardware
                     RedirectStandardOutput = false,
                     RedirectStandardError = false
                 };
+                // Collect short-lived objects every 4 MB instead of letting them pile up to the size of the CPU cache.
+                // Measured on a steady allocation load: 105 MB private down to 60 MB. Only the environment variable
+                // works, the runtimeconfig key is ignored.
+                startInfo.Environment["DOTNET_GCgen0size"] = "0x400000";
                 
                 _workerProcess = Process.Start(startInfo);
                 if (_workerProcess == null)

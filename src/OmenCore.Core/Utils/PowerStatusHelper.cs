@@ -45,6 +45,9 @@ namespace OmenCore.Utils
         /// an "unknown" (255) reading. Throws Win32Exception if the query itself fails.</summary>
         public static bool IsAcPowerOnline() => Query().ACLineStatus == 1;
 
+        /// <summary>True when Windows reports that the system has no battery (flag 128).</summary>
+        public static bool HasNoBattery() => Query().BatteryFlag is var flag && flag != 255 && (flag & 128) != 0;
+
         /// <summary>Battery charge percent (0-100), or null if unknown (raw byte 255) rather
         /// than a sentinel value a caller could mistake for real data. Throws Win32Exception if
         /// the query itself fails.</summary>
