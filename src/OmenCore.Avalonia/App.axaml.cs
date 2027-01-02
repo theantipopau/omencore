@@ -1,6 +1,8 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OmenCore.Avalonia.Services;
@@ -44,6 +46,13 @@ public partial class App : Application
             {
                 DataContext = mainViewModel
             };
+            SingleInstance.OnShowRequested(Program.StateDirectory, () => Dispatcher.UIThread.Post(() =>
+            {
+                if (desktop.MainWindow is not { } window) return;
+                if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+                window.Show();
+                window.Activate();
+            }));
             Program.WriteStartupTrace("app.main-window.created");
         }
 

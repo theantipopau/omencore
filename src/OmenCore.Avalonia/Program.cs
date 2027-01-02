@@ -15,6 +15,16 @@ internal sealed class Program
     private const string RenderRetryEnvVar = "OMENCORE_GUI_RENDER_RETRY";
     private const string DisplayRetryEnvVar = "OMENCORE_GUI_DISPLAY_RETRY";
 
+    /// <summary>Folder for the GUI's own state (render mode, startup log, single-instance lock).</summary>
+    internal static string StateDirectory
+    {
+        get
+        {
+            var configRoot = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            return Path.Combine(string.IsNullOrWhiteSpace(configRoot) ? Path.GetTempPath() : configRoot, "OmenCore");
+        }
+    }
+
     /// <summary>
     /// Initialization code - ensure it's called before any Avalonia functionality.
     /// </summary>
@@ -36,6 +46,12 @@ internal sealed class Program
             WriteStartupTrace("desktop-environment.prepared");
             ApplyPersistedLinuxRenderMode();
             WriteStartupTrace("render-mode.applied");
+            if (!Services.SingleInstance.TryAcquire(StateDirectory))
+            {
+                WriteStartupTrace("main.already-running");
+                Console.Error.WriteLine("OmenCore GUI is already running; its window was asked to come forward.");
+                return;
+            }
             ApplySavedUiScale();
             StartWithLinuxFallback(args);
             WriteStartupTrace("main.exit");

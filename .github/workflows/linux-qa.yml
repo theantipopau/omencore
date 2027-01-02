@@ -185,8 +185,19 @@ jobs:
     - name: Launch GUI for 20 s
       run: |
         set +e
+        # A Linux user on 5.0.4 saw a black window whose memory climbed past 1 GB. Start with a settings file that
+        # holds a line the reader cannot parse, and require the memory to stay normal.
+        mkdir -p ~/.config/omencore
+        printf 'dark_theme = true\nnote = "\n' > ~/.config/omencore/config.toml
+        (sleep 15; ps -C omencore-gui -o rss= | sort -n | tail -1 > gui-rss.txt) &
         timeout 20s xvfb-run -a "$GITHUB_WORKSPACE/artifacts/gui/omencore-gui"
         rc=$?
+        rss_mb=$(( $(cat gui-rss.txt) / 1024 ))
+        echo "GUI memory after 15 s: ${rss_mb} MB"
+        if [ "$rss_mb" -lt 1 ] || [ "$rss_mb" -gt 400 ]; then
+          echo "::error::omencore-gui used ${rss_mb} MB after 15 s (expected 1-400 MB)"
+          exit 1
+        fi
         cat ~/.config/OmenCore/logs/gui-startup.log 2>/dev/null | tail -40
         if [ "$rc" -ne 124 ]; then
           echo "::error::omencore-gui exited with code $rc before the 20 s timeout (startup crash?)"

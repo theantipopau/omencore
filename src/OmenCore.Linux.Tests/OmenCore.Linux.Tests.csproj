@@ -21,6 +21,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- No Avalonia dependency, so it is tested here instead of in a project of its own. -->
+    <Compile Include="..\OmenCore.Avalonia\Services\SingleInstance.cs" Link="SingleInstance.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\OmenCore.Linux\OmenCore.Linux.csproj" />
   </ItemGroup>
 
