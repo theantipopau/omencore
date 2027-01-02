@@ -21,7 +21,7 @@ namespace OmenCore.Controls
 
         private void OnOverlayVisibilityChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
-            if (OverlayRoot.IsVisible)
+            if (OverlayRoot.IsVisible && !OmenCore.Utils.MotionPreference.IsReduced)
                 _spinner.Begin(this, isControllable: true);
             else
                 _spinner.Stop(this);

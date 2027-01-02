@@ -208,12 +208,12 @@ namespace OmenCore.Views
         private void AnimateIn()
         {
             // Fade in and slide up
-            var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150))
+            var fadeIn = new DoubleAnimation(0, 1, OmenCore.Utils.MotionPreference.Duration(150))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
             };
             
-            var slideIn = new DoubleAnimation(20, 0, TimeSpan.FromMilliseconds(200))
+            var slideIn = new DoubleAnimation(20, 0, OmenCore.Utils.MotionPreference.Duration(200))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
             };
@@ -233,7 +233,7 @@ namespace OmenCore.Views
             ProgressScaleTransform.BeginAnimation(ScaleTransform.ScaleXProperty, null);
             
             // Fade out and slide down
-            var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(200))
+            var fadeOut = new DoubleAnimation(1, 0, OmenCore.Utils.MotionPreference.Duration(200))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
             };
@@ -245,7 +245,7 @@ namespace OmenCore.Views
             };
             
             var transform = EnsureTranslateTransform();
-            var slideOut = new DoubleAnimation(0, 20, TimeSpan.FromMilliseconds(200))
+            var slideOut = new DoubleAnimation(0, 20, OmenCore.Utils.MotionPreference.Duration(200))
             {
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
             };
@@ -275,6 +275,7 @@ namespace OmenCore.Views
             ProgressScaleTransform.BeginAnimation(ScaleTransform.ScaleXProperty, null);
             ProgressScaleTransform.ScaleX = 1;
             ProgressScaleTransform.ScaleY = 1;
+            if (OmenCore.Utils.MotionPreference.IsReduced) return;
 
             var countdown = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(_dismissDurationMs))
             {

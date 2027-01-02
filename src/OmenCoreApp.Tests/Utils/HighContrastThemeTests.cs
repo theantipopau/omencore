@@ -148,8 +148,7 @@ namespace OmenCoreApp.Tests.Utils
             {
                 try
                 {
-                    using var stream = File.OpenRead(stylesPath!);
-                    var dictionary = (ResourceDictionary)System.Windows.Markup.XamlReader.Load(stream);
+                    var dictionary = OmenCoreApp.Tests.Resources.StyleSheet.Parse(stylesPath!);
                     foreach (object key in dictionary.Keys.Cast<object>().ToList())
                     {
                         if (dictionary[key] is Style style)

@@ -24,6 +24,12 @@ namespace OmenCore.Utils
         // to be.
         internal static Func<bool> OsAnimationsEnabledOverride = () => SystemParameters.ClientAreaAnimation;
 
+        /// <summary>The setting and the Windows preference as they are right now.</summary>
+        public static bool IsReduced => ShouldReduceMotion(App.Configuration.Config.ReduceMotion);
+
+        /// <summary>Length for a code-driven animation: zero when motion is reduced, so its end state applies at once.</summary>
+        public static TimeSpan Duration(int milliseconds) => TimeSpan.FromMilliseconds(IsReduced ? 0 : milliseconds);
+
         public static bool ShouldReduceMotion(bool userReduceMotionOverride)
         {
             if (userReduceMotionOverride)

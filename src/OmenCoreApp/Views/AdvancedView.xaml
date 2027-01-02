@@ -17,21 +17,21 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="CardBorder" 
-                                Background="#141418" 
+                                utils:Motion.Background="#141418" 
                                 CornerRadius="12" 
                                 Padding="20,24"
                                 BorderThickness="2"
-                                BorderBrush="Transparent"
+                                utils:Motion.BorderBrush="Transparent"
                                 Cursor="Hand">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="CardBorder" Property="Background" Value="#1A1A1E"/>
+                                <Setter TargetName="CardBorder" Property="utils:Motion.Background" Value="#1A1A1E"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter TargetName="CardBorder" Property="Background" Value="#1A1A1E"/>
+                                <Setter TargetName="CardBorder" Property="utils:Motion.BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="CardBorder" Property="utils:Motion.Background" Value="#1A1A1E"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

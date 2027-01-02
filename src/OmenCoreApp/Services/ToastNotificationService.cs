@@ -203,7 +203,7 @@ public class ToastNotificationService : IDisposable
             _toastWindow.Opacity = 0;
             _toastWindow.Show();
             
-            var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200));
+            var fadeIn = new DoubleAnimation(0, 1, OmenCore.Utils.MotionPreference.Duration(200));
             _toastWindow.BeginAnimation(UIElement.OpacityProperty, fadeIn);
             
             // Setup hide timer
@@ -228,7 +228,7 @@ public class ToastNotificationService : IDisposable
             if (_toastWindow == null) return;
             
             // Fade out animation
-            var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(300));
+            var fadeOut = new DoubleAnimation(1, 0, OmenCore.Utils.MotionPreference.Duration(300));
             fadeOut.Completed += (_, _) =>
             {
                 _toastWindow?.Close();

@@ -204,6 +204,33 @@ namespace OmenCore.Views
                     App.Logging.Error($"[MainWindow] ERROR creating initial tab content: {ex.Message}\n{ex.StackTrace}");
                 }
             }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+
+            _ = PrepareCommonPagesAsync();
+        }
+
+        /// <summary>
+        /// Builds the three largest pages while the app is idle, so their first opening doesn't stall on it. One page
+        /// per idle moment, and only with the window on screen: a start in the tray should not pay for pages nobody
+        /// looks at. About 1 to 2 MB of heap a page.
+        /// </summary>
+        private async Task PrepareCommonPagesAsync()
+        {
+            await Task.Delay(TimeSpan.FromSeconds(3));
+            foreach (var tab in new[] { OmenTabItem, TuningTabItem, SettingsTabItem })
+            {
+                await Dispatcher.InvokeAsync(() =>
+                {
+                    if (!IsVisible || WindowState == WindowState.Minimized || tab.Visibility != Visibility.Visible ||
+                        _initializedTabs.Contains(tab))
+                    {
+                        return;
+                    }
+
+                    EnsureTabContentCreated(tab);
+                    // Measuring applies the templates, which is about half of the cost.
+                    (tab.Content as UIElement)?.Measure(TabContentPresenter.RenderSize);
+                }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            }
         }
 
         /// <summary>
@@ -440,7 +467,7 @@ namespace OmenCore.Views
                 return;
             }
 
-            if (MotionPreference.ShouldReduceMotion(App.Configuration.Config.ReduceMotion))
+            if (MotionPreference.IsReduced)
             {
                 // No animation: make sure a prior fade isn't left holding this at a partial
                 // opacity if the preference changed mid-session.

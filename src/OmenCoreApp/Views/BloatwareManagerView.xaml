@@ -338,7 +338,6 @@
                 <ListView ItemsSource="{Binding FilteredApps}" 
                           SelectedItem="{Binding SelectedApp}"
                           Style="{StaticResource ModernListView}"
-                          ScrollViewer.IsDeferredScrollingEnabled="True"
                           VirtualizingPanel.IsVirtualizing="True"
                           VirtualizingPanel.VirtualizationMode="Recycling">
                     <ListView.View>

@@ -916,6 +916,7 @@ namespace OmenCore
                     if (MainWindow is Window win)
                     {
                         win.IsVisibleChanged += (s, e) => UpdateMonitorCadence();
+                        win.IsVisibleChanged += (s, e) => ReturnMemoryWhenHidden(win);
                         win.StateChanged     += (s, e) => UpdateMonitorCadence();
                         UpdateMonitorCadence(); // Sync initial state
                     }
@@ -936,6 +937,19 @@ namespace OmenCore
                     });
                 };
             }
+        }
+
+        /// <summary>
+        /// Gives unused heap back to Windows once the window has been in the tray for a few seconds. Without this the
+        /// app keeps the heap it grew while the pages were open, for as long as it runs. The collection blocks for some
+        /// tens of milliseconds, which nobody sees with the window hidden.
+        /// </summary>
+        private static async void ReturnMemoryWhenHidden(Window window)
+        {
+            if (window.IsVisible) return;
+            await Task.Delay(TimeSpan.FromSeconds(5));
+            if (window.IsVisible) return;
+            await Task.Run(() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true));
         }
 
         private void TryStartHardwareWorkerBootstrap()

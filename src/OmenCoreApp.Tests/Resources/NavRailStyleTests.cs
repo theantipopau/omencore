@@ -66,8 +66,7 @@ namespace OmenCoreApp.Tests.Resources
             {
                 try
                 {
-                    using var stream = File.OpenRead(path);
-                    var dictionary = (ResourceDictionary)XamlReader.Load(stream);
+                    var dictionary = StyleSheet.Parse(path);
                     result = inspect(dictionary);
                 }
                 catch (Exception ex)

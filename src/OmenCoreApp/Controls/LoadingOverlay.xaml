@@ -18,17 +18,6 @@
         </Storyboard>
     </UserControl.Resources>
     <Grid x:Name="OverlayRoot" Background="#CC000000" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
-        <Grid.Triggers>
-            <EventTrigger RoutedEvent="Loaded">
-                <BeginStoryboard>
-                    <Storyboard>
-                        <DoubleAnimation Storyboard.TargetProperty="Opacity" 
-                                       From="0" To="1" 
-                                       Duration="0:0:0.2" />
-                    </Storyboard>
-                </BeginStoryboard>
-            </EventTrigger>
-        </Grid.Triggers>
         <Border Background="{StaticResource SurfaceMediumBrush}"
                 BorderBrush="{StaticResource AccentBrush}"
                 BorderThickness="2"

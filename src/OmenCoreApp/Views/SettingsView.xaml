@@ -129,7 +129,6 @@
             <!-- Status Tab -->
             <TabItem Header="Status">
                 <ScrollViewer Style="{StaticResource SmoothScrollViewer}" 
-                              IsDeferredScrollingEnabled="True"
                               Padding="0,0,12,0">
                     <StackPanel>
                         <!-- System Status Section -->
@@ -607,7 +606,6 @@
             <!-- General Tab -->
             <TabItem Header="General">
                 <ScrollViewer Style="{StaticResource SmoothScrollViewer}" 
-                              IsDeferredScrollingEnabled="True"
                               Padding="0,0,12,0">
                     <StackPanel Margin="20,20,20,40">
                 
@@ -3443,7 +3441,7 @@
 
             <!-- Scheduler Tab -->
             <TabItem Header="Scheduler">
-                <ScrollViewer Style="{StaticResource SmoothScrollViewer}" IsDeferredScrollingEnabled="True" Padding="0,0,12,0">
+                <ScrollViewer Style="{StaticResource SmoothScrollViewer}" Padding="0,0,12,0">
                     <StackPanel>
                         <Border Style="{StaticResource SurfaceCard}" Padding="24" Margin="0,0,0,16">
                             <StackPanel>

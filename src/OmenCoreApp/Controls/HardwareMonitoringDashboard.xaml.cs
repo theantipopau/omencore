@@ -651,18 +651,21 @@ namespace OmenCore.Controls
                         return; // Already pulsing for this critical streak - don't restart.
                     }
 
-                    // Pulse animation for critical values
+                    // Three pulses draw the eye, then the value stays red. A pulse without an end kept the
+                    // window redrawing for as long as the laptop was hot.
                     var animation = new ColorAnimation
                     {
                         From = Colors.OrangeRed,
                         To = Colors.Red,
                         Duration = TimeSpan.FromSeconds(0.5),
                         AutoReverse = true,
-                        RepeatBehavior = RepeatBehavior.Forever
+                        RepeatBehavior = new RepeatBehavior(3),
+                        FillBehavior = FillBehavior.Stop
                     };
-                    var brush = new SolidColorBrush();
+                    var brush = new SolidColorBrush(Colors.Red);
                     textBlock.Foreground = brush;
-                    brush.BeginAnimation(SolidColorBrush.ColorProperty, animation);
+                    if (!OmenCore.Utils.MotionPreference.IsReduced)
+                        brush.BeginAnimation(SolidColorBrush.ColorProperty, animation);
                     textBlock.Tag = CriticalAnimationTag;
                 }
                 else
