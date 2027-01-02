@@ -1138,6 +1138,8 @@ namespace OmenCore.Hardware
             return false;
         }
 
+        private (byte, byte)? _lastLoggedFanLevels;
+
         /// <summary>
         /// Set fan speed levels directly (0-255, in krpm units).
         /// OmenMon: Cmd.Default, 0x2E, {fan1Level, fan2Level, 0x00, 0x00}
@@ -1162,7 +1164,13 @@ namespace OmenCore.Hardware
                 var result = SendBiosCommand(BiosCmd.Default, CMD_FAN_SET_LEVEL, data, 0);
                 if (result != null)
                 {
-                    _logging?.Info($"✓ Fan levels set: CPU={fan1Level}, GPU={fan2Level}");
+                    // The keepalive and a running curve repeat the same levels every few seconds; only a change is news.
+                    var message = $"✓ Fan levels set: CPU={fan1Level}, GPU={fan2Level}";
+                    if (_lastLoggedFanLevels == (fan1Level, fan2Level))
+                        _logging?.Debug(message);
+                    else
+                        _logging?.Info(message);
+                    _lastLoggedFanLevels = (fan1Level, fan2Level);
                     return true;
                 }
             }
