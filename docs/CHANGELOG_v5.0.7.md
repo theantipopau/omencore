@@ -100,6 +100,8 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
 - **Icons are stored at the size they are shown.** Three logos took about 30 MB once decoded.
 - **The red temperature warning pulses three times and then stays red.** It used to pulse for as long as the laptop was
   hot, which kept the window redrawing. Buttons and switches no longer draw a shadow.
+- **Faster start.** Starting the hardware worker and two slow fan readings no longer hold up the window. In the field
+  logs these took about 1.6 to 2 seconds together; the new start time has not been measured on an HP laptop yet.
 - **A shorter log**: "Fan levels set" is written when the levels change, not at every refresh. It was almost half of
   the lines in one export.
 

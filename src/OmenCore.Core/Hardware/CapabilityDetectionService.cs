@@ -820,7 +820,7 @@ namespace OmenCore.Hardware
             try
             {
                 // Detect GPU vendor
-                using var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_VideoController");
+                using var searcher = new ManagementObjectSearcher("SELECT Name FROM Win32_VideoController");
                 foreach (var obj in searcher.Get())
                 {
                     var name = obj["Name"]?.ToString() ?? "";

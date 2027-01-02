@@ -113,8 +113,10 @@ namespace OmenCore.ViewModels
                 _ => !string.IsNullOrEmpty(GuidedTestResult) && !IsGuidedTestRunning);
 
             // Default to CPU fan
-            SelectedFanIndex = 0;
-            UpdateCurrentState();
+            _selectedFanIndex = 0;
+            // Off the startup thread: a fan level read takes about 0.33 s on boards using the legacy WMI path, and this
+            // ran two of them before the window could appear.
+            _ = Task.Run(UpdateCurrentState);
         }
 
         /// <summary>

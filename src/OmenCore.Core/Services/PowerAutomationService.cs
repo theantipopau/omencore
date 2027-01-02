@@ -97,7 +97,7 @@ namespace OmenCore.Services
             // original always-apply behavior - since there's no established baseline to protect.
             TransitionOccurredSincePriorSession = !_priorSessionAcState.HasValue
                 || _priorSessionAcState.Value != _lastKnownAcState;
-            PersistLastKnownAcState(_lastKnownAcState);
+            if (TransitionOccurredSincePriorSession) PersistLastKnownAcState(_lastKnownAcState);
 
             // Subscribe to power events
             SystemEvents.PowerModeChanged += OnPowerModeChanged;

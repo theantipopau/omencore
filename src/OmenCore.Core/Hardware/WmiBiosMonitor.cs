@@ -371,11 +371,14 @@ namespace OmenCore.Hardware
                     _logging?.Warn($"[WmiBiosMonitor] Model '{_systemModel}' detected — worker not found; using in-process LHM CPU temperature (WMI BIOS reads coarse on this model)");
             }
 
-            TryPrelaunchHardwareWorker();
-
             // Prewarm the fallback monitor so the crash-isolated hardware worker is available
-            // shortly after app startup rather than only on first fallback event.
-            _ = EnsureTempFallbackMonitor();
+            // shortly after app startup rather than only on first fallback event. In the background, in this order:
+            // starting the process alone took 1 to 3 s of the startup thread in field logs.
+            _ = Task.Run(() =>
+            {
+                TryPrelaunchHardwareWorker();
+                _ = EnsureTempFallbackMonitor();
+            });
 
             _cpuLoadMeter.Read(); // baseline; the load is the average since the previous read
         }
