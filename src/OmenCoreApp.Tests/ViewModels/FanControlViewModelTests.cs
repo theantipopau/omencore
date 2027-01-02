@@ -452,6 +452,43 @@ namespace OmenCoreApp.Tests.ViewModels
             vm.SelectedPreset!.Name.Should().Be("Quiet");
         }
 
+        /// <summary>General, the tray and automation call FanService directly, not through this view model.</summary>
+        [Theory]
+        [InlineData("Quiet", false)]
+        [InlineData("Max", false)]
+        [InlineData("Quiet", true)]
+        public async Task FanServiceChoiceDuringTheCurveCheck_WinsOverTheCheckedCurve(string choice, bool asPreset)
+        {
+            SaveConfigWithOwnPreset("calibrated save");
+            var verification = new TestFanVerificationService { IsAvailable = true, BlockUntilCancelled = true };
+            var vm = CreateViewModel(verification);
+            var fanService = GetFanService(vm);
+            AddFanTelemetry(fanService);
+            vm.CurrentTemperature = 55;
+
+            var applying = ApplyCustomCurveAsync(vm);
+            await WaitUntilAsync(() => verification.ApplyAndVerifyCallCount > 0);
+
+            if (asPreset) fanService.ApplyPreset(vm.FanPresets.Single(p => p.Name == choice)).Should().BeTrue();
+            else if (choice == "Max") fanService.ApplyMaxCooling();
+            else fanService.ApplyQuietMode();
+            await applying.WaitAsync(TimeSpan.FromSeconds(10));
+
+            fanService.IsDiagnosticModeActive.Should().BeFalse();
+            fanService.GetCurrentFanMode().Should().Be(choice);
+        }
+
+        [Fact]
+        public void OtherLeaseHolders_StillBlockAPreset()
+        {
+            var vm = CreateViewModel();
+            var fanService = GetFanService(vm);
+            using var guided = fanService.AcquireFanWriteLease("Guided Fan Verification");
+            using var check = fanService.AcquireFanWriteLease("Curve verification", _ => throw new InvalidOperationException("must not be asked"));
+
+            fanService.ApplyPreset(vm.FanPresets.Single(p => p.Name == "Quiet")).Should().BeFalse();
+        }
+
         private static async Task WaitUntilAsync(Func<bool> condition)
         {
             for (var i = 0; i < 200 && !condition(); i++) await Task.Delay(25);

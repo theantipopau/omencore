@@ -87,9 +87,10 @@ Linux QA now starts the GUI with an unreadable settings file and fails above 400
 the exports and fixed for 5.0.7, ask for a retest after release), PR #304 (Spanish), PR #305 (bloatware restore result).
 
 **Discord, same `8DCD` owner, 2027-01-02:** Custom card running the previous curve, duplicate "Custom" preset, modes not
-using what they remember, calibration results lost. Fixed for 5.0.7, pending their retest. Still open: a profile chosen
-on the General page or in the tray while a new curve is being checked (up to 15 seconds) is skipped, because those
-paths write through `FanService` directly.
+using what they remember, calibration results lost. Fixed for 5.0.7, pending their retest. A profile chosen
+on the General page, in the tray or by a rule while a new curve is being checked is applied too: the check's fan write
+lease carries a callback (`yieldToFanChoice`), and `FanService` ends the check, applies the choice and repeats it once
+the check has stopped. Any other lease (guided verification, calibration, cleaning) still blocks a preset.
 
 **Can be merged into one tracking issue** (Linux: `hp-wmi` does not list the board, nothing OmenCore can write to):
 #219 (keep), #28, #76, #84, #99. #242 and #256 (languages) can follow PR #294.

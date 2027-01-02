@@ -37,8 +37,9 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
   "Custom", and an extra "Custom" copy of it is no longer created at each start. A copy that already exists stays in
   the list; delete it if you do not need it.
 - **A fan mode chosen just after applying a custom curve was ignored** (Discord, same laptop). OmenCore checks a new
-  curve for several seconds, and any choice in that time was skipped although its card showed as selected. On the fan
-  page and with the fan hotkeys, your choice now ends the check and is applied.
+  curve for several seconds, and any choice in that time was skipped or undone although its card showed as selected.
+  Your choice now ends the check and is applied, whether you make it on the fan page, the General page, in the tray or
+  with a hotkey, and whether you or a power or automation rule makes it.
 - **Modes did not use what you told them to remember** (Discord, same laptop). Only the list on the tuning page did. The
   cards on the General page, the tray and the mode hotkeys ignored it, and the cards and tray profiles set their own fan
   preset, such as Auto. They now apply the remembered settings first and use their own fan and GPU defaults only where
@@ -94,8 +95,8 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
 - Dragging a point in the fan curve editor no longer draws a separate shadow for every point.
 - **The hardware worker slows down when nobody reads it**: every 3 seconds after 15 seconds, every 30 seconds after a
   minute. A new request wakes it, and it never answers with a reading older than 5 seconds.
-- **The worker frees memory more often.** In a test program with a steady load this lowered private memory from 105 MB
-  to 60 MB; the worker itself has not been measured.
+- **The worker frees memory more often**, however it was started. In a test program with a steady load this lowered
+  private memory from 105 MB to 60 MB; the worker itself has not been measured.
 - **Memory is returned to Windows** a few seconds after the window goes to the tray.
 - **Icons are stored at the size they are shown.** Three logos took about 30 MB once decoded.
 - **The red temperature warning pulses three times and then stays red.** It used to pulse for as long as the laptop was

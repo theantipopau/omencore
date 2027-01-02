@@ -611,9 +611,14 @@ namespace OmenCore.Services
         /// Take a named, reference-counted claim on fan writes. While any lease is held the curve engine and
         /// keepalive stand down (thermal protection still wins). Dispose is idempotent.
         /// </summary>
-        public FanWriteLease AcquireFanWriteLease(string owner)
+        /// <param name="owner">Name shown in logs and diagnostics.</param>
+        /// <param name="yieldToFanChoice">
+        /// For a check that a new fan choice may end early: stops the check, runs the given action once its lease is
+        /// released, and returns false when the check is already over. Leave null when the run must not be disturbed.
+        /// </param>
+        public FanWriteLease AcquireFanWriteLease(string owner, Func<Action, bool>? yieldToFanChoice = null)
         {
-            var lease = new FanWriteLease(owner, Release);
+            var lease = new FanWriteLease(owner, Release, yieldToFanChoice);
             lock (_leaseGate)
             {
                 _leases.Add(lease);
@@ -646,6 +651,18 @@ namespace OmenCore.Services
                     ? $"✓ Fan write lease released by {l.Owner} - curve engine resumed"
                     : $"Fan write lease released by {l.Owner}; other owners still hold fan writes");
             }
+        }
+
+        /// <summary>
+        /// Lets a new fan choice win over a check that may be ended early. The caller then applies the choice right
+        /// away; <paramref name="applyAgain"/> repeats it after the check, whose last write may still be on its way.
+        /// False when nothing is held, or when any holder must not be disturbed.
+        /// </summary>
+        private bool TakeOverFromYieldingLeases(Action applyAgain)
+        {
+            List<Func<Action, bool>?> yields;
+            lock (_leaseGate) { yields = _leases.Select(l => l.YieldToFanChoice).ToList(); }
+            return yields.Count > 0 && yields.All(y => y != null) && yields.Count(y => y!(applyAgain)) > 0;
         }
 
         /// <summary>Owners of the fan write leases currently held, for diagnostics.</summary>
@@ -1107,7 +1124,10 @@ namespace OmenCore.Services
 
             // Do not allow external preset changes while in diagnostic mode — this prevents
             // the UI or other code from overriding a manual diagnostics test (user-reported bug).
-            if (_diagnosticModeActive)
+            // The short check after applying a curve gives way; its lease may also have ended while we asked.
+            if (_diagnosticModeActive &&
+                !TakeOverFromYieldingLeases(() => ApplyPreset(preset, immediate)) &&
+                _diagnosticModeActive)
             {
                 _logging.Warn($"Skipping preset '{preset.Name}' while in diagnostic mode");
                 RecordFanCommand("ApplyPreset", preset.Name, false, "Diagnostic mode active");
@@ -1392,6 +1412,8 @@ namespace OmenCore.Services
                 return;
             }
             
+            TakeOverFromYieldingLeases(() => ApplyCustomCurve(curveList, immediate));
+
             // Apply once immediately, then enable continuous monitoring
             if (ApplyCustomCurveSerialized(curveList))
             {
@@ -3191,6 +3213,12 @@ namespace OmenCore.Services
                 return;
             }
 
+            // forceApply is the nested call from ApplyPreset, which has already asked to be repeated as a whole.
+            if (!forceApply)
+            {
+                TakeOverFromYieldingLeases(() => ApplyMaxCooling(forceApply: true, suppressLinkedProfileSync));
+            }
+
             // OmenMon-Reborn parity: reduce unnecessary hardware writes by checking current state first.
             if (!forceApply && string.Equals(_currentFanMode, "Max", StringComparison.OrdinalIgnoreCase) && !_curveEnabled)
             {
@@ -3337,6 +3365,7 @@ namespace OmenCore.Services
                 return;
             }
             
+            TakeOverFromYieldingLeases(ApplyAutoMode);
             DisableCurve();
             ApplyAutoModeSerialized();
             _currentFanMode = "Auto";
@@ -3359,6 +3388,7 @@ namespace OmenCore.Services
                 return;
             }
             
+            TakeOverFromYieldingLeases(ApplyQuietMode);
             DisableCurve();
             ApplyQuietModeSerialized();
             _currentFanMode = "Quiet";
@@ -3728,7 +3758,13 @@ namespace OmenCore.Services
     {
         private Action<FanWriteLease>? _release;
         public string Owner { get; }
-        internal FanWriteLease(string owner, Action<FanWriteLease> release) { Owner = owner; _release = release; }
+        internal Func<Action, bool>? YieldToFanChoice { get; }
+        internal FanWriteLease(string owner, Action<FanWriteLease> release, Func<Action, bool>? yieldToFanChoice)
+        {
+            Owner = owner;
+            _release = release;
+            YieldToFanChoice = yieldToFanChoice;
+        }
         public void Dispose() => System.Threading.Interlocked.Exchange(ref _release, null)?.Invoke(this);
     }
 }

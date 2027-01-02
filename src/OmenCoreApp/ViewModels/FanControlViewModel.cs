@@ -33,6 +33,7 @@ namespace OmenCore.ViewModels
         private bool _suppressApplyOnSelection;
         private CancellationTokenSource? _curveVerificationCts;
         private Action? _afterCurveVerification;
+        private readonly object _curveVerificationGate = new();
         private IEnumerable<FanCurvePoint>? _hoveredPresetCurve;
         private bool _isApplyingCustomCurve;
         private volatile bool _isApplyingConstantSpeed;
@@ -1535,13 +1536,21 @@ namespace OmenCore.ViewModels
         /// </summary>
         private bool DeferUntilCurveVerificationEnds(Action fanRequest)
         {
-            if (_curveVerificationCts == null)
+            CancellationTokenSource check;
+            lock (_curveVerificationGate)
             {
-                return false;
+                if (_curveVerificationCts == null)
+                {
+                    return false;
+                }
+
+                _afterCurveVerification = fanRequest;
+                check = _curveVerificationCts;
             }
 
-            _afterCurveVerification = fanRequest;
-            _curveVerificationCts.Cancel();
+            // Outside the lock: cancelling can run the end of the check right here.
+            try { check.Cancel(); }
+            catch (ObjectDisposedException) { /* It ended by itself and still runs the request. */ }
             return true;
         }
 
@@ -1807,9 +1816,10 @@ namespace OmenCore.ViewModels
             var fanCount = Math.Min(CurveVerificationKickFanLimit, FanTelemetry.Count);
             var results = new System.Collections.Generic.List<FanApplyResult>();
 
-            var fanLease = _fanService.AcquireFanWriteLease("Curve verification");
             using var verificationCts = new CancellationTokenSource(CurveVerificationKickTimeout);
             _curveVerificationCts = verificationCts;
+            // General, the tray, hotkeys and automation write through FanService, so the lease itself gives way to them.
+            var fanLease = _fanService.AcquireFanWriteLease("Curve verification", DeferUntilCurveVerificationEnds);
             try
             {
                 for (int fanIndex = 0; fanIndex < fanCount; fanIndex++)
@@ -1831,10 +1841,14 @@ namespace OmenCore.ViewModels
             }
             finally
             {
-                _curveVerificationCts = null;
-                var next = _afterCurveVerification;
-                _afterCurveVerification = null;
-                fanLease.Dispose();
+                Action? next;
+                lock (_curveVerificationGate)
+                {
+                    _curveVerificationCts = null;
+                    next = _afterCurveVerification;
+                    _afterCurveVerification = null;
+                    fanLease.Dispose();
+                }
                 (next ?? reapplyCurveAction)();
             }
 

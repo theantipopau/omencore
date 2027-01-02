@@ -2110,6 +2110,7 @@ namespace OmenCore.Hardware
                     RedirectStandardError = false
                 };
 
+                OmenCore.Hardware.HardwareWorkerClient.LimitWorkerMemory(startInfo);
                 var started = Process.Start(startInfo);
                 if (started != null)
                 {

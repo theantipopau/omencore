@@ -25,6 +25,14 @@ namespace OmenCore.Hardware
     {
         private const string PipeName = "OmenCore_HardwareWorker";
         private const string WorkerExeName = "OmenCore.HardwareWorker.exe";
+
+        /// <summary>
+        /// Call this on every path that starts the worker. Collects short-lived objects every 4 MB instead of letting
+        /// them pile up to the size of the CPU cache. Measured on a steady allocation load: 105 MB private down to
+        /// 60 MB. Only the environment variable works, the runtimeconfig key is ignored.
+        /// </summary>
+        public static void LimitWorkerMemory(ProcessStartInfo startInfo) =>
+            startInfo.Environment["DOTNET_GCgen0size"] = "0x400000";
         private const string WorkerProcessName = "OmenCore.HardwareWorker";
         private const int ConnectionTimeoutMs = 5000;  // Increased for slow boot
         private const int RequestTimeoutMs = 2000;
@@ -221,10 +229,7 @@ namespace OmenCore.Hardware
                     RedirectStandardOutput = false,
                     RedirectStandardError = false
                 };
-                // Collect short-lived objects every 4 MB instead of letting them pile up to the size of the CPU cache.
-                // Measured on a steady allocation load: 105 MB private down to 60 MB. Only the environment variable
-                // works, the runtimeconfig key is ignored.
-                startInfo.Environment["DOTNET_GCgen0size"] = "0x400000";
+                LimitWorkerMemory(startInfo);
                 
                 _workerProcess = Process.Start(startInfo);
                 if (_workerProcess == null)
