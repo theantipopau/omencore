@@ -1663,6 +1663,8 @@ namespace OmenCore.ViewModels
             // lighting and charge-limit choices made while it was active. Wired here, after the
             // hardware services exist and before any mode is applied, so startup restore gets the
             // same treatment as a manual switch.
+            _performanceModeService.StoredModeLookup = name => _configService.Config.PerformanceModes?.FirstOrDefault(m =>
+                m.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
             _performanceModeService.EffectApplier = new OmenCoreApp.Services.PerformanceModeEffectApplier(
                 _logging,
                 _fanService,
@@ -3518,7 +3520,7 @@ namespace OmenCore.ViewModels
             EnqueueTrayActionLatest($"Performance:{mode}", async () =>
             {
                 var dispatcher = Application.Current?.Dispatcher;
-                await Task.Run(() => _performanceModeService.SetPerformanceMode(mode));
+                await Task.Run(() => _performanceModeService.SetPerformanceMode(mode, applyRemembered: true));
 
                 if (dispatcher != null)
                 {
@@ -3559,8 +3561,9 @@ namespace OmenCore.ViewModels
                     case "performance":
                         await Task.Run(() =>
                         {
-                            _performanceModeService.SetPerformanceMode("Performance");
-                            _fanService.ApplyPreset(CreatePerformanceQuickProfileFanPreset(), immediate: true);
+                            _performanceModeService.SetPerformanceMode("Performance", applyRemembered: true);
+                            if (!ActiveModeRemembersFan)
+                                _fanService.ApplyPreset(CreatePerformanceQuickProfileFanPreset(), immediate: true);
                         });
                         performanceMode = "Performance";
                         fanMode = "Performance";
@@ -3571,8 +3574,9 @@ namespace OmenCore.ViewModels
                     case "balanced":
                         await Task.Run(() =>
                         {
-                            _performanceModeService.SetPerformanceMode("Balanced");
-                            _fanService.ApplyAutoMode();
+                            _performanceModeService.SetPerformanceMode("Balanced", applyRemembered: true);
+                            if (!ActiveModeRemembersFan)
+                                _fanService.ApplyAutoMode();
                         });
                         performanceMode = "Balanced";
                         fanMode = "Auto";
@@ -3583,8 +3587,9 @@ namespace OmenCore.ViewModels
                     case "quiet":
                         await Task.Run(() =>
                         {
-                            _performanceModeService.SetPerformanceMode("Quiet");
-                            _fanService.ApplyQuietMode();
+                            _performanceModeService.SetPerformanceMode("Quiet", applyRemembered: true);
+                            if (!ActiveModeRemembersFan)
+                                _fanService.ApplyQuietMode();
                         });
                         performanceMode = "Quiet";
                         fanMode = "Quiet";
@@ -3626,9 +3631,11 @@ namespace OmenCore.ViewModels
                         // Persist both sides of this combined quick profile (GitHub #145 and its
                         // analogous fan-preset gap).
                         _systemControl?.SelectModeByNameNoApplyAndSave(confirmedPerformanceMode);
-                        FanControl?.SelectPresetByNameNoApplyAndSave(confirmedFanMode);
+                        FanControl?.SelectPresetByNameNoApplyAndSave(
+                            ActiveModeRemembersFan ? _fanService.ActivePresetName ?? confirmedFanMode : confirmedFanMode);
                         // Sync GPU Power Boost level on UI thread (setter calls OnPropertyChanged)
-                        if (gpuBoostLevel != null && _systemControl?.GpuPowerBoostAvailable == true)
+                        if (gpuBoostLevel != null &&
+                            string.IsNullOrWhiteSpace(_performanceModeService.CurrentMode?.GpuPowerBoostLevel) && _systemControl?.GpuPowerBoostAvailable == true)
                             _systemControl.GpuPowerBoostLevel = gpuBoostLevel;
                         ShowHotkeyOsd("Profile", profile, "Tray");
                         PushEvent($"🎮 Profile: {profile} (fan: {confirmedFanMode})");
@@ -3636,6 +3643,9 @@ namespace OmenCore.ViewModels
                 }
             });
         }
+
+        private bool ActiveModeRemembersFan =>
+            _performanceModeService.CurrentMode?.RemembersActiveFan(_fanService.ActivePresetName) == true;
 
         private static FanPreset CreatePerformanceQuickProfileFanPreset()
         {
@@ -3871,7 +3881,7 @@ namespace OmenCore.ViewModels
                 
                 try
                 {
-                    _performanceModeService.SetPerformanceMode(nextMode);
+                    _performanceModeService.SetPerformanceMode(nextMode, applyRemembered: true);
                     ShowHotkeyOsd("Performance", nextMode, "Ctrl+Shift+P");
                     PushEvent($"⚡ Performance: {nextMode} (hotkey)");
                 }

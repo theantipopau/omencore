@@ -935,7 +935,8 @@ namespace OmenCore.Services.Diagnostics
                 identity.CapabilityProductId != "Unknown"
                     ? identity.CapabilityProductId
                     : identity.RawWmiModel);
-            var hasCalibration = calibration.HasCalibration(normalizedModelId);
+            // The wizard stores under the model name, not the product ID, so the ID never matched. The file is per machine.
+            var hasCalibration = calibration.GetCalibratedModels().Any();
 
             var sb = new StringBuilder();
             sb.AppendLine("=== OMENMON-REBORN PARITY SNAPSHOT ===");

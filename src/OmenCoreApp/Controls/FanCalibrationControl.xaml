@@ -111,7 +111,6 @@
                 <Button x:Name="StartCalibrationButton" Content="Start Calibration" Style="{StaticResource CalibrationButtonStyle}" Background="{DynamicResource AccentBrush}" Foreground="White" Click="StartCalibrationButton_Click"/>
                 <Button x:Name="StopCalibrationButton" Content="Stop" Style="{StaticResource CalibrationButtonStyle}" Background="{DynamicResource ErrorBrush}" Foreground="White" Click="StopCalibrationButton_Click" Visibility="Collapsed"/>
                 <Button x:Name="LoadCalibrationButton" Content="Load Existing" Style="{StaticResource CalibrationButtonStyle}" Click="LoadCalibrationButton_Click"/>
-                <Button x:Name="SaveCalibrationButton" Content="Save Results" Style="{StaticResource CalibrationButtonStyle}" Click="SaveCalibrationButton_Click" Visibility="Collapsed"/>
                 <Button x:Name="RestoreAutoButton" Content="Restore Auto" Style="{StaticResource CalibrationButtonStyle}" Click="RestoreAutoButton_Click" ToolTip="Release calibration/manual fan ownership and return fans to BIOS automatic control"/>
                 <Button x:Name="ClearCalibrationButton" Content="Clear Data" Style="{StaticResource CalibrationButtonStyle}" Background="{DynamicResource WarningBrush}" Foreground="White" Click="ClearCalibrationButton_Click"/>
             </StackPanel>

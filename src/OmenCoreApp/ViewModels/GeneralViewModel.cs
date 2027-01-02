@@ -403,21 +403,21 @@ namespace OmenCore.ViewModels
                 _logging.Info("Applying Performance profile (Max Power + Performance cooling)");
 
                 // Apply Performance mode
-                _performanceModeService.SetPerformanceMode("Performance");
+                _performanceModeService.SetPerformanceMode("Performance", applyRemembered: true);
 
                 var coolingPreset = CreatePerformanceCoolingPreset();
 
-                var fanApplied = _fanService.ApplyPreset(coolingPreset, immediate: true);
+                var fanApplied = RemembersFan || _fanService.ApplyPreset(coolingPreset, immediate: true);
                 if (fanApplied)
                 {
-                    _fanControlViewModel?.SelectPresetByNameNoApplyAndSave(coolingPreset.Name);
+                    _fanControlViewModel?.SelectPresetByNameNoApplyAndSave(_fanService.ActivePresetName ?? coolingPreset.Name);
                 }
                 
                 // v2.8.6: Sync OMEN tab performance mode display; v3.8.1: also persist (GitHub #145)
                 _systemControlViewModel?.SelectModeByNameNoApplyAndSave("Performance");
 
                 // Set GPU Power Boost to Maximum for Performance profile
-                if (_systemControlViewModel?.GpuPowerBoostAvailable == true)
+                if (!RemembersGpuBoost && _systemControlViewModel?.GpuPowerBoostAvailable == true)
                     _systemControlViewModel.GpuPowerBoostLevel = "Maximum";
 
                 SyncFromConfirmedRuntime("Performance profile");
@@ -429,6 +429,13 @@ namespace OmenCore.ViewModels
                 _logging.Error($"Failed to apply Performance profile: {ex.Message}");
             }
         }
+
+        // What the mode remembers ("Remember current state") wins over the profile's own fan and GPU defaults.
+        private bool RemembersFan =>
+            _performanceModeService.CurrentMode?.RemembersActiveFan(_fanService.ActivePresetName) == true;
+
+        private bool RemembersGpuBoost =>
+            !string.IsNullOrWhiteSpace(_performanceModeService.CurrentMode?.GpuPowerBoostLevel);
 
         private static FanPreset CreatePerformanceCoolingPreset()
         {
@@ -469,17 +476,16 @@ namespace OmenCore.ViewModels
             {
                 _logging.Info("Applying Balanced profile (Default Power + Auto Cooling)");
 
-                _performanceModeService.SetPerformanceMode("Default");
+                _performanceModeService.SetPerformanceMode("Default", applyRemembered: true);
 
                 var coolingPreset = _fanControlViewModel?.FanPresets.FirstOrDefault(p =>
                     p.Name.Equals("Auto", StringComparison.OrdinalIgnoreCase));
-                var fanApplied = coolingPreset != null
-                    ? _fanService.ApplyPreset(coolingPreset, immediate: true)
-                    : false;
+                var fanApplied = RemembersFan ||
+                    (coolingPreset != null && _fanService.ApplyPreset(coolingPreset, immediate: true));
 
                 if (fanApplied)
                 {
-                    _fanControlViewModel?.SelectPresetByNameNoApplyAndSave("Auto");
+                    _fanControlViewModel?.SelectPresetByNameNoApplyAndSave(_fanService.ActivePresetName ?? "Auto");
                 }
                 else
                 {
@@ -490,7 +496,7 @@ namespace OmenCore.ViewModels
                 _systemControlViewModel?.SelectModeByNameNoApplyAndSave("Balanced");
 
                 // Set GPU Power Boost to Medium for Balanced profile
-                if (_systemControlViewModel?.GpuPowerBoostAvailable == true)
+                if (!RemembersGpuBoost && _systemControlViewModel?.GpuPowerBoostAvailable == true)
                     _systemControlViewModel.GpuPowerBoostLevel = "Medium";
 
                 SyncFromConfirmedRuntime("Balanced profile");
@@ -512,17 +518,16 @@ namespace OmenCore.ViewModels
             {
                 _logging.Info("Applying Quiet profile (Power Saver + Silent Cooling)");
 
-                _performanceModeService.SetPerformanceMode("Quiet");
+                _performanceModeService.SetPerformanceMode("Quiet", applyRemembered: true);
 
                 var coolingPreset = _fanControlViewModel?.FanPresets.FirstOrDefault(p =>
                     p.Name.Equals("Quiet", StringComparison.OrdinalIgnoreCase));
-                var fanApplied = coolingPreset != null
-                    ? _fanService.ApplyPreset(coolingPreset, immediate: true)
-                    : false;
+                var fanApplied = RemembersFan ||
+                    (coolingPreset != null && _fanService.ApplyPreset(coolingPreset, immediate: true));
 
                 if (fanApplied)
                 {
-                    _fanControlViewModel?.SelectPresetByNameNoApplyAndSave("Quiet");
+                    _fanControlViewModel?.SelectPresetByNameNoApplyAndSave(_fanService.ActivePresetName ?? "Quiet");
                 }
                 else
                 {
@@ -533,7 +538,7 @@ namespace OmenCore.ViewModels
                 _systemControlViewModel?.SelectModeByNameNoApplyAndSave("Quiet");
 
                 // Set GPU Power Boost to Minimum for Quiet profile
-                if (_systemControlViewModel?.GpuPowerBoostAvailable == true)
+                if (!RemembersGpuBoost && _systemControlViewModel?.GpuPowerBoostAvailable == true)
                     _systemControlViewModel.GpuPowerBoostLevel = "Minimum";
 
                 SyncFromConfirmedRuntime("Quiet profile");
@@ -708,6 +713,13 @@ namespace OmenCore.ViewModels
             
             var performanceMode = CurrentPerformanceMode?.Trim();
             var fanMode = CurrentFanMode?.Trim();
+
+            if (RemembersFan)
+            {
+                // The fans follow the mode's own memory, so the profile is the mode, whatever the preset is called.
+                SelectedProfile = PerformanceModeNameResolver.Normalize(performanceMode);
+                return;
+            }
 
             // Fallback: Match current state to a profile
             if (PerformanceModeNameResolver.IsPerformanceAlias(performanceMode) &&

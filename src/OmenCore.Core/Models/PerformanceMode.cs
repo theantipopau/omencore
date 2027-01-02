@@ -53,6 +53,15 @@ namespace OmenCore.Models
             ChargeLimitEnabled.HasValue;
 
         /// <summary>
+        /// True when the fans currently follow what this mode remembers, so a profile must not replace it with its own
+        /// default. False when the remembered preset no longer exists or could not be applied.
+        /// </summary>
+        public bool RemembersActiveFan(string? activePresetName) =>
+            FanCurve is { Count: > 0 } ||
+            (!string.IsNullOrWhiteSpace(FanPresetName) &&
+             FanPresetName.Equals(activePresetName, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
         /// Human-readable labels for what this mode carries. Kept here rather than in the UI so
         /// the diagnostics export and the mode card describe the same thing.
         /// </summary>

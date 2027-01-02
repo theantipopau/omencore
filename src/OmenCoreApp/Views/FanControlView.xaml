@@ -432,7 +432,7 @@
                     <!-- Custom -->
                     <RadioButton GroupName="FanPreset"
                                  IsChecked="{Binding IsCustomSelected}"
-                                 Command="{Binding ApplyCustomCurveCommand}"
+                                 Command="{Binding ApplySavedCustomPresetCommand}"
                                  Style="{StaticResource FanPresetCard}"
                                  Tag="Custom"
                                  IsEnabled="{Binding FanCurvesAvailable}"

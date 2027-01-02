@@ -25,7 +25,6 @@ namespace OmenCore.Controls
         private CancellationTokenSource? _calibrationCts;
         private string _currentModelId = "";
         private int _selectedFanIndex = 0;
-        private FanCalibrationResult? _lastCalibrationResult;
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -112,7 +111,7 @@ namespace OmenCore.Controls
             if (_calibrationStorage.HasCalibration(_currentModelId))
             {
                 var calibration = _calibrationStorage.GetCalibration(_currentModelId);
-                CalibrationStatusText.Text = $"Calibration available (created {calibration?.CreatedDate.ToShortDateString()})";
+                CalibrationStatusText.Text = $"Calibrated: {string.Join(", ", calibration!.FanCalibrations.Select(f => f.FanName))} ({calibration.CreatedDate.ToShortDateString()})";
                 CalibrationStatusText.Foreground = System.Windows.Media.Brushes.Green;
                 LoadCalibrationButton.IsEnabled = true;
             }
@@ -199,7 +198,6 @@ namespace OmenCore.Controls
                 StopCalibrationButton.Visibility = Visibility.Visible;
                 ProgressGroup.Visibility = Visibility.Visible;
                 ResultsGroup.Visibility = Visibility.Collapsed;
-                SaveCalibrationButton.Visibility = Visibility.Collapsed;
 
                 CalibrationProgress.Value = 0;
                 ProgressText.Text = "Starting calibration...";
@@ -213,12 +211,22 @@ namespace OmenCore.Controls
 
                 // Show results
                 await DisplayCalibrationResultsAsync(calibrationResult);
-                _lastCalibrationResult = calibrationResult.Success ? calibrationResult : null;
 
-                // Enable save button if successful
+                // Saved without asking: the separate Save button was easy to miss and the whole run was then lost.
                 if (calibrationResult.Success)
                 {
-                    SaveCalibrationButton.Visibility = Visibility.Visible;
+                    await _calibrationStorage.StoreCalibrationAsync(
+                        _currentModelId,
+                        _calibrationStorage.CreateCalibrationFromResults(
+                            _currentModelId,
+                            new List<FanCalibrationResult> { calibrationResult },
+                            _currentModelId));
+                    UpdateCalibrationStatus();
+                    ProgressText.Text = $"Calibration completed and saved for {calibrationResult.FanName}";
+                }
+                else
+                {
+                    ProgressText.Text = "Calibration completed, but not saved";
                 }
 
                 _logging.Info($"Fan calibration completed: {calibrationResult.Success}");
@@ -255,7 +263,7 @@ namespace OmenCore.Controls
             }
             else
             {
-                ResultsSummaryText.Text = $"Calibration completed with issues - {result.CalibrationPoints.Count} test points, {result.CalibrationPoints.Count(p => !p.VerificationPassed)} failed";
+                ResultsSummaryText.Text = $"Calibration completed with issues - {result.CalibrationPoints.Count} test points, {result.CalibrationPoints.Count(p => !p.VerificationPassed)} could not be confirmed by this laptop's fan reading. Nothing was saved.";
                 ResultsSummaryText.Foreground = System.Windows.Media.Brushes.Orange;
             }
 
@@ -309,42 +317,7 @@ namespace OmenCore.Controls
                 MessageBoxImage.Information);
         }
 
-        private async void SaveCalibrationButton_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                if (_lastCalibrationResult == null || !_lastCalibrationResult.Success)
-                {
-                    MessageBox.Show(
-                        "No successful calibration result is available to save. Run calibration first.",
-                        "Nothing to Save",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
-                    return;
-                }
-
-                var calibration = _calibrationStorage.CreateCalibrationFromResults(
-                    _currentModelId,
-                    new List<FanCalibrationResult> { _lastCalibrationResult },
-                    _currentModelId);
-                await _calibrationStorage.StoreCalibrationAsync(_currentModelId, calibration);
-                UpdateCalibrationStatus();
-                SaveCalibrationButton.Visibility = Visibility.Collapsed;
-
-                MessageBox.Show(
-                    $"Calibration data saved for {_currentModelId}.",
-                    "Calibration Saved",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                _logging.Error($"Failed to save calibration: {ex.Message}", ex);
-                MessageBox.Show($"Failed to save calibration: {ex.Message}", "Save Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        private void ClearCalibrationButton_Click(object sender, RoutedEventArgs e)
+        private async void ClearCalibrationButton_Click(object sender, RoutedEventArgs e)
         {
             var result = MessageBox.Show(
                 "This will remove all calibration data for this model.\n\nAre you sure?",
@@ -354,9 +327,17 @@ namespace OmenCore.Controls
 
             if (result == MessageBoxResult.Yes)
             {
-                // Clear calibration data
-                UpdateCalibrationStatus();
-                MessageBox.Show("Calibration data cleared.", "Data Cleared", MessageBoxButton.OK, MessageBoxImage.Information);
+                try
+                {
+                    await _calibrationStorage.RemoveCalibrationAsync(_currentModelId);
+                    UpdateCalibrationStatus();
+                    MessageBox.Show("Calibration data cleared.", "Data Cleared", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+                catch (Exception ex)
+                {
+                    _logging.Error($"Failed to clear calibration: {ex.Message}", ex);
+                    MessageBox.Show($"Failed to clear calibration: {ex.Message}", "Clear Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
         }
 

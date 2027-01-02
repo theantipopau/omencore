@@ -62,18 +62,20 @@ namespace OmenCoreApp.Tests.ViewModels
         {
             public bool IsAvailable { get; set; }
             public int ApplyAndVerifyCallCount { get; private set; }
+            public bool BlockUntilCancelled { get; set; }
 
-            public Task<FanApplyResult> ApplyAndVerifyFanSpeedAsync(int fanIndex, int targetPercent, System.Threading.CancellationToken ct = default)
+            public async Task<FanApplyResult> ApplyAndVerifyFanSpeedAsync(int fanIndex, int targetPercent, System.Threading.CancellationToken ct = default)
             {
                 ApplyAndVerifyCallCount++;
-                return Task.FromResult(new FanApplyResult
+                if (BlockUntilCancelled) await Task.Delay(TimeSpan.FromSeconds(30), ct);
+                return new FanApplyResult
                 {
                     FanIndex = fanIndex,
                     RequestedPercent = targetPercent,
                     WmiCallSucceeded = true,
                     VerificationPassed = true,
                     ActualRpmAfter = 2200
-                });
+                };
             }
 
             public Task<FanApplyResult> ApplyWithEnhancedVerificationAsync(int fanIndex, int targetPercent, bool autoRevertOnFailure = true, System.Threading.CancellationToken ct = default)
@@ -389,6 +391,70 @@ namespace OmenCoreApp.Tests.ViewModels
             vm.SelectedPreset.Should().NotBeNull();
             vm.SelectedPreset!.Name.Should().Be("Custom");
             vm.SelectedPreset.IsBuiltIn.Should().BeFalse();
+        }
+
+        private static List<FanCurvePoint> SaveConfigWithOwnPreset(string lastPresetName)
+        {
+            var configService = new ConfigurationService();
+            var config = configService.Load();
+            var curve = new List<FanCurvePoint>
+            {
+                new() { TemperatureC = 41, FanPercent = 22 },
+                new() { TemperatureC = 63, FanPercent = 57 },
+                new() { TemperatureC = 88, FanPercent = 100 }
+            };
+            config.LastFanPresetName = lastPresetName;
+            config.CustomFanCurve = curve;
+            config.FanPresets.Add(new FanPreset { Name = "calibrated save", Mode = FanMode.Manual, Curve = curve });
+            configService.Save(config);
+            return curve;
+        }
+
+        [Theory]
+        [InlineData("calibrated save")]
+        [InlineData("Quiet")]
+        public async Task CustomCard_AppliesTheUsersPreset_AndAddsNoSecondOne(string lastPresetName)
+        {
+            // Discord, 8DCD: Quiet then Custom ran Quiet's four points and saved them as a new preset "Custom".
+            SaveConfigWithOwnPreset(lastPresetName);
+            var vm = CreateViewModel();
+            vm.FanPresets.Should().NotContain(p => p.Name == "Custom", "their preset must not come back as a copy");
+
+            vm.SelectPresetByNameNoApply("Quiet");
+            vm.ApplySavedCustomPresetCommand.Execute(null);
+            await WaitUntilAsync(() => vm.SelectedPreset?.Name == "calibrated save" && !vm.IsApplyingCustomCurve);
+
+            vm.CustomFanCurve.Select(p => p.TemperatureC).Should().Equal(41, 63, 88);
+            GetFanService(vm).ActivePresetName.Should().Be("calibrated save",
+                "\"Remember current state\" stores this name");
+            new ConfigurationService().Load().FanPresets.Should().NotContain(p => p.Name == "Custom");
+        }
+
+        [Fact]
+        public async Task ModeChosenDuringTheCurveCheck_IsAppliedInsteadOfSkipped()
+        {
+            SaveConfigWithOwnPreset("calibrated save");
+            var verification = new TestFanVerificationService { IsAvailable = true, BlockUntilCancelled = true };
+            var vm = CreateViewModel(verification);
+            var fanService = GetFanService(vm);
+            AddFanTelemetry(fanService);
+            vm.CurrentTemperature = 55;
+
+            var applying = ApplyCustomCurveAsync(vm);
+            await WaitUntilAsync(() => verification.ApplyAndVerifyCallCount > 0);
+            fanService.IsDiagnosticModeActive.Should().BeTrue();
+
+            vm.ApplyQuietModeCommand.Execute(null);
+            await applying;
+            await WaitUntilAsync(() => fanService.ActivePresetName == "Quiet");
+
+            fanService.ActivePresetName.Should().Be("Quiet");
+            vm.SelectedPreset!.Name.Should().Be("Quiet");
+        }
+
+        private static async Task WaitUntilAsync(Func<bool> condition)
+        {
+            for (var i = 0; i < 200 && !condition(); i++) await Task.Delay(25);
         }
 
         [Fact]

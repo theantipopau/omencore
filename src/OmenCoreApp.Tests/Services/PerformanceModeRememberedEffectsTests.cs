@@ -91,6 +91,23 @@ namespace OmenCoreApp.Tests.Services
             return service;
         }
 
+        [Theory]
+        [InlineData(true, "calibrated save")]
+        [InlineData(false, null)] // power source, rules and linked fans choose their own preset
+        public void SwitchingByName_UsesTheStoredMemory_OnlyWhenTheUserPickedTheMode(bool userPicked, string? expected)
+        {
+            var applier = new RecordingEffectApplier();
+            var service = BuildService(applier);
+            service.StoredModeLookup = name => name == "Balanced"
+                ? new PerformanceMode { Name = name, FanPresetName = "calibrated save" }
+                : null;
+
+            service.SetPerformanceMode("Default", applyRemembered: userPicked);
+
+            applier.LastMode?.FanPresetName.Should().Be(expected);
+            applier.ApplyCount.Should().Be(userPicked ? 1 : 0);
+        }
+
         private static PerformanceMode ModeWithRememberedSettings() => new()
         {
             Name = "Performance",

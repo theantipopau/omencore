@@ -98,6 +98,45 @@ namespace OmenCoreApp.Tests.ViewModels
                 logging);
         }
 
+        private sealed class FanOnlyEffectApplier(FanService fans) : IPerformanceModeEffectApplier
+        {
+            public PerformanceModeEffectResult Apply(PerformanceMode mode)
+            {
+                fans.ApplyPreset(new FanPreset
+                {
+                    Name = mode.FanPresetName!,
+                    Mode = FanMode.Manual,
+                    Curve = new() { new() { TemperatureC = 40, FanPercent = 30 }, new() { TemperatureC = 85, FanPercent = 100 } }
+                }, immediate: true);
+                return new PerformanceModeEffectResult();
+            }
+
+            public PerformanceModeEffectSnapshot? CaptureCurrentState() => null;
+        }
+
+        [Fact]
+        public void ModeCard_KeepsTheFanPresetTheModeRemembers()
+        {
+            // Discord, 8DCD: the Balanced card always put the fans back on Auto.
+            var vm = CreateViewModel(out var logging);
+            T Field<T>(string name) => (T)typeof(GeneralViewModel)
+                .GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(vm)!;
+            var fans = Field<FanService>("_fanService");
+            var modes = Field<PerformanceModeService>("_performanceModeService");
+            modes.EffectApplier = new FanOnlyEffectApplier(fans);
+            modes.StoredModeLookup = name => name == "Balanced"
+                ? new PerformanceMode { Name = name, FanPresetName = "calibrated save" }
+                : null;
+
+            vm.ApplyBalancedProfile();
+            fans.ActivePresetName.Should().Be("calibrated save");
+            vm.SelectedProfile.Should().Be("Balanced");
+
+            vm.ApplyPerformanceProfile();
+            fans.ActivePresetName.Should().Be("Performance", "nothing is remembered for this mode");
+            logging.Dispose();
+        }
+
         [Fact]
         public void SyncRuntimeState_UpdatesGeneralProfileFromConfirmedModes()
         {

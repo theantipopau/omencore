@@ -31,6 +31,8 @@ namespace OmenCore.ViewModels
         private double _currentCpuTemperature;
         private double _currentGpuTemperature;
         private bool _suppressApplyOnSelection;
+        private CancellationTokenSource? _curveVerificationCts;
+        private Action? _afterCurveVerification;
         private IEnumerable<FanCurvePoint>? _hoveredPresetCurve;
         private bool _isApplyingCustomCurve;
         private volatile bool _isApplyingConstantSpeed;
@@ -532,6 +534,7 @@ namespace OmenCore.ViewModels
         }
 
         public ICommand ApplyCustomCurveCommand { get; }
+        public ICommand ApplySavedCustomPresetCommand { get; }
         public ICommand SaveCustomPresetCommand { get; }
         public ICommand ImportPresetsCommand { get; }
         public ICommand ExportPresetsCommand { get; }
@@ -759,7 +762,7 @@ namespace OmenCore.ViewModels
                     return $"No calibration data stored for {_fanCalibrationModelName}. Run the wizard to build a duty-to-RPM map.";
                 }
 
-                return $"Calibration available for {calibration.ModelName} from {calibration.CreatedDate:g}. {calibration.FanCalibrations.Count} fan map(s) stored.";
+                return $"Calibration available for {calibration.ModelName} from {calibration.CreatedDate:g}. Measured: {string.Join(", ", calibration.FanCalibrations.Select(f => f.FanName))}.";
             }
         }
 
@@ -867,6 +870,7 @@ namespace OmenCore.ViewModels
             ImmediateApplyOnApply = _configService.Config.FanTransition.ApplyImmediatelyOnUserAction;
             
             ApplyCustomCurveCommand = new AsyncRelayCommand(async _ => await ApplyCustomCurveAsync(), _ => FanCurvesAvailable && !IsApplyingCustomCurve);
+            ApplySavedCustomPresetCommand = new AsyncRelayCommand(async _ => await ApplySavedCustomPresetAsync(), _ => FanCurvesAvailable);
 
             // Initialize transition values from config
             SmoothingDurationMs = _configService.Config.FanTransition.SmoothingDurationMs;
@@ -1493,6 +1497,15 @@ namespace OmenCore.ViewModels
 
             if (existing == null)
             {
+                // This curve is stored for every saved preset, not only for "Custom". Recreating "Custom" from it gave
+                // users a second copy of their own preset at each start.
+                var lastPresetName = _configService.Config.LastFanPresetName;
+                if (FanPresets.Any(p => !p.IsBuiltIn && p.Mode == FanMode.Manual) &&
+                    FanPresets.Any(p => p.Name.Equals(lastPresetName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return;
+                }
+
                 FanPresets.Add(new FanPreset
                 {
                     Name = "Custom",
@@ -1515,10 +1528,32 @@ namespace OmenCore.ViewModels
             _logging.Info($"Loaded last applied custom fan curve from config ({savedCurve.Count} points)");
         }
 
+        /// <summary>
+        /// The check after applying a curve takes the fans for several seconds. A fan choice made in that time was
+        /// skipped although its card already showed as selected. Ends the check and runs the choice once the fans
+        /// are free. False when something else, such as a diagnostics run, holds the fans.
+        /// </summary>
+        private bool DeferUntilCurveVerificationEnds(Action fanRequest)
+        {
+            if (_curveVerificationCts == null)
+            {
+                return false;
+            }
+
+            _afterCurveVerification = fanRequest;
+            _curveVerificationCts.Cancel();
+            return true;
+        }
+
         private void ApplyPreset(FanPreset preset)
         {
             if (_fanService.IsDiagnosticModeActive)
             {
+                if (DeferUntilCurveVerificationEnds(() => ApplyPreset(preset)))
+                {
+                    return;
+                }
+
                 _logging.Warn($"Skipped preset '{preset.Name}' apply request because fan diagnostics mode is active");
                 return;
             }
@@ -1614,6 +1649,10 @@ namespace OmenCore.ViewModels
             {
                 var config = _configService.Load();
                 config.LastFanPresetName = presetName;
+                if (FanPresets.Any(p => !p.IsBuiltIn && p.Name.Equals(presetName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    config.LastCustomFanPresetName = presetName;
+                }
                 _configService.Save(config);
                 _logging.Info($"💾 Last fan preset saved to config: {presetName}");
             }
@@ -1621,6 +1660,36 @@ namespace OmenCore.ViewModels
             {
                 _logging.Warn($"Failed to save last fan preset to config: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// The Custom card. With a built-in preset selected the editor holds that preset's curve, so applying the editor
+        /// ran e.g. the Quiet curve and stored it as a second preset named "Custom" (Discord, 8DCD).
+        /// </summary>
+        private async Task ApplySavedCustomPresetAsync()
+        {
+            if (SelectedPreset is not { IsBuiltIn: false } && ResolveSavedCustomPreset() is { } saved)
+            {
+                SelectPresetByNameNoApply(saved.Name);
+            }
+
+            if (_fanService.IsDiagnosticModeActive &&
+                DeferUntilCurveVerificationEnds(() => _ = ApplyCustomCurveAsync()))
+            {
+                return;
+            }
+
+            await ApplyCustomCurveAsync();
+        }
+
+        /// <summary>The saved curve used last, otherwise the first one the user named, otherwise any.</summary>
+        private FanPreset? ResolveSavedCustomPreset()
+        {
+            var saved = FanPresets.Where(p => p is { IsBuiltIn: false, Mode: FanMode.Manual, Curve.Count: >= 2 }).ToList();
+            var lastName = _configService.Config.LastCustomFanPresetName;
+            return saved.FirstOrDefault(p => p.Name.Equals(lastName, StringComparison.OrdinalIgnoreCase))
+                ?? saved.FirstOrDefault(p => !p.Name.Equals("Custom", StringComparison.OrdinalIgnoreCase))
+                ?? saved.FirstOrDefault();
         }
 
         private async Task ApplyCustomCurveAsync()
@@ -1649,7 +1718,8 @@ namespace OmenCore.ViewModels
 
             var customPreset = new FanPreset
             {
-                Name = "Custom",
+                // The name is what "Remember current state" stores, so it has to be the preset being edited.
+                Name = SelectedPreset is { IsBuiltIn: false, Mode: FanMode.Manual } edited ? edited.Name : "Custom",
                 Mode = FanMode.Manual,
                 Curve = CustomFanCurve.ToList(),
                 IsBuiltIn = true
@@ -1739,12 +1809,19 @@ namespace OmenCore.ViewModels
 
             var fanLease = _fanService.AcquireFanWriteLease("Curve verification");
             using var verificationCts = new CancellationTokenSource(CurveVerificationKickTimeout);
+            _curveVerificationCts = verificationCts;
             try
             {
                 for (int fanIndex = 0; fanIndex < fanCount; fanIndex++)
                 {
                     results.Add(await _fanVerificationService.ApplyAndVerifyFanSpeedAsync(fanIndex, targetPercent, verificationCts.Token));
+                    verificationCts.Token.ThrowIfCancellationRequested();
                 }
+            }
+            catch (OperationCanceledException) when (_afterCurveVerification != null)
+            {
+                _logging.Info($"[FanCurve] Ended the check for {sourceLabel} early: another fan mode was chosen");
+                return;
             }
             catch (OperationCanceledException)
             {
@@ -1754,8 +1831,11 @@ namespace OmenCore.ViewModels
             }
             finally
             {
+                _curveVerificationCts = null;
+                var next = _afterCurveVerification;
+                _afterCurveVerification = null;
                 fanLease.Dispose();
-                reapplyCurveAction();
+                (next ?? reapplyCurveAction)();
             }
 
             var passedCount = results.Count(r => r.VerificationPassed);
@@ -2210,6 +2290,7 @@ namespace OmenCore.ViewModels
         {
             if (_fanService.IsDiagnosticModeActive)
             {
+                if (DeferUntilCurveVerificationEnds(ApplyGamingMode)) return;
                 _logging.Warn("Skipped Gaming fan mode request because fan diagnostics mode is active");
                 return;
             }
@@ -2280,6 +2361,7 @@ namespace OmenCore.ViewModels
         {
             if (_fanService.IsDiagnosticModeActive)
             {
+                if (DeferUntilCurveVerificationEnds(ApplyQuietMode)) return;
                 _logging.Warn("Skipped Quiet fan mode request because fan diagnostics mode is active");
                 return;
             }
@@ -2300,6 +2382,7 @@ namespace OmenCore.ViewModels
         {
             if (_fanService.IsDiagnosticModeActive)
             {
+                if (DeferUntilCurveVerificationEnds(ApplyConstantSpeed)) return;
                 _logging.Warn("Skipped constant fan speed apply request because fan diagnostics mode is active");
                 return;
             }
@@ -2342,6 +2425,7 @@ namespace OmenCore.ViewModels
         {
             if (_fanService.IsDiagnosticModeActive)
             {
+                if (DeferUntilCurveVerificationEnds(() => ApplyFanMode(modeName))) return;
                 _logging.Warn($"Skipped quick fan mode '{modeName}' because fan diagnostics mode is active");
                 return;
             }
@@ -2367,6 +2451,8 @@ namespace OmenCore.ViewModels
         {
             if (_fanService.IsDiagnosticModeActive)
             {
+                if (DeferUntilCurveVerificationEnds(() => ApplyFanMode(modeName)))
+                    return ResolvePresetForModeName(modeName)?.Name;
                 _logging.Warn($"Skipped quick fan mode '{modeName}' because fan diagnostics mode is active");
                 return null;
             }

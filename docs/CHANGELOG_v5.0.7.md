@@ -30,6 +30,22 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
   refused as an error, and so was every reading after it. In the reporter's logs the temperature stayed at 81.1 °C for
   over two hours after a short peak, with the fans held to match. A quick rise of more than 18 °C could stick in the
   same way. The zone is now only checked against a current reading from another sensor.
+- **The Custom card ran the previous preset's curve and saved it as a new preset called "Custom"** (Discord, Victus 15
+  `8DCD`). After Quiet, for example, the curve editor still held the Quiet curve, so the fans stayed low. The card now
+  returns to the saved preset you used last. "Remember current state" stores that preset's own name instead of
+  "Custom", and an extra "Custom" copy of it is no longer created at each start. A copy that already exists stays in
+  the list; delete it if you do not need it.
+- **A fan mode chosen just after applying a custom curve was ignored** (Discord, same laptop). OmenCore checks a new
+  curve for several seconds, and any choice in that time was skipped although its card showed as selected. On the fan
+  page and with the fan hotkeys, your choice now ends the check and is applied.
+- **Modes did not use what you told them to remember** (Discord, same laptop). Only the list on the tuning page did. The
+  cards on the General page, the tray and the mode hotkeys ignored it, and the cards and tray profiles set their own fan
+  preset, such as Auto. They now apply the remembered settings first and use their own fan and GPU defaults only where
+  nothing is remembered. Switching by power source or by rule works as before.
+- **Fan calibration results were easy to lose.** They had to be saved with a separate button, calibrating the second
+  fan removed the first one's result, and "Clear Data" cleared nothing. A successful run is now saved automatically,
+  each fan is kept, and the page names the fans that have been measured. If a run is not saved because the laptop's
+  fan reading could not confirm the speeds, it says so.
 - **Fan cleaning failed with "Failed to enable max fan via EC Access"** (#299). It wrote to the embedded controller
   whenever the driver worked, even on boards whose fans are not controlled that way. Those boards now use the HP
   firmware command.

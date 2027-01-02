@@ -18,10 +18,10 @@ namespace OmenCore.Services
         private readonly string _calibrationDataPath;
         private Dictionary<string, FanModelCalibration> _calibrations = new();
 
-        public FanCalibrationStorageService(LoggingService logging)
+        public FanCalibrationStorageService(LoggingService logging, string? calibrationDataPath = null)
         {
             _logging = logging;
-            _calibrationDataPath = Path.Combine(
+            _calibrationDataPath = calibrationDataPath ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "OmenCore",
                 "fan-calibration.json"
@@ -53,10 +53,18 @@ namespace OmenCore.Services
         }
 
         /// <summary>
-        /// Store calibration data for a model.
+        /// Store calibration data for a model. Each run measures one fan, so the other fan's earlier result is kept.
         /// </summary>
         public async Task StoreCalibrationAsync(string modelId, FanModelCalibration calibration)
         {
+            if (_calibrations.TryGetValue(modelId, out var existing))
+            {
+                calibration.FanCalibrations = calibration.FanCalibrations
+                    .Concat(existing.FanCalibrations.Where(e => calibration.FanCalibrations.All(c => c.FanIndex != e.FanIndex)))
+                    .OrderBy(f => f.FanIndex)
+                    .ToList();
+            }
+
             _calibrations[modelId] = calibration;
             await SaveCalibrationsAsync();
             _logging.Info($"Stored fan calibration for model {modelId}: {calibration.FanCalibrations.Count} fans");
@@ -69,9 +77,8 @@ namespace OmenCore.Services
         public int GetCalibratedRpm(string modelId, int fanIndex, int targetPercent)
         {
             var calibration = GetCalibration(modelId);
-            if (calibration?.FanCalibrations != null && calibration.FanCalibrations.Count > fanIndex)
+            if (calibration?.FanCalibrations.FirstOrDefault(f => f.FanIndex == fanIndex) is { } fanCal)
             {
-                var fanCal = calibration.FanCalibrations[fanIndex];
                 return fanCal.GetExpectedRpm(targetPercent);
             }
 
@@ -85,9 +92,8 @@ namespace OmenCore.Services
         public int GetCalibratedPercent(string modelId, int fanIndex, int actualRpm)
         {
             var calibration = GetCalibration(modelId);
-            if (calibration?.FanCalibrations != null && calibration.FanCalibrations.Count > fanIndex)
+            if (calibration?.FanCalibrations.FirstOrDefault(f => f.FanIndex == fanIndex) is { } fanCal)
             {
-                var fanCal = calibration.FanCalibrations[fanIndex];
                 return fanCal.GetExpectedPercent(actualRpm);
             }
 
@@ -222,6 +228,7 @@ namespace OmenCore.Services
             catch (Exception ex)
             {
                 _logging.Error($"Failed to save fan calibrations: {ex.Message}", ex);
+                throw; // the wizard must not report "saved"
             }
         }
 

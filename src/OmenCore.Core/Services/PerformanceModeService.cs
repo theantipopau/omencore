@@ -60,6 +60,9 @@ namespace OmenCore.Services
         /// </summary>
         public IPerformanceModeEffectApplier? EffectApplier { get; set; }
 
+        /// <summary>Finds the user's stored mode by name, for what it remembers.</summary>
+        public Func<string, PerformanceMode?>? StoredModeLookup { get; set; }
+
         /// <summary>
         /// Event raised when a performance mode is applied (for UI synchronization).
         /// </summary>
@@ -554,7 +557,11 @@ namespace OmenCore.Services
         /// <summary>
         /// Set performance mode by name (for GeneralView quick profiles).
         /// </summary>
-        public void SetPerformanceMode(string modeName)
+        /// <param name="applyRemembered">
+        /// True when the user picked the mode: also applies what it remembers. Automatic switches (power source, rules,
+        /// linked fans) choose their own fan preset and leave this off.
+        /// </param>
+        public void SetPerformanceMode(string modeName, bool applyRemembered = false)
         {
             // Map common names to default modes
             PerformanceMode? mode = modeName.ToLowerInvariant() switch
@@ -584,6 +591,11 @@ namespace OmenCore.Services
                     GpuPowerLimitWatts = 100
                 }
             };
+
+            if (applyRemembered && StoredModeLookup?.Invoke(mode.Name) is { } stored)
+            {
+                mode.CopyRememberedEffectsFrom(stored);
+            }
 
             Apply(mode);
         }

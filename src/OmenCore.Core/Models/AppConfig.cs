@@ -271,6 +271,9 @@ namespace OmenCore.Models
         /// Last applied fan preset name for restoration on startup.
         /// </summary>
         public string? LastFanPresetName { get; set; }
+
+        /// <summary>The saved (not built-in) fan preset used last; the Custom card returns to it.</summary>
+        public string? LastCustomFanPresetName { get; set; }
         
         /// <summary>
         /// Custom fan curve points for unified fan control (non-independent mode).
