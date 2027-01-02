@@ -116,8 +116,11 @@ namespace OmenCore.ViewModels
             _selectedFanIndex = 0;
             // Off the startup thread: a fan level read takes about 0.33 s on boards using the legacy WMI path, and this
             // ran two of them before the window could appear.
-            _ = Task.Run(UpdateCurrentState);
+            _ = Task.Run(() => UpdateCurrentState(initialRead: true));
         }
+
+        /// <summary>Set once anything newer than the background read at startup has been asked for.</summary>
+        private volatile bool _newerStateRequested;
 
         /// <summary>
         /// Supplies the lighting service after the main hardware graph has been
@@ -130,11 +133,13 @@ namespace OmenCore.ViewModels
             OnPropertyChanged(nameof(IsRgbCheckAvailable));
         }
 
-        private void UpdateCurrentState()
+        private void UpdateCurrentState(bool initialRead = false)
         {
+            if (!initialRead) _newerStateRequested = true;
             try
             {
                 var (rpm, level, source) = _verifier.GetCurrentFanStateWithSource(SelectedFanIndex);
+                if (initialRead && _newerStateRequested) return;
                 CurrentRpm = rpm;
                 CurrentLevel = level;
                 RpmSourceDisplay = source switch
@@ -155,6 +160,7 @@ namespace OmenCore.ViewModels
 
         public async Task UpdateCurrentStateAsync(CancellationToken ct = default)
         {
+            _newerStateRequested = true;
             try
             {
                 var (avg, min, max) = await _verifier.GetStableFanRpmAsync(SelectedFanIndex, 3, ct);
