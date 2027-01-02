@@ -443,7 +443,7 @@ namespace OmenCore.Models
         public bool ReduceMotion { get; set; } = false;
 
         /// <summary>
-        /// UI language: "auto" (the language Windows is installed in), "en", "ru" or "tr".
+        /// UI language: "auto" (the language Windows is installed in), "en", "ru", "tr", "zh" or "es".
         ///
         /// Read once at startup, before the first window loads, because the shell's strings are
         /// resolved by <c>x:Static</c> as each view is parsed; changing it therefore takes effect on

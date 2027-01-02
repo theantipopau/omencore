@@ -47,7 +47,7 @@ namespace OmenCore.Services
             { "Aggressive", "Balanced", "Conservative", "OffPeakOnly", "Manual" };
 
         /// <summary>Languages the app actually ships. Unknown values fall back to "auto".</summary>
-        private static readonly string[] Languages = { "auto", "en", "ru", "tr" };
+        private static readonly string[] Languages = { "auto", "en", "ru", "tr", "zh", "es" };
 
         public static IReadOnlyList<ConfigIssue> Validate(AppConfig? config)
         {
