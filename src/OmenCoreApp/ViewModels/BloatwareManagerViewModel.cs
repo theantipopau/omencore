@@ -717,15 +717,26 @@ namespace OmenCore.ViewModels
 
         private async Task RestoreSelectedAsync()
         {
-            if (SelectedApp == null || !SelectedApp.CanRestore || IsProcessing) return;
+            var app = SelectedApp;
+            if (app == null || !app.CanRestore || IsProcessing) return;
 
             try
             {
                 IsProcessing = true;
-                SetStatusAction($"Restoring {SelectedApp.Name}");
-                await _service.RestoreAppAsync(SelectedApp);
+                SetStatusAction($"Restoring {app.Name}");
+                var restored = await _service.RestoreAppAsync(app);
                 UpdateCounts();
-                SetStatusDone($"Restored {SelectedApp.Name}");
+
+                if (restored)
+                {
+                    SetStatusDone($"Restored {app.Name}");
+                }
+                else
+                {
+                    SetStatusFailed(string.IsNullOrWhiteSpace(app.LastFailureReason)
+                        ? $"{app.Name} could not be restored"
+                        : $"{app.Name} could not be restored: {app.LastFailureReason}");
+                }
             }
             finally
             {

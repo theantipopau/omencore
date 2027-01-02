@@ -38,5 +38,16 @@ namespace OmenCoreApp.Tests.Services
             file.Should().Be(@"C:\Program Files\HP\uninst.exe");
             args.Should().Be("-remove");
         }
+
+        [Fact]
+        public void AppxInstallLocationQuery_SearchesByNameAndSelectsTheExactPackage()
+        {
+            // Get-AppxPackage -Name never matches a PackageFullName.
+            const string fullName = "Contoso.O'App_1.2.3.0_x64__8wekyb3d8bbwe";
+
+            BloatwareManagerService.BuildAppxInstallLocationQuery(fullName).Should().Be(
+                "(Get-AppxPackage -Name 'Contoso.O''App' | " +
+                "Where-Object PackageFullName -eq 'Contoso.O''App_1.2.3.0_x64__8wekyb3d8bbwe').InstallLocation");
+        }
     }
 }

@@ -1228,12 +1228,14 @@ namespace OmenCore.Services.BloatwareManager
 
             StatusChanged?.Invoke($"Restoring {app.Name}...");
             _logger.Info($"Attempting to restore: {app.Name}");
+            app.LastFailureReason = null;
 
             try
             {
                 if (!_backups.TryGetValue(app.PackageId, out var backup))
                 {
                     _logger.Warn($"No backup found for {app.Name}");
+                    app.LastFailureReason = "No backup was found for this item.";
                     return false;
                 }
 
@@ -1279,7 +1281,11 @@ namespace OmenCore.Services.BloatwareManager
 
         private async Task<bool> RestoreAppxPackageAsync(BloatwareBackup backup, BloatwareApp app, CancellationToken cancellationToken)
         {
-            if (string.IsNullOrEmpty(backup.ManifestPath)) return false;
+            if (string.IsNullOrEmpty(backup.ManifestPath))
+            {
+                app.LastFailureReason = "The package location was not saved before removal.";
+                return false;
+            }
 
             var psi = new ProcessStartInfo
             {
@@ -1293,7 +1299,10 @@ namespace OmenCore.Services.BloatwareManager
             if (process == null) return false;
 
             await WaitForProcessExitAsync(process, app, $"Restoring {app.Name}", cancellationToken);
-            return process.ExitCode == 0;
+            if (process.ExitCode == 0) return true;
+
+            app.LastFailureReason = "Windows could not register the package again. Its files may no longer be on this PC.";
+            return false;
         }
 
         private Task<bool> RestoreStartupItemAsync(BloatwareBackup backup, CancellationToken cancellationToken)
@@ -1605,12 +1614,21 @@ namespace OmenCore.Services.BloatwareManager
             SaveBackups();
         }
 
+        internal static string BuildAppxInstallLocationQuery(string packageFullName)
+        {
+            // Get-AppxPackage -Name does not match a PackageFullName, so search by name and then
+            // pick the exact package: one name can have several architectures installed.
+            var name = EscapePowerShellSingleQuotedString(packageFullName.Split('_')[0]);
+            var fullName = EscapePowerShellSingleQuotedString(packageFullName);
+            return $"(Get-AppxPackage -Name '{name}' | Where-Object PackageFullName -eq '{fullName}').InstallLocation";
+        }
+
         private async Task<string?> GetAppxManifestPathAsync(string packageFullName)
         {
             var psi = new ProcessStartInfo
             {
                 FileName = "powershell.exe",
-                Arguments = $"-NoProfile -Command \"(Get-AppxPackage '{packageFullName}').InstallLocation\"",
+                Arguments = $"-NoProfile -Command \"{BuildAppxInstallLocationQuery(packageFullName)}\"",
                 RedirectStandardOutput = true,
                 UseShellExecute = false,
                 CreateNoWindow = true
