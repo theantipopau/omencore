@@ -418,7 +418,7 @@ namespace OmenCore.ViewModels
 
                 // Set GPU Power Boost to Maximum for Performance profile
                 if (!RemembersGpuBoost && _systemControlViewModel?.GpuPowerBoostAvailable == true)
-                    _systemControlViewModel.GpuPowerBoostLevel = "Maximum";
+                    _systemControlViewModel.SelectAndApplyGpuPowerBoost("Maximum");
 
                 SyncFromConfirmedRuntime("Performance profile");
 
@@ -497,7 +497,7 @@ namespace OmenCore.ViewModels
 
                 // Set GPU Power Boost to Medium for Balanced profile
                 if (!RemembersGpuBoost && _systemControlViewModel?.GpuPowerBoostAvailable == true)
-                    _systemControlViewModel.GpuPowerBoostLevel = "Medium";
+                    _systemControlViewModel.SelectAndApplyGpuPowerBoost("Medium");
 
                 SyncFromConfirmedRuntime("Balanced profile");
 
@@ -539,7 +539,7 @@ namespace OmenCore.ViewModels
 
                 // Set GPU Power Boost to Minimum for Quiet profile
                 if (!RemembersGpuBoost && _systemControlViewModel?.GpuPowerBoostAvailable == true)
-                    _systemControlViewModel.GpuPowerBoostLevel = "Minimum";
+                    _systemControlViewModel.SelectAndApplyGpuPowerBoost("Minimum");
 
                 SyncFromConfirmedRuntime("Quiet profile");
 

@@ -3996,19 +3996,24 @@ namespace OmenCore.ViewModels
             }
         }
 
-        private void ApplyGpuPowerBoost()
+        /// <summary>
+        /// Selects a level and sends it to the firmware, for the General cards and tray profiles. They used to change
+        /// and save only the level shown, which the firmware first received at the next start (PR #302, Kenyi001).
+        /// </summary>
+        public void SelectAndApplyGpuPowerBoost(string level)
+        {
+            if (!GpuPowerBoostAvailable || !GpuPowerBoostLevels.Contains(level)) return;
+            GpuPowerBoostLevel = level;
+            // No EC fallback here: that experimental path stays behind the explicit Apply button.
+            if (_wmiBios?.IsAvailable == true) ApplyGpuPowerBoost(firmwareOnly: true);
+        }
+
+        private void ApplyGpuPowerBoost(bool firmwareOnly = false)
         {
             // Try WMI BIOS first (preferred)
             if (_wmiBios != null && _wmiBios.IsAvailable)
             {
-                var level = GpuPowerBoostLevel switch
-                {
-                    "Minimum" => HpWmiBios.GpuPowerLevel.Minimum,
-                    "Medium" => HpWmiBios.GpuPowerLevel.Medium,
-                    "Maximum" => HpWmiBios.GpuPowerLevel.Maximum,
-                    "Extended" => HpWmiBios.GpuPowerLevel.Extended3,
-                    _ => HpWmiBios.GpuPowerLevel.Medium
-                };
+                var level = HpWmiBios.ParseGpuPowerLevel(GpuPowerBoostLevel);
 
                 if (_wmiBios.SetGpuPower(level))
                 {
@@ -4063,6 +4068,13 @@ namespace OmenCore.ViewModels
                 }
             }
             
+            if (firmwareOnly)
+            {
+                GpuPowerBoostStatus = "Failed - the firmware refused this level";
+                _logging.Warn($"GPU Power Boost {GpuPowerBoostLevel}: the firmware refused the command");
+                return;
+            }
+
             // Fallback: Try OGH proxy
             if (_oghProxy != null && _oghProxy.Status.WmiAvailable)
             {

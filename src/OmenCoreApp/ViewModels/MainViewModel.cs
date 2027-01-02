@@ -1676,7 +1676,12 @@ namespace OmenCore.ViewModels
                 // No lighting capture: the only source was SelectedLightingProfile, which nothing in
                 // the UI changes, so every save recorded the first profile ("Omen Red") whatever the
                 // keyboard was showing, and switching modes then painted it (Discord, 5.0.3).
-                captureLightingProfileName: null);
+                captureLightingProfileName: null,
+                gpuBoostBlocked: () => ModelCapabilityDatabase.VictusBlocksGpuPowerBoost(_systemInfoService?.GetSystemInfo()),
+                gpuBoostApplied: level => Application.Current?.Dispatcher?.BeginInvoke(() =>
+                {
+                    if (_systemControl != null) _systemControl.GpuPowerBoostLevel = level;
+                }));
 
             // v3.7.0: Wire QuietSafetyMonitor events
             _quietSafetyMonitor.SafetyOverrideActivated += OnQuietSafetyOverrideActivated;
@@ -3636,7 +3641,7 @@ namespace OmenCore.ViewModels
                         // Sync GPU Power Boost level on UI thread (setter calls OnPropertyChanged)
                         if (gpuBoostLevel != null &&
                             string.IsNullOrWhiteSpace(_performanceModeService.CurrentMode?.GpuPowerBoostLevel) && _systemControl?.GpuPowerBoostAvailable == true)
-                            _systemControl.GpuPowerBoostLevel = gpuBoostLevel;
+                            _systemControl.SelectAndApplyGpuPowerBoost(gpuBoostLevel);
                         ShowHotkeyOsd("Profile", profile, "Tray");
                         PushEvent($"🎮 Profile: {profile} (fan: {confirmedFanMode})");
                     });

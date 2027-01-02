@@ -69,7 +69,7 @@ namespace OmenCoreApp.Tests.Hardware
             caps.FanZoneCount.Should().Be(2);
             caps.MaxFanLevel.Should().Be(55);
             caps.HasMuxSwitch.Should().BeFalse();
-            caps.SupportsGpuPowerBoost.Should().BeFalse();
+            caps.SupportsGpuPowerBoost.Should().BeTrue("the owner measured 80 / 115 / 140 W, PR #302");
             caps.HasFourZoneRgb.Should().BeTrue();
             caps.UserVerified.Should().BeFalse();
 

@@ -318,6 +318,20 @@ namespace OmenCoreApp.Tests.Services
             service.CaptureCurrentState().Should().BeNull("no applier means nothing can be captured");
         }
 
+        /// <summary>A level that never reached the firmware must not be reported as applied (PR #302).</summary>
+        [Fact]
+        public void GpuBoost_WithoutFirmwareSupport_IsReportedAsSkipped()
+        {
+            var logging = new LoggingService();
+            var fans = new FanService(new NullFanController(), TestThermals.NoHardware(), logging, new NotificationService(logging), 1000, new OmenCore.Services.Diagnostics.ResumeRecoveryDiagnosticsService());
+            var applier = new OmenCoreApp.Services.PerformanceModeEffectApplier(logging, fans, new DisplayService(logging), wmiBios: null, _ => null);
+
+            var result = applier.Apply(new PerformanceMode { Name = "Performance", GpuPowerBoostLevel = "Maximum" });
+
+            result.Applied.Should().BeEmpty();
+            result.Skipped.Should().ContainSingle().Which.Should().Contain("GPU boost 'Maximum'");
+        }
+
         [Fact]
         public void CloneAndCopyRememberedEffects_KeepTheBundleTogether()
         {

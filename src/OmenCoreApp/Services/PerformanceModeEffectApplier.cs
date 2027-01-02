@@ -29,6 +29,8 @@ namespace OmenCoreApp.Services
         private readonly Func<string, FanPreset?> _resolveFanPreset;
         private readonly Action<string>? _applyLightingProfile;
         private readonly Func<string?>? _captureLightingProfileName;
+        private readonly Func<bool>? _gpuBoostBlocked;
+        private readonly Action<string>? _gpuBoostApplied;
 
         public PerformanceModeEffectApplier(
             LoggingService logging,
@@ -37,7 +39,9 @@ namespace OmenCoreApp.Services
             HpWmiBios? wmiBios,
             Func<string, FanPreset?> resolveFanPreset,
             Action<string>? applyLightingProfile = null,
-            Func<string?>? captureLightingProfileName = null)
+            Func<string?>? captureLightingProfileName = null,
+            Func<bool>? gpuBoostBlocked = null,
+            Action<string>? gpuBoostApplied = null)
         {
             _logging = logging;
             _fanService = fanService;
@@ -46,6 +50,8 @@ namespace OmenCoreApp.Services
             _resolveFanPreset = resolveFanPreset;
             _applyLightingProfile = applyLightingProfile;
             _captureLightingProfileName = captureLightingProfileName;
+            _gpuBoostBlocked = gpuBoostBlocked;
+            _gpuBoostApplied = gpuBoostApplied;
         }
 
         public PerformanceModeEffectResult Apply(PerformanceMode mode)
@@ -140,9 +146,21 @@ namespace OmenCoreApp.Services
                 return;
             }
 
-            // The level feeds the fan curve maths on the next evaluation rather than being a
-            // standalone hardware write, so report it as a setting that was taken, not a write.
+            // Same rule as the page: no firmware answer, or a Victus without confirmed support, means no write.
+            if (_wmiBios?.IsAvailable != true || _gpuBoostBlocked?.Invoke() == true || _wmiBios.GetGpuPowerDetailed() == null)
+            {
+                result.Skipped.Add($"GPU boost '{level}' (not supported by this firmware)");
+                return;
+            }
+
+            if (!_wmiBios.SetGpuPower(HpWmiBios.ParseGpuPowerLevel(level)))
+            {
+                result.Failed.Add($"GPU boost '{level}'");
+                return;
+            }
+
             _fanService.GpuPowerBoostLevel = level;
+            _gpuBoostApplied?.Invoke(level);
             result.Applied.Add($"GPU boost '{level}'");
         }
 

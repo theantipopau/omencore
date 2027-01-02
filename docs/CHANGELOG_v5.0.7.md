@@ -46,6 +46,13 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
   cards on the General page, the tray and the mode hotkeys ignored it, and the cards and tray profiles set their own fan
   preset, such as Auto. They now apply the remembered settings first and use their own fan and GPU defaults only where
   nothing is remembered. Switching by power source or by rule works as before.
+- **GPU Power Boost chosen by a mode was shown but not sent to the laptop** (found by Kenyi001, PR #302). The General
+  cards, the tray profiles and modes that remember a level only changed the value on screen and the fan curve; the
+  firmware got it at the next start, if settings are restored at startup. The level is now sent right away, and only
+  where the firmware supports it. Pending confirmation on a laptop.
+- **OMEN 16-k0xxx (`8A4D`)**, from the owner's measurements (PR #302, Kenyi001): the CPU temperature comes from the CPU's
+  own sensor, because the firmware value is a shared zone that stayed at 46-53 °C with the CPU at 65-95 °C, and GPU Power
+  Boost is listed as supported (80, 115 and 140 W).
 - **Fan calibration results were easy to lose.** They had to be saved with a separate button, calibrating the second
   fan removed the first one's result, and "Clear Data" cleared nothing. A successful run is now saved automatically,
   each fan is kept, and the page names the fans that have been measured. If a run is not saved because the laptop's

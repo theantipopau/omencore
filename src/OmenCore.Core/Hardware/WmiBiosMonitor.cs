@@ -1556,7 +1556,10 @@ namespace OmenCore.Hardware
                    // GitHub #274: OMEN 15-en1xxx (88D2, BIOS F.30) answers 39 on all four WMI temperature indices.
                    // Each time the worker read hiccuped, authority fell back to that stuck value, and thermal
                    // protection read ~44 C for the last three minutes before a Windows thermal shutdown.
-                   model.Contains("15-en1", StringComparison.OrdinalIgnoreCase);
+                   model.Contains("15-en1", StringComparison.OrdinalIgnoreCase) ||
+                   // PR #302 (owner, board 8A4D, BIOS F.29): the WMI value is a shared zone at 46-53 C while the
+                   // i7-12700H die is at 65-95 C, too warm for the implausibly-low check to catch.
+                   model.Contains("16-k0", StringComparison.OrdinalIgnoreCase);
         }
 
         private bool _loadFallbackLogged;

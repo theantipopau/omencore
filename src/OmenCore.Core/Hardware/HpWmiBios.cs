@@ -1589,6 +1589,15 @@ namespace OmenCore.Hardware
             }
         }
 
+        /// <summary>The firmware level for a name shown in the interface; unknown names mean Medium.</summary>
+        public static GpuPowerLevel ParseGpuPowerLevel(string? name) => name switch
+        {
+            "Minimum" => GpuPowerLevel.Minimum,
+            "Maximum" => GpuPowerLevel.Maximum,
+            "Extended" => GpuPowerLevel.Extended3,
+            _ => GpuPowerLevel.Medium
+        };
+
         /// <summary>
         /// Set GPU power preset.
         /// OmenMon: Cmd.Default, 0x22

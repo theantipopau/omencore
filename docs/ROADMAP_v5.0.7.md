@@ -58,8 +58,10 @@ Linux QA now starts the GUI with an unreadable settings file and fails above 400
 
 ## 3. Not in this cycle
 
-- PR #303's other changes (storage sensors off, longer stale and connect timeouts, watchdog changes) and PR #302 (8A4D
-  data is useful, but it also changes the Performance curve on every board and adds an ungated GPU boost write).
+- PR #303's other changes (storage sensors off, longer stale and connect timeouts, watchdog changes) and the rest
+  of PR #302: the changed Performance curve (every board), the thermal policy fallback and `UserVerified` for `8A4D` (no
+  before/after measurement). Taken from it: the `8A4D` GPU boost and CPU temperature source, and the finding that a
+  mode's GPU boost level never reached the firmware, now written behind the same support check as the page.
 - Translations: PR #294 (pkq66882) already covers the whole UI, with about 3,980 texts in English, Chinese, Russian and
   Turkish. A second set of translations would only collide with it. Against this branch it conflicts in 19 files, about
   130 places, mostly from the 5.0.6 UI pass. It should be merged at the start of a minor version, not in a fix release.
