@@ -165,6 +165,24 @@ namespace OmenCoreApp.Tests.Hardware
                 .Should().Be(expected);
         }
 
+        [Theory]
+        // #306 8DCD: the zone is the only sensor in use, so a fast change is the CPU, not an outlier.
+        [InlineData(66.1, 81.1, 81.1, false, false, true)]
+        [InlineData(66.1, 81.1, 81.1, false, true, true)]
+        [InlineData(95.1, 55.1, 55.1, false, false, true)]
+        // A worker reading that is no longer renewed must not lock the zone out either.
+        [InlineData(60.1, 95.0, 97.1, false, false, true)]
+        // Another sensor's current reading still rejects a zone that disagrees (#198, #279 8BBE).
+        [InlineData(27.9, 68.0, 27.9, false, true, false)]
+        [InlineData(27.9, 44.0, 27.9, true, false, false)]
+        public void ZoneIsOnlyComparedWithAnotherSensor(
+            double acpiTemp, double cached, double lastAcpi, bool firmwareRead, bool workerRecent, bool expected)
+        {
+            var comparison = WmiBiosMonitor.AcpiComparisonTemperature(cached, lastAcpi, firmwareRead, workerRecent);
+
+            ShouldAccept(acpiTemp, comparison, isFrozen: false, lastAcpiReading: lastAcpi).Should().Be(expected);
+        }
+
         [Fact]
         public void NoCachedTemperatureYet_AnyReadingIsAccepted()
         {

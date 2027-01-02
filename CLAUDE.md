@@ -37,7 +37,7 @@ dotnet test OmenCore.sln                       # full suite, ~7 min; run in back
 dotnet test src/OmenCoreApp.Tests/OmenCoreApp.Tests.csproj --filter "FullyQualifiedName~DeviceCapabilitiesTests"
 ```
 
-- The full suite must stay green before every push (last known, 2027-01-02: 2327 App tests + 97 Linux tests).
+- The full suite must stay green before every push (last known, 2027-01-02: 2333 App tests + 97 Linux tests).
 - Build should be 0 warnings / 0 errors.
 - Tests that touch config use `[Collection("Config Isolation")]` and `OMENCORE_CONFIG_DIR` temp dirs.
 - Shell is Windows (Git Bash / PowerShell). Repo root is `E:\OmenCore\omencore`.

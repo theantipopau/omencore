@@ -58,8 +58,8 @@ unless it says otherwise.
 | #34 | the feature exists (Settings, Power Automation); no reply since October |
 | #192 | the updater's hash error was fixed in September; no reply since |
 
-**New since 2026-12-26:** #306 (Victus 15-fa2082WM `8DCD`: CPU temperature and fan speed stop updating; exports attached, not
-read yet), PR #304 (Spanish), PR #305 (bloatware restore result).
+**New since 2026-12-26:** #306 (Victus 15-fa2082WM `8DCD`: CPU temperature and fan speed stop updating; cause found in
+the exports and fixed for 5.0.7, ask for a retest after release), PR #304 (Spanish), PR #305 (bloatware restore result).
 
 **Can be merged into one tracking issue** (Linux: `hp-wmi` does not list the board, nothing OmenCore can write to):
 #219 (keep), #28, #76, #84, #99. #242 and #256 (languages) can follow PR #294.

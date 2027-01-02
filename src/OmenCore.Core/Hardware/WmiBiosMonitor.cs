@@ -966,11 +966,16 @@ namespace OmenCore.Hardware
                         if (acpiTemp > 0 && acpiTemp < 110)
                         {
                             var isUnchangedFrozenValue = _cpuTempFrozen && Math.Abs(acpiTemp - _lastAcpiCpuTempReading) < 0.1;
+                            var comparisonTemp = AcpiComparisonTemperature(
+                                _cachedCpuTemp,
+                                _lastAcpiCpuTempReading,
+                                primaryCpuAuthoritySource != null,
+                                IsRecentWorkerCpuTemperatureUsable(_lastWorkerCpuTempReading, _lastWorkerCpuTempReadingUtc, DateTime.UtcNow));
                             if (!AcpiZoneMayTakeCpuAuthority(_acpiZoneConfirmed, primaryCpuAuthoritySource != null ? _cachedCpuTemp : 0))
                             {
                                 _logging?.Debug($"[WmiBiosMonitor] Ignoring unconfirmed ACPI zone {acpiTemp:F1}°C for CPU authority (current {_cachedCpuTemp:F1}°C)");
                             }
-                            else if (!ShouldAcceptAcpiCpuReading(acpiTemp, _cachedCpuTemp, _cpuTempFrozen, _lastAcpiCpuTempReading, MaxAcpiDeltaFromWmiC))
+                            else if (!ShouldAcceptAcpiCpuReading(acpiTemp, comparisonTemp, _cpuTempFrozen, _lastAcpiCpuTempReading, MaxAcpiDeltaFromWmiC))
                             {
                                 _logging?.Debug($"[WmiBiosMonitor] Ignoring ACPI CPU outlier {acpiTemp:F1}°C (current {_cachedCpuTemp:F1}°C){(isUnchangedFrozenValue ? " - still the frozen value" : "")}");
                             }
@@ -2815,6 +2820,24 @@ namespace OmenCore.Hardware
         }
 
         internal const double MaxAcpiCoolerThanCachedC = 10.0;
+
+        /// <summary>
+        /// The temperature a new zone reading is checked against; 0 when no other sensor supplied one.
+        /// GitHub #306 (8DCD, WMI temperature always 0): the zone was compared with its own previous reading, so
+        /// one drop of more than 10 C between two polls rejected every later reading. The CPU temperature then
+        /// stayed at 81.1 C for over two hours, and the fan curve with it.
+        /// </summary>
+        internal static double AcpiComparisonTemperature(
+            double cachedCpuTemp, double lastAcpiReading, bool firmwareReadThisPoll, bool workerReadingRecent)
+        {
+            if (firmwareReadThisPoll)
+            {
+                return cachedCpuTemp;
+            }
+
+            var cachedIsZoneReading = Math.Abs(cachedCpuTemp - lastAcpiReading) < 0.1;
+            return cachedIsZoneReading || !workerReadingRecent ? 0 : cachedCpuTemp;
+        }
 
         // Real HP ACPI thermal zone names vary by board and are not a documented contract, but
         // these substrings have shown up identifying the CPU zone across multiple models.

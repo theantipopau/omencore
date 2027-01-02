@@ -24,6 +24,12 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
   `8DD0`). The firmware reading froze, the CPU's own sensor took over, and the firmware reading came back as soon as it
   moved. After three freezes in a session the CPU's own sensor is now read first, and the firmware reading is
   only used when that sensor does not answer.
+- **CPU temperature and fan speed could stay at one value for hours** (#306, Victus 15-fa2xxx `8DCD`; the rule came
+  with 5.0.5). On laptops whose firmware reports no CPU temperature, OmenCore reads a Windows thermal zone. Each new
+  reading was checked against the zone's own previous one, and a drop of more than 10 °C between two readings was
+  refused as an error, and so was every reading after it. In the reporter's logs the temperature stayed at 81.1 °C for
+  over two hours after a short peak, with the fans held to match. A quick rise of more than 18 °C could stick in the
+  same way. The zone is now only checked against a current reading from another sensor.
 - **Fan cleaning failed with "Failed to enable max fan via EC Access"** (#299). It wrote to the embedded controller
   whenever the driver worked, even on boards whose fans are not controlled that way. Those boards now use the HP
   firmware command.
