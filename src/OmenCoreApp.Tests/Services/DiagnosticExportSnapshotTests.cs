@@ -60,8 +60,8 @@ namespace OmenCoreApp.Tests.Services
                 }
             };
             public bool ApplyMaxCooling() {  return true; }
-            public void ApplyAutoMode() { }
-            public void ApplyQuietMode() { }
+            public bool ApplyAutoMode() => true;
+            public bool ApplyQuietMode() => true;
             public bool ResetEcToDefaults() => true;
             public bool ApplyThrottlingMitigation() => true;
             public bool VerifyMaxApplied(out string details) { details = "ok"; return true; }

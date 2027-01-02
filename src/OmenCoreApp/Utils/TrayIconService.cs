@@ -633,9 +633,9 @@ namespace OmenCore.Utils
                 
                 var fan1Rpm = _latestSample.Fan1Rpm;
                 var fan2Rpm = _latestSample.Fan2Rpm;
-                var fanLine = fan2Rpm > 0 
-                    ? $"CPU Fan: {fan1Rpm} · GPU Fan: {fan2Rpm} RPM" 
-                    : (fan1Rpm > 0 ? $"Fan: {fan1Rpm} RPM" : "Fan: —");
+                // Boards without a tachometer report the commanded level times 100.
+                var fanSpeedIsEstimated = _latestSample.Fan1RpmSource == RpmSource.Estimated || _latestSample.Fan2RpmSource == RpmSource.Estimated;
+                var fanLine = FanRpmEstimateDisplay.TrayFanLine(fan1Rpm, fan2Rpm, fanSpeedIsEstimated);
                     
                 var gpuPower = _latestSample.GpuPowerWatts;
                 var gpuPowerDisplay = gpuPower > 0 ? $" · {gpuPower:F0}W" : "";
@@ -668,9 +668,12 @@ namespace OmenCore.Utils
                 SetMenuHeaderIfChanged(_monitoringHealthMenuItem, BuildMonitoringHealthHeaderText(_monitoringHealth));
                 SetMenuHeaderIfChanged(_ramMenuItem, $"RAM: {memUsedGb:F1}/{memTotalGb:F1} GB ({memPercent:F0}%)");
 
+                // The menu header gets the same wording as the tooltip: "RPM", or the estimate
+                // wording where the board has no tachometer.
+                var fanRpmUnit = FanRpmEstimateDisplay.FanRpmCaption(fanSpeedIsEstimated);
                 var fanRpmStr = fan2Rpm > 0
-                    ? $"CPU {fan1Rpm} · GPU {fan2Rpm} RPM"
-                    : (fan1Rpm > 0 ? $"{fan1Rpm} RPM" : "—");
+                    ? $"CPU {fan1Rpm} · GPU {fan2Rpm} {fanRpmUnit}"
+                    : (fan1Rpm > 0 ? $"{fan1Rpm} {fanRpmUnit}" : "—");
                 SetMenuHeaderIfChanged(_fanStatusMenuItem, $"Fan: {_currentFanMode} · {fanRpmStr}");
 
                 if (_batteryMenuItem != null)

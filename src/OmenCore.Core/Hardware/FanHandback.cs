@@ -54,7 +54,22 @@ namespace OmenCore.Hardware
                     logging?.Warn("Fan hand-back: the firmware refused both the Max clear and the Default mode write.");
                 }
 
-                return restored;
+                // A single clear can be accepted while the firmware latch stays set (8F1C
+                // 5.0.3 log). Read the flag back and give it one more Default+clear attempt;
+                // an unreadable flag is not treated as a failure.
+                var flagAfter = wmi.GetFanMax();
+                if (flagAfter == true)
+                {
+                    logging?.Warn("Fan hand-back: Max flag still set after the first clear; retrying with Default + clear.");
+                    wmi.SetFanMode(HpWmiBios.FanMode.Default);
+                    System.Threading.Thread.Sleep(100);
+                    wmi.SetFanMax(false);
+                    System.Threading.Thread.Sleep(150);
+                    flagAfter = wmi.GetFanMax();
+                }
+
+                logging?.Info($"Fan hand-back: firmware Max flag after hand-back = {(flagAfter.HasValue ? (flagAfter.Value ? "set" : "clear") : "n/a")}");
+                return restored && flagAfter != true;
             }
             catch (Exception ex)
             {

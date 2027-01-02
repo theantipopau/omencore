@@ -614,9 +614,16 @@ namespace OmenCore.ViewModels
                 var cpuFan = _fanService.FanTelemetry.Count > 0 ? FormatFanRpmForChip(_fanService.FanTelemetry[0]) : "--";
                 var gpuFan = _fanService.FanTelemetry.Count > 1 ? FormatFanRpmForChip(_fanService.FanTelemetry[1]) : "--";
 
-                return string.Equals(cpuFan, "--", StringComparison.Ordinal) && string.Equals(gpuFan, "--", StringComparison.Ordinal)
-                    ? "-- RPM"
-                    : $"{cpuFan}/{gpuFan}";
+                if (string.Equals(cpuFan, "--", StringComparison.Ordinal) && string.Equals(gpuFan, "--", StringComparison.Ordinal))
+                {
+                    return "-- RPM";
+                }
+
+                // A board without a tachometer reports the commanded level times 100: the chip
+                // has room for a tilde only, the same mark the fan page and the tray use.
+                var estimated = _fanService.FanTelemetry.Any(t =>
+                    t.RpmSource == RpmSource.Estimated && t.RpmState != TelemetryDataState.Unavailable);
+                return (estimated ? "~" : "") + $"{cpuFan}/{gpuFan}";
             }
         }
         
@@ -658,14 +665,7 @@ namespace OmenCore.ViewModels
             : "--";
 
         private static string FormatFanRpmForSummary(FanTelemetry telemetry)
-        {
-            if (telemetry.RpmState == TelemetryDataState.Unavailable)
-            {
-                return "RPM unavailable (fan responding)";
-            }
-
-            return $"{telemetry.SpeedRpm} RPM";
-        }
+            => FanRpmEstimateDisplay.FanRpmText(telemetry);
 
         private static string FormatFanRpmForChip(FanTelemetry telemetry)
         {
