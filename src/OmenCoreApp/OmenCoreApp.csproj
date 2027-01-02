@@ -25,7 +25,7 @@
     <Resource Include="Assets\\OmenCore.ico" />
     <Resource Include="Assets\\logo-small.png" />
     <Resource Include="Assets\\omen.png" />
-    <Resource Include="Assets\\omen-alt.png" />
+    <Resource Include="Assets\\spectre.png" />
     <Resource Include="Assets\\corsair.png" />
     <Resource Include="Assets\\logitechg.png" />
     <Resource Include="Assets\\amd.png" />

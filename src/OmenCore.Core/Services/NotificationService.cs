@@ -22,8 +22,6 @@ namespace OmenCore.Services
         private bool _showTemperatureWarnings = true;
         private bool _showUpdateNotifications = true;
         
-        private readonly string _altIconPath;
-
         public bool IsEnabled
         {
             get => _isEnabled;
@@ -65,10 +63,6 @@ namespace OmenCore.Services
         {
             _logging = logging;
 
-            // Get icon paths
-            var appDir = AppDomain.CurrentDomain.BaseDirectory;
-            _altIconPath = Path.Combine(appDir, "Assets", "omen-alt.png");
-
             // Opt-out for automated runs. ThermalProtectionTests constructs a real NotificationService
             // and drives the thermal check with a mock 95 C, so running the suite fires genuine Windows
             // emergency-temperature toasts on the developer's own machine - alarming, and about
@@ -101,11 +95,6 @@ namespace OmenCore.Services
                     .AddText($"Applied profile: {profileName}")
                     .SetToastDuration(ToastDuration.Short);
                 
-                if (File.Exists(_altIconPath))
-                {
-                    builder.AddAppLogoOverride(new Uri(_altIconPath), ToastGenericAppLogoCrop.Circle);
-                }
-
                 builder.Show();
                 AddInfo("Game Profile Activated", $"{gameName}: {profileName}");
                 _logging.Info($"Notification: Game profile '{profileName}' activated for '{gameName}'");
