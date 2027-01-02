@@ -38,14 +38,18 @@ unless it says otherwise.
 - Translations: PR #294 (pkq66882) already covers the whole UI, with about 3,980 texts in English, Chinese, Russian and
   Turkish. A second set of translations would only collide with it. Against this branch it conflicts in 19 files, about
   130 places, mostly from the 5.0.6 UI pass. It should be merged at the start of a minor version, not in a fix release.
-- Repository settings: Dependabot alerts and protection of `main` are still off (owner's decision).
+- Repository settings: Dependabot alerts and protection of `main` (no force push, no deletion) are on.
+- Precompiled code (ReadyToRun), measured 2027-01-02: no gain beyond the noise on the development PC, 24 MB larger
+  program file and 13 MB more memory. Not used.
+- Time before the first line of our code is 1 to 13 s in the field exports. The single-file package is a possible
+  cause, not measured on a cold start yet.
 - Carried: #272, `docs/DESIGN_FAN_WRITE_LEASE.md`, signing.
 
 ## 4. Open issues, 2026-12-26
 
 53 issues were open. Closing or commenting needs the owner's go-ahead.
 
-**Ready to close**
+**Closed since**
 
 | Issue | Why |
 |---|---|
@@ -53,6 +57,9 @@ unless it says otherwise.
 | #215 | 88F7 verified 6/6 and recorded in the 5.0.1 changelog; the undervolt question can be its own issue |
 | #34 | the feature exists (Settings, Power Automation); no reply since October |
 | #192 | the updater's hash error was fixed in September; no reply since |
+
+**New since 2026-12-26:** #306 (Victus 15-fa2082WM `8DCD`: CPU temperature and fan speed stop updating; exports attached, not
+read yet), PR #304 (Spanish), PR #305 (bloatware restore result).
 
 **Can be merged into one tracking issue** (Linux: `hp-wmi` does not list the board, nothing OmenCore can write to):
 #219 (keep), #28, #76, #84, #99. #242 and #256 (languages) can follow PR #294.

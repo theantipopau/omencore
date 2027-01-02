@@ -40,6 +40,20 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
   `8E35`). OmenCore already left the GPU alone while it slept, but read it again as soon as it woke. It now waits until
   the GPU has been awake for 5 seconds, so GPU readings start up to 5 seconds after a real wake. If the
   GPU still wakes this often, another program is the cause.
+- **The sidebar temperatures stopped updating after you opened the Monitoring page.** Leaving that page switched off
+  the data that the sidebar and the Diagnostics page also show, so they kept the last value until Monitoring was opened
+  again. In one export 4,969 of 5,073 readings were dropped this way. The fan curve was not affected.
+- **The hardware worker was stopped and started again every five minutes** (since 5.0.6). The new "Hand the fans back"
+  task runs every five minutes, and when it ended it also stopped the worker of the running OmenCore. Each restart
+  scans the hardware again, and readings are missing for a moment. Opening OmenCore a second time did the same.
+
+## Lighter in the background
+
+- **Dashboard data is no longer prepared while the window is hidden.** If the Monitoring page had never been opened, it
+  was updated with every reading, plus once a second, for the whole session, also in the tray.
+- **The graphics device is released while OmenCore is in the tray**, and taken again when you open the window. In a
+  test window this lowered private memory from 101 MB to 72 MB; the saving depends on the graphics driver.
+- Dragging a point in the fan curve editor no longer draws a separate shadow for every point.
 
 ## Added
 

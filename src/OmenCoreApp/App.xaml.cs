@@ -24,6 +24,9 @@ namespace OmenCore
     {
         private static Mutex? _singleInstanceMutex;
 
+        /// <summary>False for a short helper run (--watchdog, --restore-fans, a second launch).</summary>
+        private bool _isMainInstance;
+
         // Global\ so two sessions (RDP, fast user switch) cannot both drive the fans. A
         // session-local mutex gave each session its own copy, so a second controller could write
         // the same EC/WMI registers underneath the first. Only one process may own the hardware.
@@ -135,9 +138,27 @@ namespace OmenCore
         /// </summary>
         public static void EnableSoftwareRendering()
         {
+            _softwareRenderingRequired = true;
             System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
             Logging.Info("Software rendering enabled (RTSS compatibility mode)");
         }
+
+        private static bool _softwareRenderingRequired;
+
+        /// <summary>
+        /// Lets go of the graphics device while the main window is in the tray, where nothing is drawn with it.
+        /// Measured with a test window: 101 MB private memory down to 72 MB.
+        /// </summary>
+        private static void SetRenderModeForWindow(bool visible)
+        {
+            System.Windows.Media.RenderOptions.ProcessRenderMode =
+                RenderModeForWindow(visible, _softwareRenderingRequired);
+        }
+
+        internal static System.Windows.Interop.RenderMode RenderModeForWindow(bool visible, bool softwareRequired) =>
+            visible && !softwareRequired
+                ? System.Windows.Interop.RenderMode.Default
+                : System.Windows.Interop.RenderMode.SoftwareOnly;
 
         private static bool IsRtssRunning()
         {
@@ -235,7 +256,8 @@ namespace OmenCore
                 Shutdown();
                 return;
             }
-            
+
+            _isMainInstance = true;
             base.OnStartup(e);
             Logging.Initialize();
             StartupTimeline.Sink = message => Logging.Info(message);
@@ -875,6 +897,7 @@ namespace OmenCore
                     }
 
                     mainViewModel.UpdateMonitoringVisibilityCadence(active, trayOnly);
+                    SetRenderModeForWindow(win?.IsVisible == true);
                 }
 
                 if (mainViewModel.FanService != null)
@@ -1392,6 +1415,16 @@ namespace OmenCore
 
         protected override void OnExit(ExitEventArgs e)
         {
+            // A helper run started nothing, so it must stop nothing. The fan watchdog task runs every five
+            // minutes, and the worker stop below finds the worker by name: it ended the running app's worker
+            // each time, which was then started again.
+            if (!_isMainInstance)
+            {
+                Logging.Dispose();
+                base.OnExit(e);
+                return;
+            }
+
             _sessionSentinel?.MarkExitStarted();
             // The fans go back to BIOS control in MainViewModel.Dispose below (FanService.Dispose).
             Logging.Info("OmenCore shutting down (restoring fans to auto control)...");

@@ -693,14 +693,8 @@ namespace OmenCore.Controls
                     Stroke = Brushes.White,
                     StrokeThickness = 2,
                     Cursor = Cursors.Hand,
-                    Tag = point,
-                    Effect = new System.Windows.Media.Effects.DropShadowEffect
-                    {
-                        Color = Colors.Black,
-                        BlurRadius = 4,
-                        Opacity = 0.4,
-                        ShadowDepth = 1
-                    }
+                    Tag = point
+                    // No DropShadowEffect: every drag step rebuilds all points, each with its own off-screen render.
                 };
                 
                 Canvas.SetLeft(ellipse, canvasPoint.X - PointRadius);

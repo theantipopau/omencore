@@ -237,8 +237,13 @@ namespace OmenCore.Controls
         {
             var window = Application.Current?.MainWindow;
             bool minimized = window?.WindowState == WindowState.Minimized;
+            var wasSuppressed = _chartsSuppressed;
             _chartsSuppressed = minimized || !this.IsVisible;
-            _dashboardViewModel?.SetTelemetryProjectionEnabled(!_chartsSuppressed);
+            if (wasSuppressed && !_chartsSuppressed)
+            {
+                // Shown again: refresh now instead of showing old values until the next sample.
+                _ = RunOnUiAsync(HandleMonitoringSignalAsync);
+            }
         }
 
         private void HardwareMonitoringDashboard_Unloaded(object sender, RoutedEventArgs e)
@@ -249,8 +254,6 @@ namespace OmenCore.Controls
                 _stateChangeSubscribed = false;
             }
 
-            _dashboardViewModel?.SetTelemetryProjectionEnabled(false);
-            
             // Unsubscribe from PropertyChanged to prevent memory leaks
             if (_mainViewModel != null)
             {

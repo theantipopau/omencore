@@ -218,6 +218,7 @@ namespace OmenCore.ViewModels
         }
 
         private DashboardViewModel? _dashboard;
+        private bool _uiWindowActive = true;
         public DashboardViewModel? Dashboard
         {
             get
@@ -237,6 +238,7 @@ namespace OmenCore.ViewModels
                     CurrentPerformanceMode = confirmedPerformanceMode;
                     CurrentFanMode = confirmedFanMode;
                     _dashboard.ModeLinkStatus = FanPerformanceLinkStatus;
+                    _dashboard.SetTelemetryProjectionEnabled(_uiWindowActive);
                     OnPropertyChanged(nameof(Dashboard));
                 }
                 return _dashboard;
@@ -981,6 +983,10 @@ namespace OmenCore.ViewModels
 
         public void UpdateMonitoringVisibilityCadence(bool uiWindowActive, bool trayOnly)
         {
+            // The sidebar and the Diagnostics page show this data on every tab, so the window decides, not a tab.
+            _uiWindowActive = uiWindowActive;
+            _dashboard?.SetTelemetryProjectionEnabled(uiWindowActive);
+
             var coordinator = _pollingCoordinator;
             if (coordinator == null)
             {
