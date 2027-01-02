@@ -21,6 +21,31 @@ unless it says otherwise.
 | #299 | 8DD0 | the worker polled the GPU on every short wake | `GpuPowerStateProbe.IsAsleepOrJustWoke`: telemetry waits for 5 s awake |
 | review | - | no accessible names on four views | names added; `AccessibleNamesTests` keeps them |
 
+### Background work, sensors and motion (2027-01-02)
+
+Ten improvements from a review of the sensor, resource and interface code. None has run on HP hardware yet.
+
+| Item | Where | Checked |
+|---|---|---|
+| Sensor retry with back-off | `SensorRetry`, `WmiBiosMonitor` | unit tests |
+| Worker asked when no CPU temperature source answers | `WmiBiosMonitor` | code only |
+| Native memory, clock, load and battery reads | `NativeSystemStatus` | unit tests; clock equals the WMI value on the development PC |
+| Worker poll pacing (1 s, 3 s, 30 s) | `WorkerPollPacing` | unit tests |
+| Icons at display size, eight unused files removed | `Assets` | about 30 MB less decoded, calculated from the dimensions |
+| `DOTNET_GCgen0size` = 4 MB for the worker | `HardwareWorkerClient` | benchmark: 105 to 60 MB private. Concurrent GC off and ConserveMemory=5 did not help and were left out |
+| Aggressive collection 5 s after hiding the window | `App.ReturnMemoryWhenHidden` | not measured in the app |
+| "Fan levels set" at Info only on a change | `HpWmiBios.SetFanLevel` | 1218 of 2549 lines in one export |
+| State transitions | `Utils/Motion.cs`, `ModernStyles.xaml` | rendered off screen, including a reversal halfway |
+| Idle page preparation | `MainWindow.PrepareCommonPagesAsync` | 1 to 2 MB of heap a page in a test harness |
+
+`Motion.Background` and `Motion.BorderBrush` write the element's own value: use them only inside control templates, and
+convert every trigger for that property together.
+
+Linux GUI (avkila, Discord, 2026-12-10): three copies, black window, growing memory, on 5.0.4 or older. 5.0.4 code with an
+unreadable settings file reproduces the growth (108 to 185 MB in 20 s, about 3 cores) and current code does not (33 to
+37 MB, idle). Their settings file and `gui-startup.log` were never seen, so the cause is unconfirmed. #118 stays open.
+Linux QA now starts the GUI with an unreadable settings file and fails above 400 MB.
+
 ## 2. Open questions
 
 - **Calibration level check**: a level read back above the request is only logged. Some boards hold a minimum speed, and

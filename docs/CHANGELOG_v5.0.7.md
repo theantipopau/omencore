@@ -3,7 +3,8 @@
 **Release Date:** Not released yet
 **Type:** Fix release: a saved fan curve replaced by an older one at every start, fans held at 100 % while the laptop
 cools, fan calibration measured against a running curve, CPU temperature switching between two sensors, fan cleaning
-failing on boards without EC fan control, and fans not handed back when Windows shuts down.
+failing on boards without EC fan control, and fans not handed back when Windows shuts down. Sensors that recover after
+a read error, less memory and background work, and short transitions in the interface.
 
 Each fix below is *implemented, pending confirmation* until an owner of an affected laptop has tested it.
 
@@ -68,6 +69,21 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
 - **The hardware worker was stopped and started again every five minutes** (since 5.0.6). The new "Hand the fans back"
   task runs every five minutes, and when it ended it also stopped the worker of the running OmenCore. Each restart
   scans the hardware again, and readings are missing for a moment. Opening OmenCore a second time did the same.
+- **One read error switched a sensor off until the next restart.** This applied to the Windows thermal zone, the CPU
+  load counter and the SSD temperature. They are now tried again after 10 seconds, then less often, up to every 10
+  minutes.
+- **No CPU temperature although the hardware worker could read one.** When no built-in source answers three times in a
+  row, OmenCore now asks the worker.
+- **RAM showed 8 or 16 GB when Windows did not answer the query.** The size was made up. Memory, CPU clock and battery
+  power now come from direct Windows calls, which are also cheaper than the repeated WMI queries.
+- **The logo was missing on HP Spectre laptops.** The picture was never included in the program.
+- **Settings and the bloatware list did not move while you dragged the scrollbar**, only when you let go.
+- **"Reduce motion" only applied to switching pages.** It now covers buttons, switches, cards, notifications, the
+  hotkey overlay and the loading spinner, and follows the Windows animation setting in the same places.
+- **Linux: several copies of the GUI could run at once**, each with its own memory and sensor polling (Discord, avkila).
+  Starting it again now brings the open window to the front. The report also describes a black window with memory that
+  keeps growing. 5.0.6 fixed a loop that looks like this when the settings file cannot be read; whether it was the
+  cause there is not confirmed.
 
 ## Lighter in the background
 
@@ -76,6 +92,22 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
 - **The graphics device is released while OmenCore is in the tray**, and taken again when you open the window. In a
   test window this lowered private memory from 101 MB to 72 MB; the saving depends on the graphics driver.
 - Dragging a point in the fan curve editor no longer draws a separate shadow for every point.
+- **The hardware worker slows down when nobody reads it**: every 3 seconds after 15 seconds, every 30 seconds after a
+  minute. A new request wakes it, and it never answers with a reading older than 5 seconds.
+- **The worker frees memory more often.** In a test program with a steady load this lowered private memory from 105 MB
+  to 60 MB; the worker itself has not been measured.
+- **Memory is returned to Windows** a few seconds after the window goes to the tray.
+- **Icons are stored at the size they are shown.** Three logos took about 30 MB once decoded.
+- **The red temperature warning pulses three times and then stays red.** It used to pulse for as long as the laptop was
+  hot, which kept the window redrawing. Buttons and switches no longer draw a shadow.
+- **A shorter log**: "Fan levels set" is written when the levels change, not at every refresh. It was almost half of
+  the lines in one export.
+
+## Smoother
+
+- Buttons, switches, tabs and the preset and mode cards fade or slide between their states in about 0.1 seconds.
+- The Custom, Tuning and Settings pages are prepared while OmenCore is idle with its window open, so they open faster
+  the first time.
 
 ## Added
 
