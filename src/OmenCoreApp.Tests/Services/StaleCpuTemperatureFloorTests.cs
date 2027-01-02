@@ -25,6 +25,17 @@ namespace OmenCoreApp.Tests.Services
             WmiBiosMonitor.IsServedCpuTempFrozen(true, authority).Should().BeFalse();
         }
 
+        [Theory]
+        [InlineData(100, 31, true)]
+        [InlineData(100, 10, false)] // the worker answered a moment ago
+        [InlineData(1, 31, false)]   // slow polling: the worker has not been asked yet
+        [InlineData(0, 31, false)]
+        public void NoSourceAnswering_IsStale_OnlyAfterTheWorkerHadItsTurn(int emptyPolls, int secondsSinceAnswer, bool stale)
+        {
+            var now = new System.DateTime(2027, 1, 2, 12, 0, 0, System.DateTimeKind.Utc);
+            WmiBiosMonitor.IsCpuTempUnanswered(emptyPolls, now.AddSeconds(-secondsSinceAnswer), now).Should().Be(stale);
+        }
+
         [Fact]
         public void LiveReading_IsNotStale()
         {

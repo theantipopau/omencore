@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using OmenCore.Models;
 using OmenCore.Services;
 
@@ -17,6 +19,32 @@ namespace OmenCore.Hardware
     /// </summary>
     public class HardwareBringup
     {
+        private static Task<(NvapiService? Service, bool Ready)>? _nvapiPrefetch;
+
+        /// <summary>
+        /// Starts NVAPI on a pool thread, early in startup. It takes 0.4 to 0.9 s in field logs and depends on nothing
+        /// else, so it can overlap with the work before bring-up. The constructor waits for it.
+        /// </summary>
+        public static void PrefetchNvapi(LoggingService logging) => _nvapiPrefetch ??= Task.Run(() => StartNvapi(logging));
+
+        private static (NvapiService? Service, bool Ready) StartNvapi(LoggingService logging)
+        {
+            try
+            {
+                var service = new NvapiService(logging);
+                var ready = service.Initialize();
+                logging.Info(ready
+                    ? $"✓ NVAPI initialized for monitoring: {service.GpuName}"
+                    : "NVAPI initialization returned false — GPU metrics will be limited");
+                return (service, ready);
+            }
+            catch (Exception ex)
+            {
+                logging.Warn($"NVAPI initialization failed: {ex.Message}");
+                return (null, false);
+            }
+        }
+
         public HardwareBringup(LoggingService logging, AppConfig config)
         {
             // ═══════════════════════════════════════════════════════════════════
@@ -30,25 +58,10 @@ namespace OmenCore.Hardware
             // ═══════════════════════════════════════════════════════════════════
 
             // 1. Initialize NVAPI early (for GPU load, clocks, VRAM, power)
-            NvapiService? nvapiForMonitoring = null;
-            try
-            {
-                NvapiService = new NvapiService(logging);
-                if (NvapiService.Initialize())
-                {
-                    nvapiForMonitoring = NvapiService;
-                    logging.Info($"✓ NVAPI initialized for monitoring: {NvapiService.GpuName}");
-                }
-                else
-                {
-                    logging.Info("NVAPI initialization returned false — GPU metrics will be limited");
-                }
-            }
-            catch (Exception ex)
-            {
-                logging.Warn($"NVAPI initialization failed: {ex.Message}");
-                NvapiService = null;
-            }
+            var (nvapi, nvapiReady) = (Interlocked.Exchange(ref _nvapiPrefetch, null) ?? Task.Run(() => StartNvapi(logging)))
+                .GetAwaiter().GetResult();
+            NvapiService = nvapi;
+            var nvapiForMonitoring = nvapiReady ? nvapi : null;
 
             StartupTimeline.Mark("hardware_nvapi");
 

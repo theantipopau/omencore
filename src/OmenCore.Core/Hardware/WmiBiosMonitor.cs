@@ -130,6 +130,9 @@ namespace OmenCore.Hardware
         private bool _workerCpuTempReuseLogged;
         private double _lastWorkerCpuTempReading;
         private DateTime _lastWorkerCpuTempReadingUtc = DateTime.MinValue;
+        private DateTime _lastCpuTempAnswerUtc = DateTime.MinValue;
+        private bool _cpuTempUnanswered;
+        internal static readonly TimeSpan CpuTempUnansweredAfter = TimeSpan.FromSeconds(30);
         private int _cpuFallbackTimeoutStreak;
         private int _cpuAuthorityMismatchConsecutiveReadings;
         private string _cpuTemperatureAuthoritySource = "WMI BIOS";
@@ -1002,7 +1005,20 @@ namespace OmenCore.Hardware
                 }
 
                 _pollsWithoutCpuTempSource = primaryCpuAuthoritySource == null ? _pollsWithoutCpuTempSource + 1 : 0;
+                var beforeFallbackUtc = DateTime.UtcNow;
                 var fallbackApplied = TryApplyCpuTemperatureFallback();
+                if (primaryCpuAuthoritySource != null || _lastWorkerCpuTempReadingUtc >= beforeFallbackUtc)
+                {
+                    _lastCpuTempAnswerUtc = DateTime.UtcNow;
+                }
+                var wasUnanswered = _cpuTempUnanswered;
+                _cpuTempUnanswered = IsCpuTempUnanswered(_pollsWithoutCpuTempSource, _lastCpuTempAnswerUtc, DateTime.UtcNow);
+                if (_cpuTempUnanswered != wasUnanswered)
+                {
+                    _logging?.Warn(_cpuTempUnanswered
+                        ? $"[WmiBiosMonitor] No sensor has answered with a CPU temperature for {CpuTempUnansweredAfter.TotalSeconds:F0} s; the last value ({_cachedCpuTemp:F1}°C) is now marked as stale"
+                        : $"[WmiBiosMonitor] CPU temperature is being read again ({_cachedCpuTemp:F1}°C)");
+                }
                 if (fallbackApplied)
                 {
                     // The primary path wasn't accepted this tick - any in-progress confirmation
@@ -1117,7 +1133,8 @@ namespace OmenCore.Hardware
         
         private MonitoringSample BuildSampleFromCache()
         {
-            var cpuTempState = GetTemperatureState(_cachedCpuTemp, IsServedCpuTempFrozen(_cpuTempFrozen, _cpuTemperatureAuthoritySource), false);
+            var cpuTempState = GetTemperatureState(_cachedCpuTemp,
+                _cpuTempUnanswered || IsServedCpuTempFrozen(_cpuTempFrozen, _cpuTemperatureAuthoritySource), false);
             var gpuTempState = _gpuInactive
                 ? TelemetryDataState.Inactive
                 : GetTemperatureState(_cachedGpuTemp, _gpuTempFrozen, false);
@@ -1960,6 +1977,14 @@ namespace OmenCore.Hardware
         /// </summary>
         internal static bool IsServedCpuTempFrozen(bool wmiCpuTempFrozen, string authoritySource) =>
             wmiCpuTempFrozen && !(authoritySource ?? string.Empty).StartsWith("LHM", StringComparison.Ordinal);
+
+        /// <summary>
+        /// Whether the CPU temperature handed out is an old value because neither the firmware, the ACPI zone nor the
+        /// worker answers any more (#306). The worker is only asked after a few empty polls, so it gets its turn first.
+        /// </summary>
+        internal static bool IsCpuTempUnanswered(int pollsWithoutPrimarySource, DateTime lastAnswerUtc, DateTime nowUtc) =>
+            pollsWithoutPrimarySource > PollsWithoutCpuTempBeforeAskingWorker &&
+            nowUtc - lastAnswerUtc > CpuTempUnansweredAfter;
 
         private static TelemetryDataState GetTemperatureState(double value, bool isFrozen, bool isInactive)
         {

@@ -30,7 +30,9 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
   reading was checked against the zone's own previous one, and a drop of more than 10 °C between two readings was
   refused as an error, and so was every reading after it. In the reporter's logs the temperature stayed at 81.1 °C for
   over two hours after a short peak, with the fans held to match. A quick rise of more than 18 °C could stick in the
-  same way. The zone is now only checked against a current reading from another sensor.
+  same way. The zone is now only checked against a current reading from another sensor. If no sensor at all answers for
+  30 seconds, the temperature is marked with `*` as old, and fan curves hold at least 60 % until a reading returns
+  (unless thermal protection is off).
 - **The Custom card ran the previous preset's curve and saved it as a new preset called "Custom"** (Discord, Victus 15
   `8DCD`). After Quiet, for example, the curve editor still held the Quiet curve, so the fans stayed low. The card now
   returns to the saved preset you used last. "Remember current state" stores that preset's own name instead of
@@ -104,8 +106,9 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
 - **Icons are stored at the size they are shown.** Three logos took about 30 MB once decoded.
 - **The red temperature warning pulses three times and then stays red.** It used to pulse for as long as the laptop was
   hot, which kept the window redrawing. Buttons and switches no longer draw a shadow.
-- **Faster start.** Starting the hardware worker and two slow fan readings no longer hold up the window. In the field
-  logs these took about 1.6 to 2 seconds together; the new start time has not been measured on an HP laptop yet.
+- **Faster start.** Starting the hardware worker, NVIDIA setup and three slow fan readings no longer hold up the
+  window. In the field logs these took about 2 to 3 seconds together; the new start time has not been measured on an HP
+  laptop yet.
 - **A shorter log**: "Fan levels set" is written when the levels change, not at every refresh. It was almost half of
   the lines in one export.
 

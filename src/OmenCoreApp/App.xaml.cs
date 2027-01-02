@@ -389,6 +389,8 @@ namespace OmenCore
 
             StartupTimeline.Mark("desktop_check");
 
+            OmenCore.Hardware.HardwareBringup.PrefetchNvapi(Logging);
+
             // Check for driver backend availability
             CheckDriverStatus();
             StartupTimeline.Mark("driver_check");

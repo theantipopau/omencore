@@ -1063,7 +1063,18 @@ namespace OmenCore.Services
             Stop();
             _cts = new CancellationTokenSource();
             
-            // Immediately populate fan telemetry so UI shows RPM right away
+            var monitorToken = _cts.Token; // a Stop() racing this queued lambda would null _cts under it
+            _ = Task.Run(() =>
+            {
+                // Not on the caller's thread: a fan level read takes about 0.33 s on boards using the legacy WMI path.
+                SeedFanTelemetry();
+                return MonitorLoop(monitorToken);
+            });
+        }
+
+        /// <summary>First fan read, before the loop's first delay, so the interface shows RPM right away.</summary>
+        private void SeedFanTelemetry()
+        {
             try
             {
                 var fanSpeeds = _fanController.ReadFanSpeeds().ToList();
@@ -1085,9 +1096,6 @@ namespace OmenCore.Services
             {
                 _logging.Warn($"Could not read initial fan speeds: {ex.Message}");
             }
-            
-            var monitorToken = _cts.Token; // a Stop() racing this queued lambda would null _cts under it
-            _ = Task.Run(() => MonitorLoop(monitorToken));
         }
 
         public void Stop()
@@ -2037,7 +2045,7 @@ namespace OmenCore.Services
                     {
                         _cpuTemperatureStale = cpuStale;
                         if (cpuStale)
-                            _logging.Warn($"CPU temperature is stale ({cpuTemp:F1}°C has not moved through a load change, no live sensor replaced it): fan curves hold at least {StaleCpuTemperatureFanFloorPercent:F0}% until it moves again");
+                            _logging.Warn($"CPU temperature is stale ({cpuTemp:F1}°C has not moved through a load change, or no sensor answers any more): fan curves hold at least {StaleCpuTemperatureFanFloorPercent:F0}% until it moves again");
                         else
                             _logging.Info("CPU temperature is live again: fan curve floor released");
                     }
