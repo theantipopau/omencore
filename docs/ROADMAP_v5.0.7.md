@@ -84,7 +84,11 @@ Linux QA now starts the GUI with an unreadable settings file and fails above 400
 | #192 | the updater's hash error was fixed in September; no reply since |
 
 **New since 2026-12-26:** #306 (Victus 15-fa2082WM `8DCD`: CPU temperature and fan speed stop updating; cause found in
-the exports and fixed for 5.0.7, ask for a retest after release), PR #304 (Spanish), PR #305 (bloatware restore result).
+the exports and fixed for 5.0.7, ask for a retest after release).
+
+**Merged 2027-01-02:** PR #304 (Spanish) and PR #305 (bloatware restore result) from JeanCaicedo, PR #301 (test library).
+PR #294 stays open for the start of 5.1. PR #295 changes how thermal protection releases the fans on every board, so it
+needs a run on an `8F1C` and a second board first.
 
 **Discord, same `8DCD` owner, 2027-01-02:** Custom card running the previous curve, duplicate "Custom" preset, modes not
 using what they remember, calibration results lost. Fixed for 5.0.7, pending their retest. A profile chosen

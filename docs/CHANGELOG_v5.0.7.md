@@ -48,6 +48,9 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
   fan removed the first one's result, and "Clear Data" cleared nothing. A successful run is now saved automatically,
   each fan is kept, and the page names the fans that have been measured. If a run is not saved because the laptop's
   fan reading could not confirm the speeds, it says so.
+- **Bloatware Manager said "Restored" when nothing was restored** (PR #305 by JeanCaicedo). Store apps could not be
+  restored at all, because their location was never found before removal. Restore now works from a saved location, and a
+  failure is shown with its reason. Store apps removed with an older version have no saved location.
 - **Fan cleaning failed with "Failed to enable max fan via EC Access"** (#299). It wrote to the embedded controller
   whenever the driver worked, even on boards whose fans are not controlled that way. Those boards now use the HP
   firmware command.
@@ -114,6 +117,8 @@ Each fix below is *implemented, pending confirmation* until an owner of an affec
 
 ## Added
 
+- **Spanish interface** (PR #304 by JeanCaicedo, #256). It covers the texts that can be translated today: navigation,
+  window buttons and part of the settings. `omencore-cli config --validate` also accepts `zh` and `es` now.
 - **Diagnostics: raw AMD power table** (#298). On AMD systems with PawnIO, `tuning-safety.txt` in the diagnostics export
   now has the version and first 256 values of the processor's power table. It is read-only and needs no extra tool. This
   is what is needed to show the real limits on processors whose table OmenCore cannot interpret yet, such as the
